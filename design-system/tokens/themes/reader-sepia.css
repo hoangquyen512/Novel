@@ -1,0 +1,4 @@
+/* Reader Sepia — áp dụng qua data-reader-theme="sepia" trên .reader-scope */
+[data-reader-theme="sepia"] {
+  /* canonical definitions live in build/tokens.css */
+}

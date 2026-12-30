@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="qcTitleB">
+  <title id="qcTitleB">QinComic</title>
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <path d="M16 22c0-4.4 3.6-8 8-8h16c4.4 0 8 3.6 8 8v12c0 4.4-3.6 8-8 8H30l-8 8v-8h-6c-4.4 0-8-3.6-8-8V22z" fill="#38BDF8"/>
+  <circle cx="28" cy="28" r="2.6" fill="#0B1220"/>
+  <circle cx="36" cy="28" r="2.6" fill="#0B1220"/>
+  <circle cx="44" cy="28" r="2.6" fill="#0B1220"/>
+</svg>

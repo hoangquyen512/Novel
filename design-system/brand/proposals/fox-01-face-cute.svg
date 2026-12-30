@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- 01 Face cute  m·t tròn, tai nhÍn -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <path d="M18 28 L22 12 L30 24 Z" fill="#F97316"/>
+  <path d="M46 28 L42 12 L34 24 Z" fill="#F97316"/>
+  <path d="M22 14 L26 22 L24 24 Z" fill="#FFEDD5"/>
+  <path d="M42 14 L38 22 L40 24 Z" fill="#FFEDD5"/>
+  <ellipse cx="32" cy="36" rx="16" ry="15" fill="#F97316"/>
+  <ellipse cx="32" cy="40" rx="10" ry="8" fill="#FFEDD5"/>
+  <circle cx="26" cy="34" r="2.2" fill="#0B1220"/>
+  <circle cx="38" cy="34" r="2.2" fill="#0B1220"/>
+  <circle cx="26.7" cy="33.3" r="0.7" fill="#FFF"/>
+  <circle cx="38.7" cy="33.3" r="0.7" fill="#FFF"/>
+  <ellipse cx="32" cy="39" rx="2.2" ry="1.6" fill="#EA580C"/>
+  <path d="M29 42 Q32 45 35 42" stroke="#0B1220" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+</svg>

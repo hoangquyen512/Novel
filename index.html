@@ -1,1502 +1,280 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Download and Change</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/dac-logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QinComic — Đọc & sáng tạo truyện</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --ink: #eef2f6;
-      --muted: #9aa3af;
-      --line: rgba(196, 203, 213, 0.18);
-      --surface: rgba(28, 30, 34, 0.86);
-      --surface-solid: #22252b;
-      --bg-1: #0c0d10;
-      --bg-2: #14161a;
-      --accent: #d4af37;
-      --accent-2: #e8d48b;
-      --accent-soft: rgba(212, 175, 55, 0.12);
-      --danger: #f87171;
-      --ok: #a3e635;
-      --warn: #fbbf24;
-      --radius: 16px;
-      --shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
-      --font: 'IBM Plex Sans', 'Segoe UI', sans-serif;
-      --display: 'Sora', 'Segoe UI', sans-serif;
-      --input-bg: #121417;
-      --chip-bg: rgba(255, 255, 255, 0.06);
-      --silver: #c5ccd6;
-      --steel: #8b95a5;
+      --fox: #FF7A32;
+      --fox-deep: #E85E25;
+      --cream: #FFF0DD;
+      --book: #3974BD;
+      --cushion: #78AEDD;
+      --ink: #5A3026;
+      --font: "Be Vietnam Pro", "Segoe UI", sans-serif;
+      --display: Sora, "Be Vietnam Pro", sans-serif;
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: var(--font);
       color: var(--ink);
+      background: #f3e7d6;
+    }
+
+    .hero {
       min-height: 100vh;
-      padding: 32px 16px 72px;
-      background:
-        radial-gradient(900px 420px at 10% -8%, rgba(212, 175, 55, 0.14), transparent 55%),
-        radial-gradient(720px 380px at 100% 0%, rgba(197, 204, 214, 0.10), transparent 52%),
-        linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: #f4e8d6;
       position: relative;
-      overflow-x: hidden;
-      color-scheme: dark;
+      overflow: hidden;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
+    /* Nền minh họa: căn giữa, hiện đủ khung (không cắt cáo) */
+    .hero-bg {
+      position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 0;
       pointer-events: none;
-      background-image:
-        linear-gradient(rgba(197, 204, 214, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(197, 204, 214, 0.055) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 70% 55% at 50% 20%, #000 20%, transparent 75%);
-      animation: gridDrift 28s linear infinite;
+      user-select: none;
     }
 
-    @keyframes gridDrift {
-      from { background-position: 0 0, 0 0; }
-      to { background-position: 48px 24px, 24px 48px; }
+    /* Overlay rất nhẹ — không che minh họa */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 240, 221, 0.12) 0%,
+        transparent 22%,
+        transparent 78%,
+        rgba(90, 48, 38, 0.03) 100%
+      );
+      pointer-events: none;
     }
 
+    .shell {
+      position: relative;
+      z-index: 2;
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #3e3226;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .logo img { height: 44px; width: 44px; display: block; border-radius: 12px; object-fit: cover; }
+    .logo span { color: #ff7a32; }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0.65rem 1.15rem;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255, 250, 244, 0.82);
+      border-color: rgba(90, 48, 38, 0.1);
+      color: var(--ink);
+      backdrop-filter: blur(6px);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--fox), var(--fox-deep));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(232, 94, 37, 0.28);
+    }
+    .btn-book {
+      background: linear-gradient(180deg, var(--cushion), var(--book));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(57, 116, 189, 0.25);
+    }
+
+    /* Copy nằm vùng tường kem giữa-trên, để lộ cáo/sàn phía dưới */
+    .hero-copy {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      padding: clamp(1.5rem, 8vh, 4.5rem) 0 0;
+      max-width: 560px;
+      margin: 0 auto;
+      animation: riseIn 0.7s ease both;
+    }
     @keyframes riseIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .container {
-      max-width: 840px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
-      animation: riseIn 0.45s ease-out;
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255, 250, 244, 0.88);
+      border: 1px solid rgba(90, 48, 38, 0.08);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--book);
+      margin-bottom: 0.85rem;
+      backdrop-filter: blur(6px);
     }
-
-    header {
-      margin-bottom: 28px;
-      padding: 8px 4px 4px;
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(1.75rem, 4.2vw, 2.6rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.7rem;
+      text-shadow: 0 1px 0 rgba(255, 240, 221, 0.8);
     }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 12px;
-    }
-    .brand-mark {
-      width: 52px;
-      height: 52px;
+    .lead {
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      line-height: 1.5;
+      color: rgba(90, 48, 38, 0.9);
+      margin-bottom: 1.25rem;
+      max-width: 32rem;
+      background: rgba(255, 250, 244, 0.72);
       border-radius: 14px;
-      flex-shrink: 0;
-      display: block;
-      box-shadow:
-        0 0 0 1px rgba(212, 175, 55, 0.28),
-        0 12px 28px rgba(0, 0, 0, 0.35);
-      object-fit: cover;
-      background: #0c0d10;
-    }
-    .brand {
-      font-family: var(--display);
-      font-size: clamp(26px, 4.8vw, 40px);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.1;
-      margin: 0;
-      background: linear-gradient(120deg, #f8fafc 8%, #c5ccd6 38%, #d4af37 72%, #f0e2a8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    header p {
-      color: var(--muted);
-      font-size: 15px;
-      max-width: 520px;
-      line-height: 1.55;
-    }
-
-    .steps {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(15, 23, 36, 0.72);
-      border: 1px solid var(--line);
-      backdrop-filter: blur(12px);
-    }
-    .step-tab {
-      flex: 1;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      text-align: center;
-      transition: 0.22s ease;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .step-tab:hover:not(.disabled) {
-      background: rgba(212, 175, 55, 0.08);
-      color: var(--ink);
-    }
-    .step-tab.active {
-      color: var(--ink);
-      background: var(--surface-solid);
-      border-color: rgba(212, 175, 55, 0.28);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-    }
-    .step-tab.disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
-    .step-tab .num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--chip-bg);
-      font-size: 12px;
-      font-weight: 600;
-      margin-right: 6px;
-      transition: 0.2s ease;
-      color: var(--muted);
-    }
-    .step-tab.active .num {
-      background: linear-gradient(135deg, #d4af37, #f0e2a8);
-      color: #1a1508;
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; animation: riseIn 0.28s ease-out; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(14px);
-    }
-    .ct {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-    }
-    .badge {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .bc { background: rgba(212, 175, 55, 0.14); color: #e8d48b; border: 1px solid rgba(212, 175, 55, 0.3); }
-    .bt { background: rgba(197, 204, 214, 0.12); color: #c5ccd6; border: 1px solid rgba(197, 204, 214, 0.28); }
-    .bdx { background: var(--accent-soft); color: var(--accent-2); border: 1px solid rgba(212, 175, 55, 0.28); }
-    .bok { background: rgba(163, 230, 53, 0.1); color: var(--ok); border: 1px solid rgba(163, 230, 53, 0.28); }
-
-    label, .nlb {
-      display: block;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 7px;
-      font-weight: 600;
-    }
-    .inp, input[type="url"] {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 15px;
-      outline: none;
-      transition: 0.18s ease;
-    }
-    .inp::placeholder, input[type="url"]::placeholder {
-      color: #64748b;
-    }
-    .inp:focus, input[type="url"]:focus {
-      border-color: rgba(212, 175, 55, 0.55);
-      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.14);
-    }
-
-    .btn-p {
-      width: 100%;
-      padding: 14px 16px;
-      margin-top: 12px;
-      background: linear-gradient(135deg, #8a7020, #d4af37 45%, #f0e2a8 78%, #c5ccd6);
-      border: none;
-      border-radius: 12px;
-      color: #1a1508;
-      font-family: var(--display);
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      transition: 0.22s ease;
-      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.22);
-    }
-    .btn-p:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 32px rgba(212, 175, 55, 0.3);
-      filter: brightness(1.05);
-    }
-    .btn-p:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-    .btn-row .btn-p { flex: 1; min-width: 160px; margin-top: 0; }
-    .btn-reset {
-      padding: 14px 18px;
-      margin-top: 0;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-    .btn-s {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      transition: 0.18s ease;
-    }
-    .btn-s:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--ink);
-      border-color: rgba(148, 163, 184, 0.35);
-    }
-    .btn-link {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-      text-decoration: underline;
-      margin-top: 10px;
-    }
-
-    .ng { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 580px) { .ng { grid-template-columns: 1fr; } }
-
-    .source-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .source-tab {
-      flex: 1;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--input-bg);
-      color: var(--muted);
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 500;
-      text-align: center;
-      transition: 0.18s ease;
-    }
-    .source-tab.active {
-      border-color: rgba(212, 175, 55, 0.45);
-      color: var(--accent-2);
-      background: var(--accent-soft);
-    }
-    .inp-readonly, input.inp[readonly] {
-      background: #17191d;
-      color: var(--steel);
-      cursor: not-allowed;
-      border-style: dashed;
-    }
-    .file-pick {
-      width: 100%;
-      padding: 14px;
-      border: 1px dashed rgba(197, 204, 214, 0.32);
-      border-radius: 12px;
-      background: var(--input-bg);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 14px;
-    }
-    .hint {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 10px 0 0;
-      line-height: 1.55;
-    }
-
-    .progress-wrap { display: none; margin-top: 16px; }
-    .progress-wrap.active { display: block; }
-    .progress-bar {
-      height: 8px;
-      background: rgba(197, 204, 214, 0.12);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #8a7020, var(--accent), var(--accent-2), var(--silver));
-      transition: width 0.3s ease;
-    }
-    .status { font-size: 13px; color: var(--muted); line-height: 1.5; }
-    .status strong { color: var(--ink); }
-
-    .alert {
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      margin-top: 14px;
-      display: none;
-    }
-    .alert.error {
-      display: block;
-      background: rgba(251, 113, 133, 0.1);
-      border: 1px solid rgba(251, 113, 133, 0.28);
-      color: var(--danger);
-    }
-    .alert.success {
-      display: block;
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      color: var(--ok);
-    }
-    .alert.info {
-      display: block;
-      background: rgba(197, 204, 214, 0.1);
-      border: 1px solid rgba(197, 204, 214, 0.28);
-      color: var(--silver);
-    }
-
-    .file-ready {
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      background: rgba(212, 175, 55, 0.1);
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: #d1d5db;
-    }
-    .file-ready strong { color: var(--accent-2); }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .stat-box {
-      background: var(--input-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-num {
-      font-family: var(--display);
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--accent-2);
-    }
-    .stat-lbl {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .warn {
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: var(--warn);
-      margin-top: 12px;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      font-size: 12px;
-      color: #8b95a5;
-      line-height: 1.7;
-    }
-    footer .credit-brand {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      color: var(--silver, #c5ccd6);
-      font-weight: 500;
-    }
-    footer .credit-meta {
-      color: #6b7280;
-      font-size: 11.5px;
-      letter-spacing: 0.02em;
-    }
-    footer .credit-meta strong {
-      color: var(--accent-2, #e8d48b);
-      font-weight: 600;
-    }
-    footer .credit-actions {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    footer .credit-actions .btn-feedback {
-      background: transparent;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: var(--accent-2, #e8d48b);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: 0.18s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-    footer .credit-actions .btn-feedback:hover {
-      background: var(--accent-soft);
-      border-color: rgba(212, 175, 55, 0.55);
-      color: #f0e2a8;
-    }
-    footer .credit-actions .btn-admin-link {
-      border-color: rgba(197, 204, 214, 0.28);
-      color: var(--steel, #8b95a5);
-    }
-    footer .credit-actions .btn-admin-link:hover {
-      color: var(--silver, #c5ccd6);
-      border-color: rgba(197, 204, 214, 0.45);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(0, 0, 0, 0.62);
+      padding: 0.65rem 0.9rem;
       backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      width: min(480px, 100%);
-      max-height: min(90vh, 640px);
-      overflow: auto;
-      background: var(--surface-solid);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 22px;
-      animation: riseIn 0.22s ease-out;
-    }
-    .modal-sheet h2 {
-      font-family: var(--display);
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-      color: var(--ink);
-    }
-    .modal-sheet .modal-desc {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-    .modal-sheet textarea.inp {
-      min-height: 120px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-    .modal-sheet select.inp {
-      appearance: none;
-      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
-      background-size: 6px 6px, 6px 6px;
-      background-repeat: no-repeat;
-      padding-right: 32px;
-    }
-    .modal-field { margin-bottom: 12px; }
-    .modal-actions {
+    .cta-row {
       display: flex;
-      gap: 10px;
-      margin-top: 16px;
       flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
     }
-    .modal-actions .btn-p { flex: 1; min-width: 120px; margin-top: 0; }
-    .modal-actions .btn-s { padding: 14px 18px; }
-    #alertFeedback { margin-top: 12px; }
+    .cta-row .btn { min-width: 140px; }
+
+    .site-foot {
+      margin-top: auto;
+      text-align: center;
+      padding: 0.75rem 0 0.25rem;
+      color: rgba(90, 48, 38, 0.45);
+      font-size: 0.8rem;
+      text-shadow: 0 1px 0 rgba(255, 250, 244, 0.6);
+    }
+
+    @media (max-width: 768px) {
+      .logo img { height: 38px; width: 38px; }
+      .hero-copy {
+        padding-top: 1.25rem;
+        max-width: 100%;
+      }
+      h1 { font-size: 1.55rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand-row">
-        <img class="brand-mark" src="assets/dac-logo.png" width="52" height="52" alt="Download and Change logo">
-        <h1 class="brand">Download and Change</h1>
-      </div>
-      <p>Tải nội dung từ web, file Word hoặc PDF, đổi tên nhân vật, xuất HTML.</p>
-    </header>
+  <section class="hero" data-testid="landing-hero">
+    <picture>
+      <source media="(max-width: 768px)" srcset="/assets/landing/qincomic-login-mobile.jpg?v=3" />
+      <source type="image/webp" srcset="/assets/landing/qincomic-hero-hd.webp?v=7" />
+      <img
+        class="hero-bg"
+        src="/assets/landing/qincomic-hero-hd.jpg?v=7"
+        alt=""
+        width="2048"
+        height="1364"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
+    <div class="shell">
+      <header class="topnav">
+        <a class="logo" href="/" data-testid="brand">
+          <img src="/assets/brand/qincomic-logo.png?v=2" alt="" width="44" height="44" />
+          <span>QinComic</span>
+        </a>
+        <nav class="nav-actions" id="nav" aria-label="Tài khoản"></nav>
+      </header>
 
-    <div class="steps">
-      <div class="step-tab active" id="tabDownload" data-panel="panelDownload">
-        <span class="num">1</span> Download
+      <div class="hero-copy">
+        <span class="eyebrow">Nền tảng đọc & sáng tạo truyện</span>
+        <h1>Góc đọc ấm áp cho câu chuyện của bạn</h1>
+        <p class="lead">
+          Đăng nhập để tải truyện, đổi phiên bản nhân vật, xuất HTML — và sớm đăng tải sáng tác của chính mình.
+        </p>
+        <div class="cta-row" id="ctaRow">
+          <a class="btn btn-primary" href="/login" data-testid="cta-login">Đăng nhập</a>
+          <a class="btn btn-book" href="/register" data-testid="cta-register">Đăng ký</a>
+        </div>
       </div>
-      <div class="step-tab disabled" id="tabVersion" data-panel="panelVersion">
-        <span class="num">2</span> Change
-      </div>
+
+      <p class="site-foot">© QinComic · Cozy reading corner</p>
     </div>
+  </section>
 
-    <!-- BƯỚC 1: TẢI TRUYỆN -->
-    <div class="panel active" id="panelDownload">
-      <div class="card">
-        <div class="ct"><span class="badge bdx">Source</span> Chọn nguồn dữ liệu</div>
-        <div class="source-tabs" role="tablist">
-          <button type="button" class="source-tab active" id="sourceWeb" data-source="web">Từ web</button>
-          <button type="button" class="source-tab" id="sourceDocx" data-source="docx">Upload file</button>
-        </div>
-
-        <div id="sourceWebPanel">
-          <label for="storyUrl">Link</label>
-          <input type="url" id="storyUrl"
-          placeholder="https://..."
-          value="">
-          <div class="btn-row">
-            <button class="btn-p" id="btnDownload">Start download</button>
-            <button class="btn-s btn-reset" id="btnReset" type="button">Reset</button>
-          </div>
-        </div>
-
-        <div id="sourceDocxPanel" style="display:none;">
-          <label for="docxFile">File (.docx / .pdf)</label>
-          <input type="file" id="docxFile" class="file-pick" accept=".docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf">
-          <div class="hint">
-            Một file cả bộ (.docx hoặc .pdf). Word chỉ giải nén phần chữ bằng bộ nén sẵn của trình duyệt (bỏ ảnh, không gửi server).
-            Tiêu đề chương dạng <em>Chương 1</em> / <em>Chuong 1</em> / <em>Chapter 1</em>.
-          </div>
-          <div class="btn-row">
-            <button class="btn-p" id="btnParseDocx">Read file &amp; continue</button>
-            <button class="btn-s btn-reset" id="btnResetDocx" type="button">Reset</button>
-          </div>
-        </div>
-
-        <div id="alertDownload" class="alert"></div>
-
-        <div class="progress-wrap" id="progressWrap">
-          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="status" id="statusText">Đang chuẩn bị...</div>
-        </div>
-
-        <div class="file-ready" id="draftReady" style="display:none;">
-          <div id="draftReadyInfo"></div>
-          <div class="btn-row" style="margin-top:12px;">
-            <button class="btn-p" id="btnDownloadDraft" type="button">Download draft HTML</button>
-            <button class="btn-s" id="btnGoVersion" type="button">Go to Change →</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BƯỚC 2: CHUYỂN VERSION -->
-    <div class="panel" id="panelVersion">
-      <div id="versionNoFile" class="card">
-        <div class="warn">Chưa có dữ liệu. Hoàn thành <strong>Bước 1: Download</strong> trước.</div>
-      </div>
-
-      <div id="versionForm" style="display:none;">
-        <div class="file-ready" id="fileReadyInfo"></div>
-        <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
-          <button class="btn-s" id="btnDownloadDraftVersion" type="button">Download draft (original names)</button>
-        </div>
-
-        <div class="card">
-          <div class="ct"><span class="badge bc">Names</span> Đổi tên nhân vật</div>
-          <div class="hint" style="margin-bottom:12px;">
-            Nhập tên gốc trong nội dung. Tên đích cố định — không chỉnh sửa.
-          </div>
-          <div class="ng">
-            <div>
-              <div style="margin-bottom:10px"><span class="badge bc">A</span></div>
-              <label class="nlb">Tên gốc</label>
-              <input class="inp" id="congOld" placeholder="Original name A" style="margin-bottom:8px">
-              <label class="nlb">Tên đích (cố định)</label>
-              <input class="inp inp-readonly" id="congNew" value="Vương Nhất Bác" readonly tabindex="-1">
-            </div>
-            <div>
-              <div style="margin-bottom:10px"><span class="badge bt">B</span></div>
-              <label class="nlb">Tên gốc</label>
-              <input class="inp" id="thuOld" placeholder="Original name B" style="margin-bottom:8px">
-              <label class="nlb">Tên đích (cố định)</label>
-              <input class="inp inp-readonly" id="thuNew" value="Tiêu Chiến" readonly tabindex="-1">
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-p" id="btnApplyVersion" disabled>Apply change &amp; download HTML</button>
-        <div style="text-align:center;margin-top:12px">
-          <button class="btn-s btn-reset" id="btnResetVersion" type="button">Reset</button>
-        </div>
-        <div id="alertVersion" class="alert"></div>
-        <div id="versionResult"></div>
-      </div>
-    </div>
-
-    <footer>
-      <div class="credit-brand">
-        <img src="assets/logo.svg" width="18" height="18" alt="">
-        <span>Download and Change</span>
-      </div>
-      <div class="credit-meta">
-        Powered by <strong>Qin</strong>
-        · 2026 Produced by <strong>QinQin</strong>
-        · version <strong id="appVersion">1.0.0</strong>
-      </div>
-      <div class="credit-actions">
-        <button type="button" class="btn-feedback" id="btnOpenFeedback">Báo lỗi / Góp ý</button>
-        <a class="btn-feedback btn-admin-link" href="/admin">Admin</a>
-      </div>
-    </footer>
-  </div>
-
-  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" hidden>
-    <div class="modal-sheet">
-      <h2 id="feedbackTitle">Báo lỗi và góp ý phát triển</h2>
-      <p class="modal-desc">Phản hồi được lưu trên server để admin xem và xử lý.</p>
-      <form id="feedbackForm">
-        <div class="modal-field">
-          <label class="nlb" for="feedbackType">Loại</label>
-          <select class="inp" id="feedbackType" required>
-            <option value="bug" selected>Báo lỗi</option>
-            <option value="idea">Góp ý phát triển</option>
-          </select>
-        </div>
-        <div class="modal-field">
-          <label class="nlb" for="feedbackMessage">Nội dung</label>
-          <textarea class="inp" id="feedbackMessage" required placeholder="Mô tả lỗi hoặc ý tưởng của bạn..."></textarea>
-        </div>
-        <div class="modal-field">
-          <label class="nlb" for="feedbackContact">Liên hệ (tuỳ chọn)</label>
-          <input class="inp" id="feedbackContact" type="text" placeholder="Email / Zalo / ...">
-        </div>
-        <div class="modal-actions">
-          <button type="submit" class="btn-p" id="btnSendFeedback">Gửi</button>
-          <button type="button" class="btn-s" id="btnCloseFeedback">Đóng</button>
-        </div>
-        <div id="alertFeedback" class="alert"></div>
-      </form>
-    </div>
-  </div>
-
-  <script src="docx-story.js"></script>
-  <script src="docx-fast.js"></script>
-  <script src="change-version.js"></script>
+  <script src="/account/auth.js"></script>
   <script>
-    const API_BASE = (() => {
-      // Mở trực tiếp file .html (file://) → gọi server local
-      if (window.location.protocol === 'file:') {
-        return 'http://localhost:3456';
+    (async () => {
+      const nav = document.getElementById('nav');
+      const cta = document.getElementById('ctaRow');
+      let user = null;
+      try { user = await QinAuth.fetchMe(); } catch (_) {}
+      if (user) {
+        nav.innerHTML =
+          '<a class="btn btn-ghost" href="/tools" data-testid="nav-tools">Công cụ tải truyện</a>' +
+          '<a class="btn btn-ghost" href="/profile">Hồ sơ (' + user.displayName + ')</a>' +
+          (user.roles.includes('admin') ? '<a class="btn btn-ghost" href="/account-admin">Quản lý user</a>' : '') +
+          '<button type="button" class="btn btn-primary" id="navLogout">Đăng xuất</button>';
+        cta.innerHTML =
+          '<a class="btn btn-primary" href="/tools" data-testid="cta-tools">Mở công cụ tải truyện</a>' +
+          '<a class="btn btn-ghost" href="/profile">Hồ sơ của tôi</a>';
+        document.getElementById('navLogout').addEventListener('click', async () => {
+          try { await QinAuth.ensureCsrf(); await QinAuth.api('/auth/logout', { method: 'POST' }); } catch (_) {}
+          location.href = '/';
+        });
       }
-      return window.location.origin;
     })();
-    const $ = (id) => document.getElementById(id);
-
-    const FIXED_CONG_NEW =
-      (window.DocxStory && DocxStory.FIXED_CONG_NEW) || 'Vương Nhất Bác';
-    const FIXED_THU_NEW =
-      (window.DocxStory && DocxStory.FIXED_THU_NEW) || 'Tiêu Chiến';
-
-    const appState = {
-      downloaded: null,
-      useCen: true,
-      cenList: ChangeVersion.createDefaultCenList(),
-      processing: false,
-      source: 'web',
-      sourceHtml: null,
-    };
-
-    function lockFixedNewNames() {
-      $('congNew').value = FIXED_CONG_NEW;
-      $('thuNew').value = FIXED_THU_NEW;
-    }
-
-    function setSourceMode(source) {
-      appState.source = source === 'docx' ? 'docx' : 'web';
-      const isWeb = appState.source === 'web';
-      $('sourceWeb').classList.toggle('active', isWeb);
-      $('sourceDocx').classList.toggle('active', !isWeb);
-      $('sourceWebPanel').style.display = isWeb ? 'block' : 'none';
-      $('sourceDocxPanel').style.display = isWeb ? 'none' : 'block';
-      hideAlert('alertDownload');
-    }
-
-    function showAlert(elId, message, type) {
-      const el = $(elId);
-      el.textContent = message;
-      el.className = `alert ${type}`;
-    }
-    function hideAlert(elId) {
-      $(elId).className = 'alert';
-    }
-
-    function formatFetchError(err, fallback) {
-      const msg = String(err && err.message ? err.message : err || '');
-      if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
-        return (
-          'Không kết nối được server local. Hãy chạy dev.cmd rồi mở http://localhost:3456 (không mở file HTML trực tiếp).'
-        );
-      }
-      return msg || fallback || 'Có lỗi xảy ra.';
-    }
-
-    async function ensureServerUp() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4000);
-      try {
-        const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal });
-        if (!res.ok) throw new Error('Server không phản hồi đúng.');
-        const data = await res.json().catch(() => null);
-        if (!data?.ok) throw new Error('Server không sẵn sàng.');
-      } catch (err) {
-        throw new Error(formatFetchError(err, 'Server local chưa chạy.'));
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function escapeHtml(text) {
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function sanitizeFilename(name) {
-      return name.replace(/[<>:"/\\|?*]/g, '_').trim() || 'truyen';
-    }
-
-    function switchTab(panelId) {
-      document.querySelectorAll('.step-tab').forEach((t) => {
-        t.classList.toggle('active', t.dataset.panel === panelId);
-      });
-      document.querySelectorAll('.panel').forEach((p) => {
-        p.classList.toggle('active', p.id === panelId);
-      });
-    }
-
-    function enableVersionTab() {
-      $('tabVersion').classList.remove('disabled');
-    }
-
-    function resetApp() {
-      appState.downloaded = null;
-      appState.processing = false;
-
-      hideAlert('alertDownload');
-      hideAlert('alertVersion');
-
-      $('progressWrap').classList.remove('active');
-      $('progressFill').style.width = '0%';
-      $('statusText').textContent = 'Đang chuẩn bị...';
-      $('btnDownload').disabled = false;
-      $('btnParseDocx').disabled = false;
-      $('draftReady').style.display = 'none';
-      $('draftReadyInfo').innerHTML = '';
-      if ($('docxFile')) $('docxFile').value = '';
-
-      $('tabVersion').classList.add('disabled');
-      $('versionNoFile').style.display = 'block';
-      $('versionForm').style.display = 'none';
-      $('versionResult').innerHTML = '';
-
-      $('storyUrl').value = '';
-      $('congOld').value = '';
-      $('thuOld').value = '';
-      lockFixedNewNames();
-      setSourceMode('web');
-
-      switchTab('panelDownload');
-      $('storyUrl').focus();
-      updateVersionButton();
-    }
-
-    function getPlainTextLength() {
-      if (!appState.downloaded) return 0;
-      return appState.downloaded.chapters.reduce((sum, ch) => {
-        return sum + ch.content.replace(/<[^>]+>/g, '').length;
-      }, 0);
-    }
-
-    function buildDraftHtml() {
-      if (!appState.downloaded) return null;
-      const d = appState.downloaded;
-      return {
-        html: buildHtmlDocument(d.title, d.chapters),
-        filename: `${d.title}_draft`,
-      };
-    }
-
-    function downloadDraft() {
-      const draft = buildDraftHtml();
-      if (!draft) return;
-      downloadHtmlFile(draft.html, draft.filename);
-      showAlert('alertDownload', `Đã tải file draft: ${sanitizeFilename(draft.filename)}.html`, 'success');
-    }
-
-    function updateDraftReadyUI() {
-      if (!appState.downloaded) {
-        $('draftReady').style.display = 'none';
-        return;
-      }
-      const d = appState.downloaded;
-      $('draftReadyInfo').innerHTML =
-        `<strong>✓ Ready</strong><br>` +
-        `Title: <em>${escapeHtml(d.title)}</em> · ${d.chapters.length} chapters · ` +
-        `${getPlainTextLength().toLocaleString()} chars<br>` +
-        `<span style="opacity:0.8">Download draft, or continue to Change.</span>`;
-      $('draftReady').style.display = 'block';
-    }
-
-    function updateFileReadyInfo() {
-      if (!appState.downloaded) return;
-      const d = appState.downloaded;
-      $('fileReadyInfo').innerHTML =
-        `<strong>✓ Ready</strong><br>` +
-        `Title: <em>${escapeHtml(d.title)}</em> · ${d.chapters.length} chapters · ` +
-        `${getPlainTextLength().toLocaleString()} chars`;
-      $('versionNoFile').style.display = 'none';
-      $('versionForm').style.display = 'block';
-      updateVersionButton();
-      updateDraftReadyUI();
-    }
-
-    function polishChapterContent(html) {
-      const VI = 'A-ZÀ-ỹĐa-zà-ỹđ';
-
-      const restoreWords = (text) =>
-        (window.ChangeVersion && ChangeVersion.restoreObfuscatedWords)
-          ? ChangeVersion.restoreObfuscatedWords(text)
-          : text;
-
-      const isDottedLetterFragment = (str) =>
-        new RegExp('^[' + VI + ']\\.?$').test(String(str || '').trim());
-
-      const mergeDottedLetterLines = (lines) => {
-        const out = [];
-        for (const line of lines) {
-          const t = String(line || '').trim();
-          if (!t) continue;
-          if (!out.length) {
-            out.push(t);
-            continue;
-          }
-          const prev = out[out.length - 1];
-          const prevEndsWithDottedLetter = new RegExp('[' + VI + ']\\.$').test(prev);
-          const curIsFrag = isDottedLetterFragment(t);
-          const curStartsLikeContinuation =
-            curIsFrag || new RegExp('^[' + VI + '](?:\\.|\\s|$)').test(t);
-          if ((isDottedLetterFragment(prev) || prevEndsWithDottedLetter) && curStartsLikeContinuation) {
-            out[out.length - 1] = (prev + ' ' + t).replace(/\s+/g, ' ');
-          } else {
-            out.push(t);
-          }
-        }
-        return out.map(restoreWords);
-      };
-
-      const fixSpacing = (text) => restoreWords(text)
-        .replace(/\u00a0/g, ' ')
-        .replace(/\s+/g, ' ')
-        .replace(new RegExp('([.!?…])([' + VI + '])', 'g'), '$1 $2')
-        .replace(new RegExp('([?])([' + VI + '])', 'g'), '$1 $2')
-        .replace(new RegExp('(")([' + VI + '])', 'g'), '$1 $2')
-        .trim();
-
-      // Chỉ lấy text: bỏ ảnh / media / class-style từ web
-      const cleaned = String(html || '')
-        .replace(/<(img|picture|source|svg|video|audio|iframe|object|embed|canvas|figure|script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-        .replace(/<(img|picture|source|svg|video|audio|iframe|object|embed|canvas|br)\b[^>]*\/?>/gi, '\n')
-        .replace(/ style="[^"]*"/gi, '')
-        .replace(/ class="[^"]*"/gi, '');
-
-      const wrapper = document.createElement('div');
-      wrapper.innerHTML = cleaned;
-      wrapper.querySelectorAll('img, picture, svg, video, audio, iframe, object, embed, canvas, figure').forEach((el) => el.remove());
-
-      const paragraphs = wrapper.querySelectorAll('p');
-      const rawBlocks = [];
-
-      if (!paragraphs.length) {
-        rawBlocks.push(...(wrapper.textContent || '').split(/\n+/));
-      } else {
-        paragraphs.forEach((p) => {
-          const plain = (p.textContent || '').replace(/\u00a0/g, ' ');
-          plain.split(/\n+/).forEach((line) => {
-            if (line.trim()) rawBlocks.push(line.trim());
-          });
-        });
-      }
-
-      // Mỗi đoạn 1 thẻ <p> text thuần — không tách câu, không giữ format web
-      const cleanPromo = (text) =>
-        (window.ChangeVersion && ChangeVersion.cleanPromoParagraph)
-          ? ChangeVersion.cleanPromoParagraph(text)
-          : text;
-
-      return mergeDottedLetterLines(rawBlocks.map(fixSpacing).filter(Boolean))
-        .map(cleanPromo)
-        .filter(Boolean)
-        .map((text) => '<p>' + escapeHtml(text) + '</p>')
-        .join('\n');
-    }
-
-    function buildHtmlDocument(storyTitle, chapters) {
-      const bodyChapters = chapters.map((ch) =>
-        '<h2>' + escapeHtml(ch.title) + '</h2>\n' + polishChapterContent(ch.content)
-      ).join('\n\n');
-
-      return '<!DOCTYPE html>\n'
-        + '<html lang="vi">\n'
-        + '<head>\n'
-        + '<meta charset="UTF-8">\n'
-        + '<title>' + escapeHtml(storyTitle) + '</title>\n'
-        + '<style>\n'
-        + 'body{font-family:Georgia,"Noto Serif",serif;font-size:18px;line-height:1.7;color:#222;max-width:720px;margin:24px auto;padding:0 16px;background:#fff}\n'
-        + 'h1{font-size:1.4em;text-align:center;margin:0 0 1.5em}\n'
-        + 'h2{font-size:1.1em;color:#6b3a1f;margin:1.6em 0 0.8em;padding-bottom:0.3em;border-bottom:1px solid #ddd}\n'
-        + 'p{margin:0.7em 0;text-indent:1.5em;text-align:justify}\n'
-        + '</style>\n'
-        + '</head>\n'
-        + '<body>\n'
-        + '<h1>' + escapeHtml(storyTitle) + '</h1>\n'
-        + bodyChapters + '\n'
-        + '</body>\n'
-        + '</html>';
-    }
-
-    function downloadHtmlFile(html, filename) {
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${sanitizeFilename(filename)}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function updateProgress(current, total, message) {
-      const pct = total > 0 ? Math.round((current / total) * 100) : 0;
-      $('progressFill').style.width = `${pct}%`;
-      $('statusText').innerHTML = message;
-    }
-
-    async function sleep(ms) {
-      return new Promise((resolve) => setTimeout(resolve, ms));
-    }
-
-    async function fetchStoryInfo(url) {
-      let res;
-      try {
-        res = await fetch(`${API_BASE}/api/story-info?url=${encodeURIComponent(url)}`);
-      } catch (err) {
-        throw new Error(formatFetchError(err, 'Lỗi lấy thông tin truyện'));
-      }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Lỗi lấy thông tin truyện');
-      return data;
-    }
-
-    async function fetchChapter(url, maxRetries = 5) {
-      let lastError = null;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        let res;
-        try {
-          res = await fetch(`${API_BASE}/api/chapter?url=${encodeURIComponent(url)}`);
-        } catch (err) {
-          lastError = new Error(formatFetchError(err, 'Lỗi lấy nội dung chương'));
-          if (attempt < maxRetries) {
-            await sleep(Math.min(30000, 2000 * Math.pow(2, attempt)));
-            continue;
-          }
-          throw lastError;
-        }
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) return data;
-
-        const msg = data.error || `Lỗi lấy nội dung chương (HTTP ${res.status})`;
-        lastError = new Error(msg);
-        const rateLimited =
-          res.status === 429 ||
-          res.status === 503 ||
-          /429|503|tạm chặn|rate/i.test(msg);
-
-        if (rateLimited && attempt < maxRetries) {
-          await sleep(Math.min(30000, 2000 * Math.pow(2, attempt)));
-          continue;
-        }
-        throw lastError;
-      }
-      throw lastError || new Error('Lỗi lấy nội dung chương');
-    }
-
-    function chapterDelayMs(storyUrl) {
-      if (/giatocvuongtai\.com/i.test(storyUrl)) return 900;
-      return 300;
-    }
-
-    async function startDownload() {
-      const url = $('storyUrl').value.trim();
-      if (!url) {
-        showAlert('alertDownload', 'Vui lòng nhập link truyện.', 'error');
-        return;
-      }
-
-      hideAlert('alertDownload');
-      $('btnDownload').disabled = true;
-      $('progressWrap').classList.add('active');
-
-      try {
-        updateProgress(0, 100, 'Đang kiểm tra server local...');
-        await ensureServerUp();
-        updateProgress(0, 100, 'Đang lấy danh sách chương...');
-        const storyInfo = await fetchStoryInfo(url);
-        const { title, chapters } = storyInfo;
-        const delayMs = chapterDelayMs(url);
-
-        updateProgress(0, chapters.length, `<strong>${escapeHtml(title)}</strong> — ${chapters.length} chương`);
-
-        const downloaded = [];
-        for (let i = 0; i < chapters.length; i++) {
-          const ch = chapters[i];
-          updateProgress(
-            i, chapters.length,
-            `Đang tải chương <strong>${i + 1}/${chapters.length}</strong>: ${escapeHtml(ch.title)}`
-          );
-          const chapterData = await fetchChapter(ch.url);
-          downloaded.push({
-            title: chapterData.title || ch.title,
-            content: chapterData.content,
-          });
-          if (i < chapters.length - 1) {
-            await sleep(delayMs);
-          }
-        }
-
-        updateProgress(chapters.length, chapters.length, 'Đã tải xong — draft sẵn sàng');
-
-        appState.downloaded = { title, chapters: downloaded };
-        enableVersionTab();
-        updateFileReadyInfo();
-
-        showAlert(
-          'alertDownload',
-          `Downloaded ${chapters.length} chapters. Continue to Change when ready.`,
-          'success'
-        );
-      } catch (err) {
-        console.error(err);
-        showAlert('alertDownload', formatFetchError(err, 'Có lỗi xảy ra khi tải truyện.'), 'error');
-        $('progressWrap').classList.remove('active');
-      } finally {
-        $('btnDownload').disabled = false;
-      }
-    }
-
-    async function loadPdfJs() {
-      if (window.pdfjsLib) return window.pdfjsLib;
-      const pdfjsLib = await import('./node_modules/pdfjs-dist/build/pdf.min.mjs');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = './node_modules/pdfjs-dist/build/pdf.worker.min.mjs';
-      window.pdfjsLib = pdfjsLib;
-      return pdfjsLib;
-    }
-
-    async function extractPdfTextItems(arrayBuffer) {
-      const pdfjsLib = await loadPdfJs();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const items = [];
-      for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
-        const page = await pdf.getPage(pageNo);
-        const content = await page.getTextContent();
-        for (const item of content.items || []) {
-          if (!item || item.str == null || item.str === '') continue;
-          items.push({
-            str: item.str,
-            transform: item.transform,
-            page: pageNo,
-          });
-        }
-        updateProgress(
-          20 + Math.round((pageNo / pdf.numPages) * 55),
-          100,
-          `Đang chuyển PDF → HTML (trang ${pageNo}/${pdf.numPages})...`
-        );
-      }
-      return items;
-    }
-
-    function withTimeout(promise, ms, label) {
-      let timer;
-      const timeout = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          reject(new Error(`${label || 'Thao tác'} quá lâu (>${Math.round(ms / 1000)}s). Thử file nhỏ hơn hoặc tách bớt chương.`));
-        }, ms);
-      });
-      return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-    }
-
-    async function paintProgress(done, total, label) {
-      updateProgress(done, total, label);
-      await new Promise((r) => setTimeout(r, 40));
-    }
-
-    async function convertDocxToStory(file, fallbackTitle) {
-      const sizeMb = file.size / (1024 * 1024);
-      if (!window.DocxFast || typeof DocxFast.storyFromDocxFile !== 'function') {
-        throw new Error('Thiếu module đọc Word. Tải lại trang (Ctrl+F5).');
-      }
-      await paintProgress(12, 100, `Đang đọc Word (${sizeMb.toFixed(1)} MB)…`);
-      // Native inflate of document.xml only — no 300s cap, no server, images skipped
-      const story = await DocxFast.storyFromDocxFile(file, {
-        fallbackTitle,
-        onProgress: (pct, label) => updateProgress(pct, 100, label),
-      });
-      await paintProgress(95, 100, `Đã tách ${story.chapters.length} chương`);
-      return story;
-    }
-
-    async function startParseUploadFile() {
-      const input = $('docxFile');
-      const file = input && input.files && input.files[0];
-      if (!file) {
-        showAlert('alertDownload', 'Vui lòng chọn file .docx hoặc .pdf.', 'error');
-        return;
-      }
-      const isDocx = /\.docx$/i.test(file.name);
-      const isPdf = /\.pdf$/i.test(file.name);
-      if (!isDocx && !isPdf) {
-        showAlert('alertDownload', 'Chỉ hỗ trợ file .docx hoặc .pdf.', 'error');
-        return;
-      }
-      if (!window.DocxStory) {
-        showAlert('alertDownload', 'Thiếu module đọc file. Tải lại trang.', 'error');
-        return;
-      }
-
-      hideAlert('alertDownload');
-      $('btnParseDocx').disabled = true;
-      $('progressWrap').classList.add('active');
-      await paintProgress(10, 100, isPdf ? 'Đang đọc PDF...' : 'Đang đọc file .docx...');
-
-      try {
-        if (file.size > 120 * 1024 * 1024) {
-          throw new Error('File quá lớn (>120MB). Hãy chia nhỏ file trước khi đọc.');
-        }
-        const fallbackTitle = DocxStory.storyTitleFromFilename(file.name);
-        let story;
-        if (isPdf) {
-          // PDF vẫn parse trên trình duyệt (nhẹ hơn Word+mammoth)
-          const arrayBuffer = await file.arrayBuffer();
-          await paintProgress(15, 100, 'Đang convert PDF → HTML...');
-          const items = await withTimeout(
-            extractPdfTextItems(arrayBuffer),
-            300000,
-            'Đọc PDF'
-          );
-          await paintProgress(80, 100, 'Đang tách chương từ HTML...');
-          const html = DocxStory.pdfItemsToHtml(items);
-          story = DocxStory.storyFromPdfHtml(html, { fallbackTitle });
-          appState.sourceHtml = html;
-        } else {
-          // Word: đọc trên trình duyệt (chỉ document.xml) — không phụ thuộc Render
-          story = await convertDocxToStory(file, fallbackTitle);
-          appState.sourceHtml = null;
-        }
-        appState.downloaded = story;
-        updateProgress(100, 100, `Đã đọc ${story.chapters.length} chương`);
-        enableVersionTab();
-        updateFileReadyInfo();
-        const kind = isPdf ? '.pdf→HTML' : '.docx';
-        showAlert(
-          'alertDownload',
-          `Read ${story.chapters.length} chapters from ${kind}. Continue to step 2.`,
-          'success'
-        );
-        switchTab('panelVersion');
-      } catch (err) {
-        console.error(err);
-        showAlert('alertDownload', err.message || 'Không đọc được file.', 'error');
-        $('progressWrap').classList.remove('active');
-      } finally {
-        $('btnParseDocx').disabled = false;
-      }
-    }
-
-    function getVersionOptions() {
-      lockFixedNewNames();
-      return {
-        cong: { old: $('congOld').value, new: FIXED_CONG_NEW },
-        thu: { old: $('thuOld').value, new: FIXED_THU_NEW },
-        useCen: appState.useCen,
-        cenList: appState.cenList,
-      };
-    }
-
-    function updateVersionButton() {
-      const opts = getVersionOptions();
-      const ok = appState.downloaded &&
-        opts.cong.old.trim() &&
-        opts.thu.old.trim() &&
-        !appState.processing;
-      $('btnApplyVersion').disabled = !ok;
-    }
-
-    function applyChangeVersion() {
-      if (!appState.downloaded) return;
-      const opts = getVersionOptions();
-      if (!opts.cong.old.trim() || !opts.thu.old.trim()) {
-        showAlert('alertVersion', 'Enter original names for A and B.', 'error');
-        return;
-      }
-
-      appState.processing = true;
-      updateVersionButton();
-      hideAlert('alertVersion');
-      $('versionResult').innerHTML = '<div class="card"><div class="status">Applying changes...</div></div>';
-
-      setTimeout(() => {
-        try {
-          const allStats = [];
-          const totalByType = { cen: 0, st: 0, cong: 0, thu: 0, ss: 0 };
-
-          const changedChapters = appState.downloaded.chapters.map((ch) => {
-            const titleResult = ChangeVersion.applyReplacementsToText(ch.title, opts);
-            const contentResult = ChangeVersion.applyReplacementsToText(ch.content, opts);
-            titleResult.stats.forEach((s) => {
-              allStats.push(s);
-              totalByType[s.type] = (totalByType[s.type] || 0) + s.n;
-            });
-            contentResult.stats.forEach((s) => {
-              allStats.push(s);
-              totalByType[s.type] = (totalByType[s.type] || 0) + s.n;
-            });
-            return { title: titleResult.text, content: contentResult.text };
-          });
-
-          const fullChanged = changedChapters.map((c) => c.content).join(' ');
-          const remaining = [];
-          const congS = ChangeVersion.getSurname(opts.cong.old);
-          const thuS = ChangeVersion.getSurname(opts.thu.old);
-          if (congS) {
-            const c1 = ChangeVersion.countOcc(fullChanged, congS, true);
-            if (c1 > 0) remaining.push({ s: congS, cnt: c1, label: 'A' });
-          }
-          if (thuS) {
-            const c2 = ChangeVersion.countOcc(fullChanged, thuS, true);
-            if (c2 > 0) remaining.push({ s: thuS, cnt: c2, label: 'B' });
-          }
-
-          const outTitle = `${appState.downloaded.title}_BJYX`;
-          const htmlDoc = buildHtmlDocument(appState.downloaded.title, changedChapters);
-          downloadHtmlFile(htmlDoc, outTitle);
-
-          let tot = 0;
-          Object.values(totalByType).forEach((v) => { tot += v; });
-
-          let resultHtml = `<div class="card"><div class="alert success">✓ Done — downloaded <strong>${escapeHtml(outTitle)}.html</strong></div>`;
-          resultHtml += `<div class="stat-grid">
-            <div class="stat-box"><div class="stat-num">${tot}</div><div class="stat-lbl">Total</div></div>`;
-          if (totalByType.cen) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.cen}</div><div class="stat-lbl">Filter</div></div>`;
-          if (totalByType.st) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.st}</div><div class="stat-lbl">Titles</div></div>`;
-          if (totalByType.cong) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.cong}</div><div class="stat-lbl">Name A</div></div>`;
-          if (totalByType.thu) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.thu}</div><div class="stat-lbl">Name B</div></div>`;
-          if (totalByType.ss) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.ss}</div><div class="stat-lbl">Surname</div></div>`;
-          resultHtml += '</div>';
-
-          if (remaining.length) {
-            resultHtml += '<div class="warn">Still found old surnames: ';
-            remaining.forEach((r, i) => {
-              resultHtml += `${r.s} (${r.label}) × ${r.cnt}`;
-              if (i < remaining.length - 1) resultHtml += ' · ';
-            });
-            resultHtml += ' — check manually.</div>';
-          }
-          resultHtml += '</div>';
-
-          $('versionResult').innerHTML = resultHtml;
-          showAlert('alertVersion', 'HTML downloaded successfully.', 'success');
-        } catch (err) {
-          showAlert('alertVersion', err.message || 'Change failed.', 'error');
-          $('versionResult').innerHTML = '';
-        } finally {
-          appState.processing = false;
-          updateVersionButton();
-        }
-      }, 50);
-    }
-
-    document.querySelectorAll('.step-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        if (tab.classList.contains('disabled')) return;
-        switchTab(tab.dataset.panel);
-      });
-    });
-
-    $('btnDownload').addEventListener('click', startDownload);
-    $('btnParseDocx').addEventListener('click', startParseUploadFile);
-    $('btnApplyVersion').addEventListener('click', applyChangeVersion);
-    $('btnReset').addEventListener('click', resetApp);
-    $('btnResetDocx').addEventListener('click', resetApp);
-    $('btnResetVersion').addEventListener('click', resetApp);
-    $('btnDownloadDraft').addEventListener('click', downloadDraft);
-    $('btnDownloadDraftVersion').addEventListener('click', () => {
-      const draft = buildDraftHtml();
-      if (!draft) return;
-      downloadHtmlFile(draft.html, draft.filename);
-      showAlert('alertVersion', `Đã tải file draft: ${sanitizeFilename(draft.filename)}.html`, 'success');
-    });
-    $('btnGoVersion').addEventListener('click', () => {
-      if (!appState.downloaded) return;
-      switchTab('panelVersion');
-    });
-
-    ['sourceWeb', 'sourceDocx'].forEach((id) => {
-      $(id).addEventListener('click', () => setSourceMode($(id).dataset.source));
-    });
-
-    ['congOld', 'thuOld'].forEach((id) => {
-      $(id).addEventListener('input', updateVersionButton);
-    });
-
-    const FEEDBACK_MAX_MESSAGE = 5000;
-
-    function openFeedbackModal() {
-      const modal = $('feedbackModal');
-      modal.hidden = false;
-      modal.classList.add('open');
-      hideAlert('alertFeedback');
-      $('btnSendFeedback').disabled = false;
-      $('btnSendFeedback').textContent = 'Gửi';
-      $('feedbackMessage').focus();
-    }
-
-    function closeFeedbackModal() {
-      const modal = $('feedbackModal');
-      modal.classList.remove('open');
-      modal.hidden = true;
-    }
-
-    $('btnOpenFeedback').addEventListener('click', openFeedbackModal);
-    $('btnCloseFeedback').addEventListener('click', closeFeedbackModal);
-    $('feedbackModal').addEventListener('click', (e) => {
-      if (e.target === $('feedbackModal')) closeFeedbackModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && $('feedbackModal').classList.contains('open')) {
-        closeFeedbackModal();
-      }
-    });
-    $('feedbackForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const typeValue = $('feedbackType').value;
-      const message = ($('feedbackMessage').value || '').trim();
-      const contact = ($('feedbackContact').value || '').trim();
-      if (!message) {
-        showAlert('alertFeedback', 'Vui lòng nhập nội dung.', 'error');
-        $('feedbackMessage').focus();
-        return;
-      }
-      if (message.length > FEEDBACK_MAX_MESSAGE) {
-        showAlert('alertFeedback', `Nội dung tối đa ${FEEDBACK_MAX_MESSAGE} ký tự.`, 'error');
-        return;
-      }
-
-      const btn = $('btnSendFeedback');
-      btn.disabled = true;
-      btn.textContent = 'Đang gửi…';
-      hideAlert('alertFeedback');
-
-      try {
-        await ensureServerUp();
-        const res = await fetch(`${API_BASE}/api/feedback`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: typeValue,
-            message,
-            contact,
-            version: ($('appVersion') && $('appVersion').textContent.trim()) || '1.0.0',
-            pageUrl: window.location.href,
-            userAgent: (navigator.userAgent || '').slice(0, 200),
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `Gửi thất bại (${res.status}).`);
-        }
-        showAlert('alertFeedback', 'Đã gửi phản hồi. Cảm ơn bạn!', 'success');
-        $('feedbackForm').reset();
-        $('feedbackType').value = 'bug';
-        setTimeout(closeFeedbackModal, 1200);
-      } catch (err) {
-        showAlert(
-          'alertFeedback',
-          formatFetchError(err, err.message || 'Không gửi được phản hồi.'),
-          'error'
-        );
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Gửi';
-      }
-    });
-
-    lockFixedNewNames();
-    setSourceMode('web');
   </script>
 </body>
 </html>

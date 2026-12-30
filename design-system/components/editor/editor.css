@@ -1,0 +1,68 @@
+.ds-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px;
+  background: var(--color-surface-default, #fff);
+  border: 1px solid var(--color-border-default, #cbd5e1);
+  border-radius: 12px 12px 0 0;
+}
+.ds-editor-toolbar button {
+  min-height: 40px;
+  min-width: 40px;
+}
+.ds-editor-canvas {
+  border: 1px solid var(--color-border-default, #cbd5e1);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--color-surface-default, #fff);
+  min-height: 50vh;
+}
+.ds-editor-canvas .ProseMirror {
+  min-height: 46vh;
+  padding: 16px 16px 32px;
+  outline: none;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.ds-save { margin: 0; font-size: 0.9rem; }
+.ds-save--error { color: var(--color-text-danger, #b91c1c); }
+.ds-save--saved { color: var(--color-text-success, #15803d); }
+.ds-save__retry {
+  margin-left: 8px;
+  min-height: 36px;
+}
+.ds-word-count { color: var(--color-text-secondary, #475569); font-size: 0.9rem; }
+.ds-banner {
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.ds-banner--warning { background: #fef3c7; color: #92400e; }
+.ds-banner--info { background: #e0f2fe; color: #0c4a6e; }
+.ds-version-panel { padding: 12px; border: 1px dashed var(--color-border-default, #cbd5e1); border-radius: 12px; }
+.import-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-surface-default, #fff);
+  border-top: 1px solid var(--color-border-default, #cbd5e1);
+}
+.import-chapter {
+  border: 1px solid var(--color-border-default, #cbd5e1);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 0 0 10px;
+  background: var(--color-surface-default, #fff);
+}
+.import-chapter label, .import-chapter input, .import-chapter select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}

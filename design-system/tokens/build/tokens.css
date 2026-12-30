@@ -1,0 +1,355 @@
+/**
+ * Warm Paper — Design System CSS Variables
+ * Default UI: light. Dark theme is warm night.
+ * Direction C · v0.1.0
+ *
+ * Usage:
+ *   <html data-theme="dark|light">
+ *   <article data-reader-theme="dark|light|sepia" class="reader-scope">
+ *
+ * Theme UI (data-theme) và theme đọc (data-reader-theme) độc lập.
+ * Chỉ dùng biến semantic (--color-*, --font-*, …) trong component — không dùng --primitive-* trực tiếp.
+ */
+
+/* ========== Primitive (shared) ========== */
+:root {
+  /* Navy */
+  --primitive-navy-25: #f8fafc;
+  --primitive-navy-50: #f1f5f9;
+  --primitive-navy-100: #e2e8f0;
+  --primitive-navy-200: #cbd5e1;
+  --primitive-navy-300: #94a3b8;
+  --primitive-navy-400: #64748b;
+  --primitive-navy-500: #475569;
+  --primitive-navy-600: #334155;
+  --primitive-navy-700: #1e293b;
+  --primitive-navy-800: #1a2333;
+  --primitive-navy-900: #111827;
+  --primitive-navy-950: #0b1220;
+
+  /* Sky (brand) */
+  --primitive-sky-50: #f0f9ff;
+  --primitive-sky-100: #e0f2fe;
+  --primitive-sky-200: #bae6fd;
+  --primitive-sky-300: #7dd3fc;
+  --primitive-sky-400: #38bdf8;
+  --primitive-sky-500: #0ea5e9;
+  --primitive-sky-600: #0284c7;
+  --primitive-sky-700: #0369a1;
+  --primitive-sky-800: #075985;
+  --primitive-sky-900: #0c4a6e;
+
+  /* Status */
+  --primitive-green-100: #dcfce7;
+  --primitive-green-400: #4ade80;
+  --primitive-green-600: #16a34a;
+  --primitive-green-700: #15803d;
+  --primitive-amber-100: #fef3c7;
+  --primitive-amber-400: #fbbf24;
+  --primitive-amber-500: #f59e0b;
+  --primitive-amber-700: #b45309;
+  --primitive-red-100: #fee2e2;
+  --primitive-red-400: #f87171;
+  --primitive-red-600: #dc2626;
+  --primitive-red-700: #b91c1c;
+
+  /* Sepia */
+  --primitive-sepia-50: #fbf7ef;
+  --primitive-sepia-100: #f4ecd8;
+  --primitive-sepia-200: #e8d9b8;
+  --primitive-sepia-600: #8b7355;
+  --primitive-sepia-700: #6b5a4a;
+  --primitive-sepia-900: #3e3226;
+  --primitive-sepia-950: #2a221a;
+
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-display: Sora, "Be Vietnam Pro", system-ui, sans-serif;
+  --font-serif: Literata, "Times New Roman", serif;
+  --font-serif-alt: "Crimson Pro", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --font-size-2xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --font-size-reader-sm: 1rem;
+  --font-size-reader-md: 1.125rem;
+  --font-size-reader-lg: 1.25rem;
+  --font-size-reader-xl: 1.375rem;
+  --font-size-reader-2xl: 1.5rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 1.75;
+  --line-height-reader: 1.8;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-tighter: -0.04em;
+
+  /* Space (4px base) */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --size-touch-min: 2.75rem;
+  --size-icon-sm: 1rem;
+  --size-icon-md: 1.25rem;
+  --size-icon-lg: 1.5rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-full: 9999px;
+
+  --border-width-1: 1px;
+  --border-width-focus: 2px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.18);
+  --shadow-dark-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-focus-ring: 0 0 0 3px rgba(255, 122, 50, 0.45);
+
+  /* Warm Paper primitives */
+  --primitive-cream: #fff6ec;
+  --primitive-paper: #fffaf4;
+  --primitive-ink: #5a3026;
+  --primitive-ink-soft: #7a5348;
+  --primitive-night: #1c1410;
+  --primitive-night-raised: #2c211c;
+  --primitive-fox: #ff7a32;
+  --primitive-fox-deep: #e85e25;
+  --primitive-fox-soft: #ffb088;
+  --primitive-book: #1d4e89;
+  --primitive-on-fox: #1c1410;
+
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  --opacity-disabled: 0.45;
+  --opacity-overlay: 0.55;
+
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --container-sm: 40rem;
+  --container-md: 48rem;
+  --container-lg: 64rem;
+  --container-xl: 80rem;
+  --container-reader: 42rem;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  /* Chart (Okabe–Ito inspired, colorblind-friendly) */
+  --color-chart-1: #0ea5e9;
+  --color-chart-2: #e69f00;
+  --color-chart-3: #009e73;
+  --color-chart-4: #cc79a7;
+  --color-chart-5: #56b4e9;
+  --color-chart-6: #d55e00;
+  --color-chart-7: #f0e442;
+  --color-chart-8: #000000;
+
+  /* Badge roles */
+  --color-badge-mature: #dc2626;
+  --color-badge-vip: #f59e0b;
+  --color-badge-ongoing: #0ea5e9;
+  --color-badge-completed: #16a34a;
+  --color-badge-draft: #64748b;
+  --color-badge-hidden: #475569;
+
+  /* Density default = comfortable (Reader / Author) */
+  --density-control-height: 2.75rem;
+  --density-control-padding-x: 1rem;
+  --density-row-gap: 0.75rem;
+  --density-section-gap: 2rem;
+}
+
+/* Admin compact density */
+[data-density="compact"] {
+  --density-control-height: 2rem;
+  --density-control-padding-x: 0.75rem;
+  --density-row-gap: 0.375rem;
+  --density-section-gap: 1.25rem;
+}
+
+/* ========== Theme: Light (default — Warm Paper) ========== */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-text-primary: var(--primitive-ink);
+  --color-text-secondary: var(--primitive-ink-soft);
+  --color-text-tertiary: #8a6458;
+  --color-text-inverse: var(--primitive-cream);
+  --color-text-brand: var(--primitive-book);
+  --color-text-on-brand: var(--primitive-on-fox);
+  --color-text-success: var(--primitive-green-700);
+  --color-text-warning: var(--primitive-amber-700);
+  --color-text-danger: var(--primitive-red-700);
+  --color-text-info: var(--primitive-book);
+  --color-text-disabled: #c4a89a;
+
+  --color-surface-canvas: var(--primitive-cream);
+  --color-surface-default: var(--primitive-paper);
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f4e8d6;
+  --color-surface-overlay: rgba(28, 20, 16, 0.45);
+  --color-surface-brand-subtle: rgba(255, 122, 50, 0.12);
+  --color-surface-success-subtle: var(--primitive-green-100);
+  --color-surface-warning-subtle: var(--primitive-amber-100);
+  --color-surface-danger-subtle: var(--primitive-red-100);
+  --color-surface-info-subtle: #e8f0fa;
+
+  --color-border-subtle: rgba(90, 48, 38, 0.08);
+  --color-border-default: rgba(90, 48, 38, 0.12);
+  --color-border-strong: rgba(90, 48, 38, 0.28);
+  --color-border-brand: var(--primitive-fox);
+  --color-border-focus: var(--primitive-fox-deep);
+  --color-border-danger: var(--primitive-red-600);
+
+  --color-brand-default: var(--primitive-fox);
+  --color-brand-hover: var(--primitive-fox-deep);
+  --color-brand-active: #c44e1c;
+
+  --color-status-success: var(--primitive-green-700);
+  --color-status-warning: var(--primitive-amber-700);
+  --color-status-danger: var(--primitive-red-700);
+  --color-status-info: var(--primitive-book);
+
+  --elevation-low: var(--shadow-sm);
+  --elevation-medium: var(--shadow-md);
+  --elevation-high: var(--shadow-lg);
+  --elevation-focus: var(--shadow-focus-ring);
+}
+
+/* ========== Theme: Dark (Warm night, derived from light) ========== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text-primary: var(--primitive-cream);
+  --color-text-secondary: #e8d5c4;
+  --color-text-tertiary: #c4a89a;
+  --color-text-inverse: var(--primitive-night);
+  --color-text-brand: var(--primitive-fox-soft);
+  --color-text-on-brand: var(--primitive-on-fox);
+  --color-text-success: var(--primitive-green-400);
+  --color-text-warning: var(--primitive-amber-400);
+  --color-text-danger: var(--primitive-red-400);
+  --color-text-info: var(--primitive-fox-soft);
+  --color-text-disabled: #8a7368;
+
+  --color-surface-canvas: var(--primitive-night);
+  --color-surface-default: var(--primitive-night-raised);
+  --color-surface-raised: #3a2c26;
+  --color-surface-sunken: #140e0c;
+  --color-surface-overlay: rgba(0, 0, 0, 0.62);
+  --color-surface-brand-subtle: rgba(255, 122, 50, 0.16);
+  --color-surface-success-subtle: rgba(74, 222, 128, 0.12);
+  --color-surface-warning-subtle: rgba(251, 191, 36, 0.12);
+  --color-surface-danger-subtle: rgba(248, 113, 113, 0.12);
+  --color-surface-info-subtle: rgba(255, 176, 136, 0.12);
+
+  --color-border-subtle: rgba(255, 240, 221, 0.1);
+  --color-border-default: rgba(255, 240, 221, 0.14);
+  --color-border-strong: rgba(255, 240, 221, 0.28);
+  --color-border-brand: var(--primitive-fox);
+  --color-border-focus: var(--primitive-fox-soft);
+  --color-border-danger: var(--primitive-red-400);
+
+  --color-brand-default: var(--primitive-fox);
+  --color-brand-hover: #ff9458;
+  --color-brand-active: var(--primitive-fox-deep);
+
+  --color-status-success: var(--primitive-green-400);
+  --color-status-warning: var(--primitive-amber-400);
+  --color-status-danger: var(--primitive-red-400);
+  --color-status-info: var(--primitive-fox-soft);
+
+  --elevation-low: var(--shadow-dark-md);
+  --elevation-medium: var(--shadow-dark-md);
+  --elevation-high: var(--shadow-dark-md);
+  --elevation-focus: var(--shadow-focus-ring);
+}
+
+/* ========== Reader themes (scope — độc lập UI theme) ========== */
+.reader-scope,
+[data-reader-theme="dark"] {
+  --reader-bg: var(--primitive-night);
+  --reader-surface: var(--primitive-night-raised);
+  --reader-text: var(--primitive-cream);
+  --reader-text-muted: #e8d5c4;
+  --reader-accent: var(--primitive-fox-soft);
+}
+
+[data-reader-theme="light"] {
+  --reader-bg: var(--primitive-paper);
+  --reader-surface: #ffffff;
+  --reader-text: var(--primitive-ink);
+  --reader-text-muted: var(--primitive-ink-soft);
+  --reader-accent: var(--primitive-book);
+}
+
+[data-reader-theme="sepia"] {
+  --reader-bg: var(--primitive-sepia-100);
+  --reader-surface: var(--primitive-sepia-50);
+  --reader-text: var(--primitive-sepia-900);
+  --reader-text-muted: var(--primitive-sepia-700);
+  --reader-accent: var(--primitive-book);
+}
+
+/* ========== Motion: reduced ========== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========== Semantic aliases used by components ========== */
+:root {
+  --font-ui: var(--font-sans);
+  --color-focus-ring: var(--color-border-focus);
+}

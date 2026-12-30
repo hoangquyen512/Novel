@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tokens preview — Midnight Teal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens/build/tokens.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--color-surface-canvas);
+      color: var(--color-text-primary);
+      line-height: var(--line-height-relaxed);
+      padding: var(--space-6) var(--space-4) var(--space-16);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-family: var(--font-display); letter-spacing: var(--letter-spacing-tight); margin: 0 0 var(--space-2); }
+    .muted { color: var(--color-text-secondary); margin-bottom: var(--space-6); }
+    .bar { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-8); }
+    button, select {
+      font: inherit;
+      min-height: var(--size-touch-min);
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-default);
+      background: var(--color-surface-raised);
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--color-brand-default);
+      color: var(--color-text-on-brand);
+      border-color: transparent;
+      font-weight: var(--font-weight-semibold);
+    }
+    button:focus-visible { outline: none; box-shadow: var(--elevation-focus); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-8); }
+    .swatch {
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--color-surface-raised);
+    }
+    .swatch .chip { height: 56px; }
+    .swatch .meta { padding: var(--space-2) var(--space-3); font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+    .card {
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      box-shadow: var(--elevation-low);
+      margin-bottom: var(--space-6);
+    }
+    .reader {
+      font-family: var(--font-serif);
+      font-size: var(--font-size-reader-lg);
+      line-height: var(--line-height-reader);
+      max-width: var(--container-reader);
+      background: var(--reader-bg);
+      color: var(--reader-text);
+      padding: var(--space-6);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border-subtle);
+    }
+    .reader .cap { font-family: var(--font-ui); font-size: var(--font-size-xs); color: var(--reader-text-muted); margin-bottom: var(--space-3); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Midnight Teal — Token preview</h1>
+    <p class="muted">Đổi theme UI và theme đọc độc lập. Mẫu kiểm dấu tiếng Việt bên dưới.</p>
+
+    <div class="bar">
+      <button type="button" data-ui="dark">UI Dark</button>
+      <button type="button" data-ui="light">UI Light</button>
+      <button type="button" class="primary">Primary CTA</button>
+      <label>
+        Đọc:
+        <select id="readerTheme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="sepia">Sepia</option>
+        </select>
+      </label>
+    </div>
+
+    <h2 style="font-size:var(--font-size-lg)">Semantic surfaces</h2>
+    <div class="swatches" id="swatches"></div>
+
+    <div class="card">
+      <strong style="font-family:var(--font-display)">Be Vietnam Pro + Sora</strong>
+      <p style="margin:var(--space-2) 0 0;color:var(--color-text-secondary)">Giao diện: tìm truyện, tủ sách, đăng chương — line-height relaxed cho dấu tiếng Việt.</p>
+    </div>
+
+    <article class="reader reader-scope" data-reader-theme="dark" id="reader">
+      <div class="cap">Vùng đọc · Literata · kiểm dấu</div>
+      <p style="margin:0">Cô ấy ngẩng lên: “Chuyện này, liệu mình có thể viết tiếp được không?” Tiếng mưa đập vào mái ngói cũ.</p>
+      <p style="margin:var(--space-4) 0 0">ệ · ữ · ầ · ướ · ngữ · thuộc · khiếu · thưởng · quyết</p>
+    </article>
+  </div>
+  <script>
+    const root = document.documentElement;
+    document.querySelectorAll('[data-ui]').forEach((btn) => {
+      btn.addEventListener('click', () => root.setAttribute('data-theme', btn.getAttribute('data-ui')));
+    });
+    const reader = document.getElementById('reader');
+    document.getElementById('readerTheme').addEventListener('change', (e) => {
+      reader.setAttribute('data-reader-theme', e.target.value);
+    });
+    const items = [
+      ['canvas', 'var(--color-surface-canvas)'],
+      ['default', 'var(--color-surface-default)'],
+      ['raised', 'var(--color-surface-raised)'],
+      ['sunken', 'var(--color-surface-sunken)'],
+      ['brand', 'var(--color-brand-default)'],
+      ['success', 'var(--color-status-success)'],
+      ['warning', 'var(--color-status-warning)'],
+      ['danger', 'var(--color-status-danger)'],
+    ];
+    const box = document.getElementById('swatches');
+    for (const [name, bg] of items) {
+      const el = document.createElement('div');
+      el.className = 'swatch';
+      el.innerHTML = `<div class="chip" style="background:${bg}"></div><div class="meta">${name}</div>`;
+      box.appendChild(el);
+    }
+  </script>
+</body>
+</html>

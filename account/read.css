@@ -1,0 +1,61 @@
+/* Trang đọc chương: màu theo data-reader-theme, cỡ chữ theo --reader-size */
+@import "../design-system/tokens/build/tokens.css";
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  --reader-line: color-mix(in srgb, var(--reader-text) 22%, transparent);
+  --reader-press: color-mix(in srgb, var(--reader-text) 8%, transparent);
+  min-height: 100vh;
+  background: var(--reader-bg);
+  color: var(--reader-text);
+  font-family: var(--font-ui);
+  line-height: 1.55;
+}
+body[data-reader-theme="dark"] { color-scheme: dark; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:is(a, button):focus-visible { outline: 2px solid var(--reader-accent); outline-offset: 2px; }
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--reader-line);
+  background: var(--reader-bg);
+  transition: transform 0.2s;
+}
+.bar-away:not(:focus-within) { transform: translateY(-100%); }
+.bar-row { display: flex; align-items: center; gap: 0.5rem; max-width: 44rem; margin: 0 auto; padding: 0.35rem 1rem; }
+.bar-home { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; }
+.bar-home img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; }
+.bar-story { display: flex; align-items: center; min-width: 0; min-height: 44px; margin-right: auto; font-size: 0.92rem; font-weight: 600; }
+.bar-story span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-story:hover { text-decoration: underline; }
+.bar-settings { flex: none; width: 48px; height: 44px; border: 1px solid var(--reader-line); border-radius: 10px; background: none; font-family: var(--font-serif); font-size: 1.05rem; }
+.bar-settings[aria-expanded="true"] { background: var(--reader-text); color: var(--reader-bg); }
+
+.settings { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; max-width: 44rem; margin: 0 auto; padding: 0.35rem 1rem 0.85rem; }
+.setting { display: flex; align-items: center; gap: 0.4rem; }
+.setting > span { min-width: 3.6rem; color: var(--reader-text-muted); font-size: 0.88rem; }
+.setting button { min-width: 44px; min-height: 44px; padding: 0 0.85rem; border: 1px solid var(--reader-line); border-radius: 10px; background: none; }
+.setting button:disabled { opacity: 0.4; cursor: not-allowed; }
+.setting button[aria-pressed="true"] { border-color: var(--reader-text); background: var(--reader-text); color: var(--reader-bg); font-weight: 600; }
+.setting output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+.reader { max-width: 44rem; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+h1 { margin-bottom: 1.5rem; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.reader-error { color: var(--reader-text-muted); }
+.reader-body { font-family: var(--font-serif); font-size: var(--reader-size, 1.125rem); line-height: 1.8; overflow-wrap: anywhere; }
+.reader-body p { margin: 0 0 1em; }
+.reader-body img { max-width: 100%; height: auto; }
+
+.reader-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--reader-line); }
+.reader-nav p { grid-column: 1 / -1; color: var(--reader-text-muted); text-align: center; }
+.reader-nav a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 0.75rem; border: 1px solid var(--reader-line); border-radius: 12px; font-weight: 500; text-align: center; }
+.reader-nav a:hover { background: var(--reader-press); }
+.reader-nav .reader-next { border-color: var(--color-brand-default); background: var(--color-brand-default); color: var(--color-text-on-brand); font-weight: 600; }
+.reader-nav .reader-next:hover { border-color: var(--color-brand-hover); background: var(--color-brand-hover); }
+.reader-nav #prev[hidden] + #next, .reader-nav #prev:has(+ #next[hidden]), .reader-nav #list { grid-column: 1 / -1; }
+.reader-nav .reader-report { grid-column: 1 / -1; min-height: 44px; border: 0; color: var(--reader-text-muted); font-size: 0.9rem; font-weight: 400; text-decoration: underline; }
+.reader-nav .reader-report:hover { background: none; color: inherit; }

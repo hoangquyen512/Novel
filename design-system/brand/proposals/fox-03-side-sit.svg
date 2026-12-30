@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- 03 Side sit  cáo ngÓi nghiêng -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <ellipse cx="30" cy="42" rx="12" ry="10" fill="#F97316"/>
+  <path d="M38 40 Q48 32 50 42 Q48 48 40 46 Z" fill="#FB923C"/>
+  <circle cx="28" cy="28" r="11" fill="#F97316"/>
+  <path d="M20 22 L22 12 L28 20 Z" fill="#F97316"/>
+  <path d="M30 20 L36 11 L38 22 Z" fill="#F97316"/>
+  <path d="M22 14 L25 19" stroke="#FFEDD5" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="26" cy="30" rx="5" ry="4" fill="#FFEDD5"/>
+  <circle cx="25" cy="27" r="1.6" fill="#0B1220"/>
+  <circle cx="25.5" cy="26.5" r="0.5" fill="#FFF"/>
+  <ellipse cx="22" cy="30" rx="1.4" ry="1" fill="#EA580C"/>
+  <path d="M18 48 Q22 52 28 50" stroke="#EA580C" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

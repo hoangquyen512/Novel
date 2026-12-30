@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Full body chibi CLEAR lying on stomach reading -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+
+  <!-- tail behind -->
+  <path d="M46 34c10-8 18 0 16 12-1.5 8-10 12-17 8z" fill="#EA580C"/>
+  <path d="M56 40c2 2 3 6 1 9" stroke="#FFEDD5" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- body -->
+  <ellipse cx="36" cy="44" rx="14" ry="11" fill="#F97316"/>
+  <ellipse cx="34" cy="46" rx="8" ry="5" fill="#FFEDD5"/>
+
+  <!-- back legs -->
+  <ellipse cx="46" cy="50" rx="5" ry="3" fill="#C2410C"/>
+  <!-- front legs to book -->
+  <ellipse cx="26" cy="50" rx="4.5" ry="2.5" fill="#C2410C"/>
+  <ellipse cx="34" cy="51" rx="4.5" ry="2.5" fill="#C2410C"/>
+
+  <!-- book in front of face -->
+  <path d="M20 36h8c0 5-2 9-6.5 11.5-3 1.6-5.5.5-5.5-3.5V36z" fill="#38BDF8"/>
+  <path d="M36 36h-8c0 5 2 9 6.5 11.5 3 1.6 5.5.5 5.5-3.5V36z" fill="#7DD3FC"/>
+  <path d="M28 36v11.5" stroke="#0B1220" stroke-width="1.2"/>
+
+  <!-- HEAD big -->
+  <circle cx="22" cy="30" r="12" fill="#F97316"/>
+  <path d="M13 26L15 10l12 12z" fill="#F97316"/>
+  <path d="M15 15l5 9" stroke="#FFEDD5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 25L32 9l10 14z" fill="#F97316"/>
+  <path d="M32 14l-4 9" stroke="#FFEDD5" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="22" cy="34" rx="7" ry="5.5" fill="#FFEDD5"/>
+  <circle cx="18" cy="29" r="2.2" fill="#0B1220"/>
+  <circle cx="26" cy="29" r="2.2" fill="#0B1220"/>
+  <circle cx="18.7" cy="28.3" r="0.7" fill="#FFF"/>
+  <circle cx="26.7" cy="28.3" r="0.7" fill="#FFF"/>
+  <ellipse cx="22" cy="34" rx="2" ry="1.5" fill="#0B1220"/>
+  <path d="M19.5 36.5c1.5 1.8 3.5 1.8 5 0" stroke="#0B1220" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+</svg>

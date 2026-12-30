@@ -1,7 +1,7 @@
 {
   "name": "download-and-change",
   "version": "1.0.0",
-  "description": "Download and Change — tải nội dung, đổi tên nhân vật, xuất HTML",
+  "description": "QinComic — nền tảng truyện; module Download and Change (tải / đổi ver / xuất HTML)",
   "author": "QinQin",
   "contributors": [
     "Qin"
@@ -13,7 +13,17 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "test": "node --test wordpress.test.js docx-story.test.js pdf-sample.test.js dammy.test.js docx-extract.test.js docx-fast.test.js"
+    "test": "node --test wordpress.test.js wattpad.test.js change-version.test.js docx-story.test.js pdf-sample.test.js dammy.test.js docx-extract.test.js docx-fast.test.js admin-auth.test.js proxy.test.js home-render.test.js static-files.test.js",
+    "dev:api": "npm run start:dev --prefix apps/api",
+    "dev:web": "npm run dev --prefix apps/web",
+    "test:api": "npm test --prefix apps/api",
+    "test:e2e": "playwright test",
+    "qa:index": "node .cursor/skills/feature-test-automation/scripts/kb.mjs index",
+    "qa:check": "node .cursor/skills/feature-test-automation/scripts/kb.mjs check",
+    "qa:audit": "node .cursor/skills/feature-test-automation/scripts/kb.mjs index && node .cursor/skills/feature-test-automation/scripts/kb.mjs check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0"
   },
   "dependencies": {
     "axios": "^1.7.9",
@@ -25,5 +35,8 @@
     "multer": "^2.4.0",
     "pdfjs-dist": "^4.10.38",
     "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0"
   }
 }

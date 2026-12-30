@@ -74,41 +74,111 @@ function collectWordpressChapterLinks($, storyUrl) {
   return chapters;
 }
 
-const BROWSER_HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+// Khai đúng là công cụ, không giả trình duyệt: UA Chrome bị WordPress.com trả
+// 403 "Checking your browser..." (đòi chạy JavaScript) dù đây là API công khai.
+const API_HEADERS = {
+  'User-Agent': 'QinComic-Downloader/1.0',
   Accept: 'application/json',
-  'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8',
 };
 
-async function fetchWordpressPost(hostname, slug) {
+const RETRYABLE_CODES = new Set(['ECONNRESET', 'ECONNABORTED', 'ETIMEDOUT', 'EAI_AGAIN', 'EPIPE']);
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Retry lỗi mạng/429/5xx; 403/404 báo ngay. `retryDelayMs` cho phép test chạy nhanh. */
+async function fetchWordpressPost(hostname, slug, { maxAttempts = 4, retryDelayMs = 1000 } = {}) {
   const url = buildWordpressPublicPostUrl(hostname, slug);
-  try {
-    const response = await axios.get(url, {
-      headers: BROWSER_HEADERS,
-      timeout: 30000,
-      validateStatus: (status) => status >= 200 && status < 500,
-    });
-    if (response.status === 404 || response.data?.error) {
-      throw new Error(response.data?.message || 'Không tìm thấy bài WordPress');
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let response = null;
+    try {
+      response = await axios.get(url, {
+        headers: API_HEADERS,
+        timeout: 30000,
+        validateStatus: () => true,
+      });
+    } catch (err) {
+      if (!RETRYABLE_CODES.has(err.code)) throw err;
+      lastError = new Error(`Không kết nối được WordPress.com (${err.code}).`);
     }
-    if (response.status >= 400) {
-      throw new Error(`WordPress API HTTP ${response.status}`);
+    if (response) {
+      const { status, data } = response;
+      if (status === 429 || status >= 500) {
+        lastError = new Error(`WordPress API HTTP ${status} — tạm chặn hoặc lỗi máy chủ.`);
+      } else if (status === 404 || data?.error) {
+        throw new Error(data?.message || 'Không tìm thấy bài WordPress');
+      } else if (status >= 400) {
+        throw new Error(`WordPress API HTTP ${status}`);
+      } else {
+        return data;
+      }
     }
-    return response.data;
-  } catch (err) {
-    if (err.response?.data?.message) {
-      throw new Error(err.response.data.message);
-    }
-    throw err;
+    if (attempt < maxAttempts) await sleep(retryDelayMs * Math.pow(2, attempt - 1));
   }
+  throw lastError;
 }
 
 function decodeBasicEntities(text) {
   return cheerio.load(`<span>${text || ''}</span>`)('span').text().replace(/\s+/g, ' ').trim();
 }
 
-function htmlToChapterContent(html, helpers) {
+const FOOTNOTE_MARK = /^\s*\[?(\d+)\]?\s*$/;
+
+function firstTextNode($, el) {
+  for (const node of $(el).contents().toArray()) {
+    if (node.type === 'text' && node.data.trim()) return node;
+    const inner = node.type === 'tag' ? firstTextNode($, node) : null;
+    if (inner) return inner;
+  }
+  return null;
+}
+
+/**
+ * Chú thích kiểu "gạch<sup>1</sup>" + <details><summary>[1]</summary>…</details>:
+ * lấy chữ trần sẽ ra "gạch1" và một dòng "[1]" trơ trọi. Đổi thành "gạch[1]" và "[1] …".
+ */
+function inlineFootnotes($, contentEl) {
+  const numbers = new Set();
+  contentEl.find('details').each((_, el) => {
+    const summary = $(el).children('summary');
+    const mark = summary.text().match(FOOTNOTE_MARK);
+    if (!mark) return;
+    summary.remove();
+    const note = firstTextNode($, el);
+    if (note) note.data = `[${mark[1]}] ${note.data.trimStart()}`;
+    numbers.add(mark[1]);
+  });
+  // Chỉ đổi số mũ có chú thích tương ứng, không đụng "m<sup>2</sup>".
+  contentEl.find('sup').each((_, el) => {
+    const mark = $(el).text().match(FOOTNOTE_MARK);
+    if (mark && numbers.has(mark[1])) $(el).replaceWith(`[${mark[1]}]`);
+  });
+}
+
+/** Bỏ đoạn chỉ gồm link sang bài khác cùng blog ("Chương 6", "Trước | Sau"). */
+function stripChapterNavigation($, contentEl, chapterUrl) {
+  if (!chapterUrl) return;
+  const host = new URL(chapterUrl).hostname.toLowerCase();
+  contentEl.find('p').each((_, el) => {
+    const links = $(el).find('a[href]').toArray();
+    if (!links.length) return;
+    const sameBlog = links.every((a) => {
+      try {
+        return new URL($(a).attr('href'), chapterUrl).hostname.toLowerCase() === host;
+      } catch {
+        return false;
+      }
+    });
+    if (!sameBlog) return;
+    const rest = $(el).clone();
+    rest.find('a[href]').remove();
+    if (!/[\p{L}\p{N}]/u.test(rest.text())) $(el).remove();
+  });
+}
+
+function htmlToChapterContent(html, helpers, chapterUrl) {
   const $ = cheerio.load(`<div id="wp-chapter">${html || ''}</div>`);
   const contentEl = $('#wp-chapter').clone();
 
@@ -129,6 +199,8 @@ function htmlToChapterContent(html, helpers) {
     )
     .remove();
 
+  stripChapterNavigation($, contentEl, chapterUrl);
+  inlineFootnotes($, contentEl);
   helpers.stripHiddenElements($, contentEl);
   helpers.stripNonTextNoise($, contentEl);
 
@@ -167,7 +239,11 @@ async function fetchWordpressChapter(chapterUrl, helpers) {
   const slug = getWordpressSlug(chapterUrl);
   const post = await fetchWordpressPost(hostname, slug);
   const title = decodeBasicEntities(post.title || '') || slug;
-  const content = htmlToChapterContent(post.content || '', helpers);
+  // Bài bị khoá chỉ trả form nhập mật khẩu — báo rõ, không vượt khoá.
+  if (post.password || /post-password-form/.test(post.content || '')) {
+    throw new Error(`"${title}" bị tác giả đặt mật khẩu — công cụ không tải được chương này.`);
+  }
+  const content = htmlToChapterContent(post.content || '', helpers, chapterUrl);
 
   if (!content) {
     throw new Error('Không tìm thấy nội dung chương trên WordPress.com');

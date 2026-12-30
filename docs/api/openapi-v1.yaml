@@ -1,0 +1,1399 @@
+openapi: 3.1.0
+info:
+  title: QinComic API
+  version: 1.0.0
+  summary: Contract-first API for QinComic story platform (PWA)
+  description: |
+    Stable `/api/v1` contract for Next.js SSR/CSR and PWA clients.
+    Errors use RFC 9457 Problem Details with machine-readable `code`
+    (see docs/api/error-catalog.md). Authz matrix: docs/api/permission-matrix.md.
+  contact:
+    name: QinComic Engineering
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local API
+  - url: https://api.qincomic.example/api/v1
+    description: Production (example)
+tags:
+  - name: Auth
+  - name: Me
+  - name: Stories
+  - name: Chapters
+  - name: Reading
+  - name: Discovery
+  - name: Community
+  - name: Jobs
+  - name: Moderation
+  - name: Meta
+security:
+  - sessionCookie: []
+paths:
+  /health:
+    get:
+      tags: [Meta]
+      security: []
+      operationId: getHealth
+      summary: Liveness
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+
+  /feature-flags:
+    get:
+      tags: [Meta]
+      security: []
+      operationId: getFeatureFlags
+      summary: Runtime feature flags
+      responses:
+        '200':
+          description: Flags
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlags'
+
+  /auth/csrf:
+    get:
+      tags: [Auth]
+      security: []
+      operationId: getCsrf
+      summary: Issue CSRF token for cookie session
+      responses:
+        '200':
+          description: CSRF token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [csrfToken]
+                properties:
+                  csrfToken:
+                    type: string
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Problem'
+
+  /me:
+    get:
+      tags: [Me]
+      operationId: getMe
+      summary: Current user
+      responses:
+        '200':
+          description: Me
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionUser'
+        '401':
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [Me]
+      operationId: patchMe
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionUser'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+
+  /me/capabilities:
+    get:
+      tags: [Me]
+      operationId: getCapabilities
+      summary: Effective permissions for useCan
+      parameters:
+        - name: resourceType
+          in: query
+          schema:
+            type: string
+            enum: [story, chapter]
+        - name: resourceId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Capabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capabilities'
+        '401':
+          $ref: '#/components/responses/Problem'
+
+  /publishing/preview:
+    post:
+      tags: [Stories]
+      operationId: previewPublishing
+      summary: Tách file Word thành chương để xem trước, không lưu gì
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File .docx, tối đa 20MB và 2000 chương
+      responses:
+        '200':
+          description: Danh sách chương tách được
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestedTitle:
+                    type: string
+                    nullable: true
+                  wholeFile:
+                    type: boolean
+                    description: Không thấy tiêu đề chương nên cả file là một chương
+                  chapters:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string }
+                        number: { type: integer, nullable: true }
+                        title: { type: string }
+                        wordCount: { type: integer }
+                        excerpt: { type: string }
+                        tooShort: { type: boolean }
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        message: { type: string }
+                        numbers:
+                          type: array
+                          items: { type: integer }
+                  preamble:
+                    type: object
+                    nullable: true
+                    properties:
+                      wordCount: { type: integer }
+                      excerpt: { type: string }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+
+  /publishing:
+    post:
+      tags: [Stories]
+      operationId: publishFromWord
+      summary: Tạo truyện, bìa và chương từ file Word rồi công khai trong một lần gọi
+      description: Lỗi giữa chừng thì truyện vừa tạo bị gỡ. Gửi lại cùng Idempotency-Key và cùng nội dung thì trả kết quả cũ.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, meta]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File .docx, tối đa 20MB và 2000 chương
+                cover:
+                  type: string
+                  format: binary
+                  description: Bỏ trống thì hệ thống tạo bìa chữ từ tên truyện
+                meta:
+                  type: string
+                  description: |
+                    JSON gồm title, summary, primaryGenreId, status (ongoing hoặc completed),
+                    includePreamble và chapters [{ key, number, title, selected }] với key lấy từ bước xem trước.
+      responses:
+        '201':
+          description: Truyện đã công khai
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slug: { type: string }
+                  title: { type: string }
+                  published: { type: integer }
+                  leftAsDraft: { type: integer }
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+
+  /stories:
+    get:
+      tags: [Stories]
+      security: []
+      operationId: listStories
+      summary: Public story list (offset for SEO pages)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: sort
+          in: query
+          schema:
+            type: string
+            example: updated_at:desc
+        - name: filter[genre]
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Page
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, s-maxage=30
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryListPage'
+    post:
+      tags: [Stories]
+      operationId: createStory
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStoryRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryDetail'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+
+  /stories/{slug}:
+    get:
+      tags: [Stories]
+      security: []
+      operationId: getStoryBySlug
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: Story detail + SEO meta fields
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, s-maxage=60, stale-while-revalidate=300
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryDetail'
+        '304':
+          description: Not modified
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [Stories]
+      operationId: patchStory
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStoryRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryDetail'
+        '409':
+          $ref: '#/components/responses/ConflictVersion'
+
+  /stories/{slug}/chapters/{number}:
+    get:
+      tags: [Chapters]
+      security: []
+      operationId: getChapter
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/ChapterNumber'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: Chapter for reader/SSR
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                example: public, s-maxage=60, stale-while-revalidate=300
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChapterRead'
+        '304':
+          description: Not modified
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [Chapters]
+      operationId: putChapter
+      summary: Create/update draft or published body (optimistic lock)
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/ChapterNumber'
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertChapterRequest'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChapterAuthor'
+        '409':
+          $ref: '#/components/responses/ConflictVersion'
+
+  /stories/{slug}/chapters/{number}/publish:
+    post:
+      tags: [Chapters]
+      operationId: publishChapter
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/ChapterNumber'
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Published; triggers outbox revalidate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChapterAuthor'
+        '409':
+          $ref: '#/components/responses/ConflictVersion'
+
+  /stories/{slug}/chapters/{number}/versions:
+    get:
+      tags: [Chapters]
+      operationId: listChapterVersions
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/ChapterNumber'
+      responses:
+        '200':
+          description: Version history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChapterVersionSummary'
+
+  /me/reading-progress:
+    put:
+      tags: [Reading]
+      operationId: putReadingProgressBatch
+      summary: Idempotent batch sync (offline outbox)
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadingProgressBatch'
+      responses:
+        '200':
+          description: Applied
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingProgressBatchResult'
+        '401':
+          $ref: '#/components/responses/Problem'
+
+  /me/library:
+    get:
+      tags: [Reading]
+      operationId: listLibrary
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Shelf
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryPage'
+    post:
+      tags: [Reading]
+      operationId: addLibraryItem
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [storyId]
+              properties:
+                storyId:
+                  $ref: '#/components/schemas/Ulid'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /home:
+    get:
+      tags: [Discovery]
+      security: []
+      operationId: getHome
+      summary: Public home blocks in one response. continue-reading is not included.
+      description: >
+        Guest and Reader.
+        Cache-Control is public. Personalized reading progress is GET /me/continue-reading.
+      responses:
+        '200':
+          description: Home blocks
+          headers:
+            Cache-Control:
+              schema: { type: string, example: public, s-maxage=30 }
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePayload'
+        '304':
+          description: Not modified
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /discovery/sections/{section}:
+    get:
+      tags: [Discovery]
+      security: []
+      operationId: getHomeSection
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string, enum: [new, trending, recent] }
+      responses:
+        '200':
+          description: One home block, same ordering rules, still capped
+        '400':
+          $ref: '#/components/responses/Problem'
+
+  /me/continue-reading:
+    get:
+      tags: [Reading]
+      operationId: continueReading
+      summary: Valid reading progress for the signed-in user. private, no-store.
+      responses:
+        '200':
+          description: Continue items
+          headers:
+            Cache-Control:
+              schema: { type: string, example: private, no-store }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContinueReading'
+        '401':
+          $ref: '#/components/responses/Problem'
+
+  /discovery/search:
+    get:
+      tags: [Discovery]
+      security: []
+      operationId: search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            example: tim truyen
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Accent-insensitive search
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryCursorPage'
+
+  /jobs:
+    post:
+      tags: [Jobs]
+      operationId: createJob
+      summary: Enqueue conversion/export job (202 + Location)
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJobRequest'
+      responses:
+        '202':
+          description: Accepted
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /api/v1/jobs/01JABC…
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /jobs/{jobId}:
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Job status for polling
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/Problem'
+
+  /jobs/{jobId}/cancel:
+    post:
+      tags: [Jobs]
+      operationId: cancelJob
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+
+  /jobs/{jobId}/download:
+    get:
+      tags: [Jobs]
+      operationId: downloadJobResult
+      summary: Signed/stream download with Content-Disposition
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: File bytes
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                example: attachment; filename="story.epub"
+            Content-Type:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '409':
+          $ref: '#/components/responses/Problem'
+
+  /reports:
+    post:
+      tags: [Moderation]
+      operationId: createReport
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: qincomic_session
+
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+        example: toi-co-nguoi-quen
+    ChapterNumber:
+      name: number
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Ulid'
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+        nullable: true
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      schema:
+        type: string
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        description: Expected version ETag for optimistic concurrency
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      schema:
+        type: string
+        format: uuid
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+
+  responses:
+    Problem:
+      description: Problem Details (RFC 9457)
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RateLimited:
+      description: Rate limited
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+        X-Request-Id:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ConflictVersion:
+      description: Optimistic lock conflict
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Problem'
+              - type: object
+                properties:
+                  current:
+                    description: Current server representation
+                    type: object
+                    additionalProperties: true
+
+  schemas:
+    Ulid:
+      type: string
+      pattern: '^[0-9A-HJKMNP-TV-Z]{26}$'
+      example: 01JQC7K3V8R2N9M4P5Q6S7T8U9
+
+    Problem:
+      type: object
+      required: [type, title, status, detail, code, requestId]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+          enum:
+            - AUTH_REQUIRED
+            - AUTH_INVALID_CREDENTIALS
+            - AUTH_SESSION_REVOKED
+            - AUTH_LOCKED
+            - CSRF_FAILED
+            - FORBIDDEN
+            - FEATURE_DISABLED
+            - VALIDATION_FAILED
+            - NOT_FOUND
+            - CONFLICT_VERSION
+            - CONFLICT_IDEMPOTENCY
+            - RATE_LIMITED
+            - PAYLOAD_TOO_LARGE
+            - UNSUPPORTED_MEDIA
+            - JOB_NOT_READY
+            - JOB_FAILED
+            - JOB_CANCELLED
+            - TOS_REQUIRED
+            - INTERNAL_ERROR
+        instance:
+          type: string
+        requestId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+        retryAfter:
+          type: integer
+
+    FeatureFlags:
+      type: object
+      additionalProperties:
+        type: boolean
+      example:
+        monetization: false
+        pushNotifications: false
+        inlineComments: true
+        nextPublicRoutes: true
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+          pattern: '^[A-Za-z0-9_\-]{3,30}$'
+        bio:
+          type: string
+          maxLength: 2000
+        socialFacebook:
+          type: string
+          nullable: true
+        socialTwitter:
+          type: string
+          nullable: true
+        socialWebsite:
+          type: string
+          nullable: true
+
+    SessionUser:
+      type: object
+      required: [id, email, displayName, roles]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        email:
+          type: string
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [reader, author, moderator, admin]
+        authorTosVersion:
+          type: string
+          nullable: true
+
+    Capabilities:
+      type: object
+      required: [roles, global]
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+        global:
+          type: array
+          items:
+            type: string
+          example: [library:write, story:create]
+        resource:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    DownloadPolicy:
+      type: string
+      enum: [public, followers, none]
+
+    StoryStatus:
+      type: string
+      enum: [draft, ongoing, completed, hiatus, taken_down]
+
+    StoryCard:
+      type: object
+      required: [id, slug, title, status, updatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        authorDisplayName:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: First time the story became public. Home "new" ordering uses this, not createdAt.
+        lastChapterPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Latest published chapter time. Not the story edit time.
+        coverSrcSet:
+          type: string
+          nullable: true
+        meta:
+          type: object
+          description: SEO helpers
+          properties:
+            description:
+              type: string
+            ogImageUrl:
+              type: string
+              format: uri
+
+    StoryDetail:
+      allOf:
+        - $ref: '#/components/schemas/StoryCard'
+        - type: object
+          required: [version, downloadPolicy, chapterCount]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+            downloadPolicy:
+              $ref: '#/components/schemas/DownloadPolicy'
+            chapterCount:
+              type: integer
+            genres:
+              type: array
+              items:
+                type: string
+
+    HomePayload:
+      type: object
+      required: [newStories, trendingStories, recentlyUpdated, genres, featuredBanners]
+      properties:
+        newStories:
+          type: array
+          maxItems: 12
+          items: { $ref: '#/components/schemas/StoryCard' }
+        trendingStories:
+          type: array
+          maxItems: 12
+          items: { $ref: '#/components/schemas/StoryCard' }
+        recentlyUpdated:
+          type: array
+          maxItems: 12
+          items: { $ref: '#/components/schemas/StoryCard' }
+        genres:
+          type: array
+          items:
+            type: object
+            required: [slug, name]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+        featuredBanners:
+          type: array
+          items:
+            type: object
+            required: [id, title, imageUrl, href, alt]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              imageUrl: { type: string }
+              href: { type: string }
+              alt: { type: string }
+
+    ContinueReading:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [story, chapterNumber, position, updatedAt]
+            properties:
+              story: { $ref: '#/components/schemas/StoryCard' }
+              chapterNumber: { type: integer, minimum: 1 }
+              position: { type: number, minimum: 0, maximum: 1 }
+              updatedAt: { type: string, format: date-time }
+
+    StoryListPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryCard'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+
+    StoryCursorPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryCard'
+        nextCursor:
+          type: string
+          nullable: true
+
+    CreateStoryRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        downloadPolicy:
+          $ref: '#/components/schemas/DownloadPolicy'
+        genreIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ulid'
+
+    UpdateStoryRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        downloadPolicy:
+          $ref: '#/components/schemas/DownloadPolicy'
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        version:
+          type: integer
+          description: Alternative to If-Match
+
+    ChapterRead:
+      type: object
+      required: [id, storyId, number, title, contentHtml, version, updatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        storyId:
+          $ref: '#/components/schemas/Ulid'
+        number:
+          type: integer
+        title:
+          type: string
+        contentHtml:
+          type: string
+          description: Server-sanitized HTML only
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+        nextNumber:
+          type: integer
+          nullable: true
+        prevNumber:
+          type: integer
+          nullable: true
+
+    ChapterAuthor:
+      allOf:
+        - $ref: '#/components/schemas/ChapterRead'
+        - type: object
+          properties:
+            contentJson:
+              type: object
+              description: TipTap/ProseMirror JSON
+              additionalProperties: true
+            status:
+              type: string
+              enum: [draft, published]
+
+    UpsertChapterRequest:
+      type: object
+      required: [title, contentJson, version]
+      properties:
+        title:
+          type: string
+        contentJson:
+          type: object
+          additionalProperties: true
+        version:
+          type: integer
+        status:
+          type: string
+          enum: [draft, published]
+
+    ChapterVersionSummary:
+      type: object
+      required: [id, version, createdAt, source]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum: [autosave, publish, restore]
+
+    ReadingProgressBatch:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [storyId, chapterNumber, position, updatedAtClient]
+            properties:
+              storyId:
+                $ref: '#/components/schemas/Ulid'
+              chapterNumber:
+                type: integer
+              position:
+                type: number
+                description: Normalized reading position in range 0..1
+                minimum: 0
+                maximum: 1
+              updatedAtClient:
+                type: string
+                format: date-time
+
+    ReadingProgressBatchResult:
+      type: object
+      required: [applied, conflicts]
+      properties:
+        applied:
+          type: integer
+        conflicts:
+          type: array
+          items:
+            type: object
+            properties:
+              storyId:
+                $ref: '#/components/schemas/Ulid'
+              serverUpdatedAt:
+                type: string
+                format: date-time
+
+    LibraryItem:
+      type: object
+      required: [storyId, addedAt]
+      properties:
+        storyId:
+          $ref: '#/components/schemas/Ulid'
+        addedAt:
+          type: string
+          format: date-time
+        story:
+          $ref: '#/components/schemas/StoryCard'
+
+    LibraryPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+        nextCursor:
+          type: string
+          nullable: true
+
+    CreateJobRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [change_version, web_fetch, docx_import, story_export]
+        payload:
+          type: object
+          additionalProperties: true
+          description: Type-specific payload (URL, character map, storyId, format…)
+        storyId:
+          $ref: '#/components/schemas/Ulid'
+
+    Job:
+      type: object
+      required: [id, type, status, progress, createdAt, updatedAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        type:
+          type: string
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed, cancelled]
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+        errorCode:
+          type: string
+          nullable: true
+        result:
+          type: object
+          nullable: true
+          properties:
+            downloadPath:
+              type: string
+              example: /api/v1/jobs/01J…/download
+            expiresAt:
+              type: string
+              format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateReportRequest:
+      type: object
+      required: [targetType, targetId, reason]
+      properties:
+        targetType:
+          type: string
+          enum: [story, chapter, comment, user]
+        targetId:
+          $ref: '#/components/schemas/Ulid'
+        reason:
+          type: string
+          enum: [copyright, abuse, spam, underage, other]
+        details:
+          type: string
+
+    Report:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/Ulid'
+        status:
+          type: string
+          enum: [open, notice, temporary_takedown, resolved, rejected]
+        createdAt:
+          type: string
+          format: date-time

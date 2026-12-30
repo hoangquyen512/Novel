@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- 09 Silhouette  bóng cáo -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <path d="M18 46c0-2 1-4 3-5 1-6 5-10 11-11l-2-8 6 6 2-9 5 9 6-5-1 8c5 2 8 7 8 12v2H18v-4z" fill="#38BDF8"/>
+  <circle cx="26" cy="36" r="1.6" fill="#0B1220"/>
+  <path d="M44 40 Q52 34 54 42 Q50 46 44 44" fill="#7DD3FC"/>
+</svg>

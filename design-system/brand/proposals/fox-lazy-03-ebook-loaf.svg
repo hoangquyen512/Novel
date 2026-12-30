@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Top-down-ish loaf: curled lazy with phone/ebook -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <ellipse cx="32" cy="40" rx="22" ry="12" fill="#F97316"/>
+  <ellipse cx="30" cy="42" rx="13" ry="6" fill="#FFEDD5"/>
+  <path d="M50 36 Q62 26 60 42 Q54 50 46 46 Z" fill="#FB923C"/>
+  <circle cx="18" cy="34" r="10" fill="#F97316"/>
+  <path d="M11 28 L12 18 L19 27 Z" fill="#F97316"/>
+  <path d="M22 28 L26 17 L28 29 Z" fill="#F97316"/>
+  <path d="M12.5 20 L15.5 26" stroke="#FFEDD5" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="17" cy="36" rx="5" ry="4" fill="#FFEDD5"/>
+  <!-- half-closed eyes -->
+  <path d="M14 33.5 h4" stroke="#0B1220" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M20 33.5 h4" stroke="#0B1220" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="15.5" cy="37" rx="1.3" ry="1" fill="#EA580C"/>
+  <!-- ebook / device -->
+  <rect x="28" y="30" width="12" height="16" rx="2" fill="#1A2333" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="30" y="33" width="8" height="9" rx="1" fill="#0B1220"/>
+  <path d="M31.5 35.5 h5 M31.5 38 h4.5 M31.5 40.5 h5" stroke="#7DD3FC" stroke-width="0.9" opacity=".8"/>
+  <ellipse cx="26" cy="42" rx="3.5" ry="2.2" fill="#EA580C"/>
+  <ellipse cx="40" cy="44" rx="3.5" ry="2.2" fill="#EA580C"/>
+</svg>

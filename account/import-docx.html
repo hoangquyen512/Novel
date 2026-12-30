@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thêm chương từ Word — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/auth.css?v=3" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" data-testid="brand"><img src="/assets/brand/qincomic-logo.png?v=2" width="36" height="36" alt="" /><span>Qin<b>Comic</b></span></a>
+    <nav class="nav" aria-label="Quản trị">
+      <a href="/admin">Quản trị</a>
+      <a href="/truyen-cua-toi" aria-current="page">Truyện đã tạo</a>
+      <a href="/truyen-moi">Tạo truyện</a>
+      <a href="/tools">Đổi ver</a>
+    </nav>
+  </header>
+  <main class="page" data-testid="import-docx-page">
+    <div class="page-head">
+      <div>
+        <h1>Thêm chương từ Word</h1>
+        <p class="lead" id="storyName"></p>
+      </div>
+      <a class="btn btn-ghost" id="back">← Bìa và chương</a>
+    </div>
+
+    <form id="form" novalidate>
+      <section class="card" aria-labelledby="fileTitle">
+        <h2 class="sr" id="fileTitle">File Word</h2>
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-testid="import-file" />
+          <strong id="dropName">Chọn file .docx hoặc kéo thả vào đây</strong>
+          <span id="dropHint">Mỗi chương bắt đầu bằng một dòng như “Chương 1: Tên chương”. Tối đa 20MB, 2000 chương.</span>
+        </label>
+        <p id="splitStatus" class="split-status" role="status" data-testid="split-status" hidden></p>
+
+        <div id="split" hidden>
+          <div class="clash-bar" id="clashBar" data-testid="clash-bar" hidden>
+            <strong id="clashText"></strong>
+            <div class="row">
+              <button type="button" class="btn btn-ghost" id="skipAll" data-testid="skip-all-existing">Bỏ qua, chỉ thêm chương mới</button>
+              <button type="button" class="btn btn-ghost" id="overwriteAll" data-testid="overwrite-all-existing">Thay bằng bản trong file</button>
+            </div>
+          </div>
+          <ul id="notes" class="notes" data-testid="split-notes"></ul>
+          <div class="split-bar">
+            <label class="checkbox"><input type="checkbox" id="pickAll" checked /> <span>Chọn tất cả</span></label>
+          </div>
+          <div id="chapters" class="split-list" data-testid="split-list" tabindex="0" role="group" aria-label="Danh sách chương đã tách"></div>
+        </div>
+      </section>
+
+      <div class="publish-bar" id="submitBar" hidden>
+        <div id="error" class="alert alert-error" role="alert" data-testid="import-error" hidden></div>
+        <button class="btn btn-primary btn-block" type="submit" id="submit" data-testid="import-confirm">Thêm chương</button>
+      </div>
+    </form>
+
+    <section id="done" class="card done" data-testid="import-done" tabindex="-1" hidden>
+      <h2 id="doneTitle"></h2>
+      <p id="doneText" class="lead"></p>
+      <div class="row">
+        <a class="btn btn-primary" id="doneStudio">Về bìa và chương</a>
+        <a class="btn btn-ghost" id="doneAgain">Thêm file khác</a>
+      </div>
+    </section>
+  </main>
+  <script src="/account/auth.js?v=2"></script>
+  <script src="/account/owner.js?v=1"></script>
+  <script src="/account/split-list.js?v=1"></script>
+  <script src="/account/import-docx.js?v=1"></script>
+</body>
+</html>

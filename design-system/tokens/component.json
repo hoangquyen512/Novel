@@ -1,0 +1,125 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "story-platform-component",
+    "version": "0.1.0",
+    "description": "Tầng component: map semantic → thuộc tính cụ thể của từng UI component. Tránh hard-code màu/cỡ trong CSS component."
+  },
+  "button": {
+    "height": {
+      "sm": { "value": "2rem" },
+      "md": { "value": "{size.touch-min}" },
+      "lg": { "value": "3rem" }
+    },
+    "radius": { "value": "{radius.md}" },
+    "fontWeight": { "value": "{fontWeight.semibold}" },
+    "fontSize": {
+      "sm": { "value": "{fontSize.sm}" },
+      "md": { "value": "{fontSize.sm}" },
+      "lg": { "value": "{fontSize.md}" }
+    },
+    "paddingX": {
+      "sm": { "value": "{space.3}" },
+      "md": { "value": "{space.4}" },
+      "lg": { "value": "{space.5}" }
+    },
+    "primary": {
+      "bg": { "value": "{color.brand.default}" },
+      "bgHover": { "value": "{color.brand.hover}" },
+      "bgActive": { "value": "{color.brand.active}" },
+      "text": { "value": "{color.text.on-brand}" }
+    },
+    "secondary": {
+      "bg": { "value": "transparent" },
+      "border": { "value": "{color.border.default}" },
+      "text": { "value": "{color.text.primary}" },
+      "bgHover": { "value": "{color.surface.brand-subtle}" }
+    },
+    "ghost": {
+      "bg": { "value": "transparent" },
+      "text": { "value": "{color.text.secondary}" },
+      "bgHover": { "value": "{color.surface.sunken}" }
+    },
+    "danger": {
+      "bg": { "value": "{color.status.danger}" },
+      "text": { "value": "{color.white}" }
+    },
+    "disabledOpacity": { "value": "{opacity.disabled}" }
+  },
+  "input": {
+    "height": { "value": "{size.touch-min}" },
+    "radius": { "value": "{radius.md}" },
+    "bg": { "value": "{color.surface.sunken}" },
+    "border": { "value": "{color.border.default}" },
+    "borderFocus": { "value": "{color.border.focus}" },
+    "borderError": { "value": "{color.border.danger}" },
+    "text": { "value": "{color.text.primary}" },
+    "placeholder": { "value": "{color.text.tertiary}" },
+    "paddingX": { "value": "{space.3}" }
+  },
+  "card": {
+    "bg": { "value": "{color.surface.raised}" },
+    "border": { "value": "{color.border.subtle}" },
+    "radius": { "value": "{radius.xl}" },
+    "padding": { "value": "{space.4}" },
+    "shadow": { "value": "{elevation.low}" }
+  },
+  "modal": {
+    "bg": { "value": "{color.surface.raised}" },
+    "overlay": { "value": "{color.surface.overlay}" },
+    "radius": { "value": "{radius.2xl}" },
+    "shadow": { "value": "{elevation.high}" },
+    "zIndex": { "value": "{zIndex.modal}" },
+    "maxWidth": { "value": "32rem" }
+  },
+  "toast": {
+    "bg": { "value": "{color.surface.raised}" },
+    "border": { "value": "{color.border.default}" },
+    "radius": { "value": "{radius.lg}" },
+    "zIndex": { "value": "{zIndex.toast}" },
+    "durationDefault": { "value": "4000ms" },
+    "durationLong": { "value": "8000ms" }
+  },
+  "badge": {
+    "radius": { "value": "{radius.full}" },
+    "fontSize": { "value": "{fontSize.2xs}" },
+    "paddingX": { "value": "{space.2}" },
+    "paddingY": { "value": "{space.0.5}" },
+    "fontWeight": { "value": "{fontWeight.semibold}" }
+  },
+  "storyCard": {
+    "radius": { "value": "{radius.lg}" },
+    "coverAspect": { "value": "2 / 3" },
+    "gap": { "value": "{space.3}" },
+    "titleLines": { "value": "2" }
+  },
+  "reader": {
+    "measure": { "value": "{container.reader}" },
+    "paddingX": {
+      "mobile": { "value": "{space.4}" },
+      "desktop": { "value": "{space.8}" }
+    },
+    "toolbarHeight": { "value": "3.25rem" },
+    "progressHeight": { "value": "0.1875rem" }
+  },
+  "nav": {
+    "topHeight": { "value": "3.5rem" },
+    "bottomHeight": { "value": "3.75rem" },
+    "sidebarWidth": { "value": "15rem" },
+    "sidebarWidthCollapsed": { "value": "4rem" }
+  },
+  "table": {
+    "rowHeight": {
+      "comfortable": { "value": "3rem" },
+      "compact": { "value": "2.25rem" }
+    },
+    "headerBg": { "value": "{color.surface.sunken}" },
+    "border": { "value": "{color.border.subtle}" }
+  },
+  "focus": {
+    "ringWidth": { "value": "{borderWidth.focus}" },
+    "ringColor": { "value": "{color.border.focus}" },
+    "ringOffset": { "value": "2px" },
+    "shadow": { "value": "{elevation.focus}" }
+  }
+}

@@ -1,0 +1,5 @@
+/* Dark theme (default Midnight Teal) — xem build/tokens.css */
+html[data-theme="dark"],
+:root {
+  /* canonical definitions live in build/tokens.css */
+}

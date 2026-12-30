@@ -1,0 +1,21 @@
+.ds-logo {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  color: var(--color-text-primary);
+}
+
+.ds-logo__img {
+  display: block;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: 22%;
+  user-select: none;
+}
+
+.ds-logo--lockup .ds-logo__img,
+.ds-logo--lockup-dark .ds-logo__img,
+.ds-logo--wordmark .ds-logo__img {
+  width: auto;
+}

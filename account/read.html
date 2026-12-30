@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đọc chương — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/read.css?v=1" />
+</head>
+<body data-reader-theme="light">
+  <script src="/account/auth.js?v=2"></script>
+  <script src="/account/read-settings.js?v=1"></script>
+  <div data-testid="reader-page">
+    <header class="bar" id="bar">
+      <div class="bar-row">
+        <a class="bar-home" href="/" aria-label="Trang chủ QinComic"><img src="/assets/brand/qincomic-logo.png?v=2" width="32" height="32" alt="" /></a>
+        <a class="bar-story" id="back" href="/" data-testid="reader-story"><span id="storyTitle">Về trang truyện</span></a>
+        <button type="button" class="bar-settings" id="settingsButton" aria-expanded="false" aria-controls="settings" aria-label="Cỡ chữ và màu nền" data-testid="reader-settings">Aa</button>
+      </div>
+      <div class="settings" id="settings" hidden>
+        <div class="setting" role="group" aria-label="Cỡ chữ">
+          <span>Cỡ chữ</span>
+          <button type="button" id="smaller" aria-label="Chữ nhỏ hơn" data-testid="reader-smaller">A−</button>
+          <output id="sizeNow"></output>
+          <button type="button" id="bigger" aria-label="Chữ to hơn" data-testid="reader-bigger">A+</button>
+        </div>
+        <div class="setting" role="group" aria-label="Màu nền">
+          <span>Nền</span>
+          <button type="button" data-set-theme="light">Sáng</button>
+          <button type="button" data-set-theme="sepia">Ngà</button>
+          <button type="button" data-set-theme="dark" data-testid="reader-dark">Tối</button>
+        </div>
+      </div>
+    </header>
+    <main class="reader">
+      <h1 id="chapterTitle">Đang tải…</h1>
+      <p id="error" class="reader-error" role="alert" hidden></p>
+      <article id="body" class="reader-body" data-testid="reader-body"></article>
+      <nav class="reader-nav" id="chapterNav" aria-label="Chuyển chương" hidden>
+        <p id="lastNote" hidden>Bạn đã đọc hết các chương hiện có.</p>
+        <a id="prev" data-testid="reader-prev" hidden>← Chương trước</a>
+        <a id="next" class="reader-next" data-testid="reader-next" hidden>Chương sau →</a>
+        <a id="list" data-testid="reader-list">Danh sách chương</a>
+        <a id="report" class="reader-report" href="/gop-y">Báo lỗi chương này</a>
+      </nav>
+    </main>
+  </div>
+  <script src="/account/chapter-title.js?v=1"></script>
+  <script src="/account/read.js?v=1"></script>
+</body>
+</html>

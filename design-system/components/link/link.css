@@ -1,0 +1,37 @@
+.ds-link {
+  font-family: var(--font-ui);
+  color: var(--color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.ds-link:hover {
+  color: var(--color-brand-hover);
+}
+
+.ds-link:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus);
+  border-radius: 2px;
+}
+
+.ds-link--muted {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.ds-link--muted:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.ds-link--brand {
+  color: var(--color-text-brand);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.ds-link--brand:hover {
+  text-decoration: underline;
+}

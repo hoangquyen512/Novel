@@ -1,19 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Download and Change">
-  <defs>
-    <linearGradient id="gGold" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F0E2A8"/>
-      <stop offset="50%" stop-color="#D4AF37"/>
-      <stop offset="100%" stop-color="#8A7020"/>
-    </linearGradient>
-    <linearGradient id="gSilver" x1="40" y1="14" x2="18" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F4F6F8"/>
-      <stop offset="100%" stop-color="#8B95A5"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#0C0D10"/>
-  <!-- Download chevron -->
-  <path d="M32 12v26m0 0l-10-10m10 10l10-10" stroke="url(#gGold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <!-- Change / swap arc -->
-  <path d="M16 46c4 6 12 10 16 10s12-4 16-10" stroke="url(#gSilver)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-  <path d="M44 40l4 6-6 2" stroke="url(#gSilver)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<title>QinComic favicon</title>
+<rect width="256" height="256" rx="56" fill="#FFD98A"/>
+<circle cx="128" cy="111" r="91" fill="#FF7A32"/>
+<path d="M58 105L43 46Q40 32 53 39L96 70ZM160 70L203 39Q216 32 213 46L198 105Z" fill="#E85E25"/>
+<path d="M55 128Q128 72 201 128Q191 188 128 193Q65 188 55 128Z" fill="#FFF0DD"/>
+<path d="M91 121Q105 132 119 121M137 121Q151 132 165 121" fill="none" stroke="#5A3026" stroke-width="9" stroke-linecap="round"/>
+<path d="M118 140Q128 132 138 140Q137 150 128 153Q119 150 118 140Z" fill="#5A3026"/>
+<path d="M128 152Q128 166 112 170M128 152Q128 166 144 170" fill="none" stroke="#5A3026" stroke-width="5" stroke-linecap="round"/>
+<path d="M69 181Q128 161 187 181L174 225Q128 207 82 225Z" fill="#3974BD" stroke="#2F63A7" stroke-width="5"/>
 </svg>

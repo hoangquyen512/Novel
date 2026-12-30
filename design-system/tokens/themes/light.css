@@ -1,0 +1,4 @@
+/* Light theme overrides — import after tokens.css primitives if tách file */
+html[data-theme="light"] {
+  /* xem build/tokens.css — block [data-theme="light"] */
+}

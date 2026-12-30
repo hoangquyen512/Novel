@@ -1,0 +1,49 @@
+.ds-tabs__list {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.ds-tabs__trigger {
+  flex: 1;
+  min-height: var(--size-touch-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  padding: 0 var(--space-3);
+}
+
+.ds-tabs__trigger:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-brand-subtle);
+}
+
+.ds-tabs__trigger[data-state="active"] {
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-subtle);
+  box-shadow: var(--elevation-low);
+}
+
+.ds-tabs__trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus);
+}
+
+.ds-tabs__trigger:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.ds-tabs__content {
+  margin-top: var(--space-4);
+  outline: none;
+}

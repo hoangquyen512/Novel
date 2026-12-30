@@ -1,0 +1,60 @@
+{
+  "STO": {
+    "BR-STO-01": "0e37cc02e3ac",
+    "BR-STO-02": "c3340de6ffa3",
+    "BR-STO-03": "cc4a527802e4",
+    "BR-STO-04": "e515d4db4fac",
+    "BR-STO-05": "bc3021df5e7a",
+    "BR-STO-06": "666e90dcf0c4",
+    "BR-STO-07": "3fd5f5e989b4",
+    "BR-STO-08": "4df7036ca748",
+    "BR-STO-09": "f9bd857c6895",
+    "BR-STO-10": "65fa0940a217",
+    "BR-STO-11": "07527b10d92c"
+  },
+  "DIS-HOME": {
+    "BR-DIS-HOME-01": "80267b38eddc",
+    "BR-DIS-HOME-02": "26abd74e9a82",
+    "BR-DIS-HOME-03": "f025d2362e01",
+    "BR-DIS-HOME-04": "d8ad3e5dabcc",
+    "BR-DIS-HOME-05": "0640bae7d9b6",
+    "BR-DIS-HOME-06": "633fd7f2ab1a",
+    "BR-DIS-HOME-07": "0e75525ea4f2"
+  },
+  "CHA": {
+    "BR-CHA-01": "c33b6975ec0b",
+    "BR-CHA-02": "c34528c046e2",
+    "BR-CHA-03": "13f1fd74145e",
+    "BR-CHA-04": "3265c63986aa",
+    "BR-CHA-05": "c643e9ea7eb4",
+    "BR-CHA-06": "c7f6448bae58",
+    "BR-CHA-07": "c49ee006fe3d",
+    "BR-CHA-08": "c9da4c921a95",
+    "BR-CHA-IMP-01": "d2b3a234de37",
+    "BR-CHA-IMP-02": "5b47665d4ef1",
+    "BR-CHA-IMP-03": "9942b5b5f822",
+    "BR-CHA-IMP-04": "8a23dbab6973",
+    "BR-CHA-IMP-05": "002ca6d17ac6",
+    "BR-CHA-IMP-06": "67891a4aa89c",
+    "BR-CHA-IMP-07": "9fa8de10b9ea",
+    "BR-CHA-IMP-08": "39523e72a54c",
+    "BR-CHA-IMP-09": "9155474482cf",
+    "BR-CHA-IMP-10": "ad5b85ca8457",
+    "BR-CHA-IMP-11": "69bd6df9735f"
+  },
+  "RD": {
+    "BR-RD-01": "336a5ae2287c",
+    "BR-RD-02": "ae721027e8eb",
+    "BR-RD-03": "ed0e88852a01",
+    "BR-RD-04": "c5b29f2bcecc",
+    "BR-RD-05": "c88425f33173",
+    "BR-RD-POS-01": "496ff7535d4a",
+    "BR-RD-POS-02": "8ded23df5197",
+    "BR-RD-POS-03": "87aed67baf29",
+    "BR-RD-POS-04": "bd61e85e777a",
+    "BR-RD-POS-05": "848f52f7fb18",
+    "BR-RD-POS-06": "8d465f9b43b4",
+    "BR-RD-POS-07": "c73123a9e0b0",
+    "BR-RD-POS-08": "25afb5aa4ebd"
+  }
+}

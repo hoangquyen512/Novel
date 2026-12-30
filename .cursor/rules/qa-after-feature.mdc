@@ -1,0 +1,13 @@
+---
+description: Sau khi vừa hoàn thành hoặc sửa xong một tính năng nghiệp vụ (feature, user story, bug fix có đổi hành vi), phải kiểm thử theo nghiệp vụ và cập nhật kho tri thức QA
+alwaysApply: false
+---
+
+Trước khi báo "đã xong" cho một tính năng hoặc bug fix có ảnh hưởng đến nghiệp vụ:
+
+1. Áp dụng skill `feature-test-automation` (chế độ VERIFY) cho tính năng vừa làm.
+2. Không tuyên bố hoàn thành nếu chưa chạy test hoặc chưa nói rõ lý do không chạy được.
+3. Nếu nghiệp vụ thay đổi trong lúc code, cập nhật `qa/knowledge/features/<ID>.md` và test case tương ứng.
+4. Tóm tắt kết quả theo mẫu báo cáo của skill.
+
+Không áp dụng cho thay đổi thuần kỹ thuật không đổi hành vi (đổi tên biến, format code, cập nhật tài liệu).

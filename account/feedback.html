@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Báo lỗi, góp ý — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/auth.css?v=3" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" data-testid="brand"><img src="/assets/brand/qincomic-logo.png?v=2" width="36" height="36" alt="" /><span>Qin<b>Comic</b></span></a>
+    <nav class="nav nav-back" aria-label="Điều hướng"><a id="back" href="/">← Trang chủ</a></nav>
+  </header>
+  <main class="page page-narrow" data-testid="feedback-page">
+    <div class="page-head">
+      <div>
+        <h1>Báo lỗi, góp ý</h1>
+        <p class="lead">Lỗi chương, sai chính tả hay điều bạn muốn trang có thêm.</p>
+      </div>
+    </div>
+    <form id="form" class="card">
+      <div class="field">
+        <label for="type">Loại</label>
+        <select id="type">
+          <option value="bug">Báo lỗi</option>
+          <option value="idea">Góp ý</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Nội dung</label>
+        <textarea id="message" rows="6" maxlength="5000" required data-testid="feedback-message"></textarea>
+      </div>
+      <div class="field">
+        <label for="contact">Liên hệ (không bắt buộc)</label>
+        <input id="contact" type="text" maxlength="200" placeholder="Email, Zalo" />
+      </div>
+      <div id="result" class="alert" role="status" hidden data-testid="feedback-result"></div>
+      <button type="submit" class="btn btn-primary btn-block" data-testid="feedback-submit">Gửi</button>
+    </form>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    // Trang người đọc vừa đứng, để biết lỗi ở chương nào và để quay lại đúng chỗ.
+    const cameFrom = document.referrer.startsWith(location.origin + '/') ? document.referrer : '';
+    if (/^\/truyen\//.test(cameFrom && new URL(cameFrom).pathname)) {
+      $('back').href = cameFrom;
+      $('back').textContent = '← Quay lại truyện';
+    }
+    function show(message, tone) {
+      $('result').textContent = message;
+      $('result').className = 'alert alert-' + tone;
+      $('result').hidden = false;
+    }
+    $('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.target.querySelector('[type=submit]');
+      button.disabled = true;
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: $('type').value,
+            message: $('message').value,
+            contact: $('contact').value,
+            pageUrl: cameFrom,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error);
+        event.target.reset();
+        show('Đã gửi. Cảm ơn bạn!', 'success');
+      } catch (error) {
+        show(error.message || 'Chưa gửi được. Thử lại sau.', 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

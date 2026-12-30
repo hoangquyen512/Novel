@@ -1,0 +1,43 @@
+@import "../design-system/tokens/build/tokens.css";
+* { box-sizing: border-box; }
+body { margin:0; font-family:var(--font-ui); background:var(--color-surface-canvas); color:var(--color-text-primary); }
+.page { max-width:1080px; margin:0 auto; padding:12px 16px 92px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+.top { display:flex; align-items:center; gap:10px; position:sticky; top:0; background:color-mix(in srgb, var(--color-surface-canvas) 94%, transparent); padding:8px 0; z-index:5; }
+.brand { display:inline-flex; align-items:center; gap:8px; min-height:44px; text-decoration:none; color:inherit; font-family:var(--font-display); font-weight:700; }
+.brand img { width:40px; height:40px; border-radius:12px; object-fit:cover; }
+.search { flex:1; }
+.search input { width:100%; min-height:44px; border-radius:999px; border:1px solid var(--color-border-default); padding:0 14px; font:inherit; background:var(--color-surface-raised); color:var(--color-text-primary); }
+.login, .cta { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:999px; background:var(--color-brand-default); color:var(--color-text-on-brand); text-decoration:none; font-weight:700; }
+.menu { position:relative; }
+.menu summary { min-height:44px; cursor:pointer; }
+.menu a, .menu button { display:block; min-height:44px; background:none; border:0; text-align:left; font:inherit; }
+.label { font-family:var(--font-display); font-size:1.1rem; margin:18px 0 8px; color:var(--color-text-primary); }
+.feature { display:grid; gap:12px; background:var(--color-surface-default); border:1px solid var(--color-border-subtle); border-radius:18px; overflow:hidden; }
+.feature-art { width:100%; height:150px; object-fit:cover; object-position:center 28%; }
+.feature h2 { margin:8px 16px 4px; }
+.feature p, .feature .cta { margin:0 16px 8px; }
+.feature .cta { margin-bottom:16px; width:max-content; }
+.chip { display:inline-flex; align-items:center; min-height:32px; padding:0 10px; border-radius:999px; border:1px solid var(--color-border-default); background:var(--color-surface-raised); font-size:.8rem; color:var(--color-text-primary); }
+.genres { display:flex; gap:8px; overflow-x:auto; }
+.chip-link { text-decoration:none; color:inherit; min-height:44px; display:inline-flex; align-items:center; }
+.head { display:flex; justify-content:space-between; align-items:center; }
+.head a { min-height:44px; display:inline-flex; align-items:center; }
+.rail { display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; }
+.vcard { width:140px; flex:0 0 auto; text-decoration:none; color:inherit; }
+.vcard img { width:120px; height:180px; object-fit:cover; border-radius:10px; background:#efe4d4; }
+.vcard strong, .meta, .update em, .update small { display:block; }
+.meta, .update em, .update small { color:var(--color-text-secondary); font-size:.82rem; font-style:normal; }
+.updates { list-style:none; margin:0; padding:0; }
+.update { display:grid; grid-template-columns:56px 1fr; gap:10px; align-items:center; min-height:84px; text-decoration:none; color:inherit; }
+.update img { width:56px; height:84px; object-fit:cover; border-radius:8px; background:#efe4d4; }
+.banner { display:block; margin-top:12px; }
+.banner img { width:100%; height:auto; aspect-ratio:8/3; object-fit:cover; border-radius:14px; }
+.bar { height:6px; background:var(--color-border-default); border-radius:99px; overflow:hidden; margin:6px 0; }
+.bar span { display:block; height:100%; background:var(--color-brand-default); }
+.empty { color:var(--color-text-secondary); }
+.support { min-height:44px; display:inline-flex; align-items:center; color:var(--color-text-brand); }
+.tabs { display:none; position:fixed; left:0; right:0; bottom:0; background:var(--color-surface-default); border-top:1px solid var(--color-border-default); }
+.tabs a { flex:1; min-height:48px; display:grid; place-items:center; text-decoration:none; color:var(--color-text-secondary); font-size:.72rem; font-weight:700; text-align:center; }
+@media (max-width:768px) { .tabs { display:flex; } }
+@media (min-width:769px) { .feature { grid-template-columns:220px 1fr; } .feature-art { height:100%; min-height:200px; } }

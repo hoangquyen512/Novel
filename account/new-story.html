@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tạo truyện — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/auth.css?v=3" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" data-testid="brand"><img src="/assets/brand/qincomic-logo.png?v=2" width="36" height="36" alt="" /><span>Qin<b>Comic</b></span></a>
+    <nav class="nav" aria-label="Quản trị">
+      <a href="/admin">Quản trị</a>
+      <a href="/truyen-cua-toi">Truyện đã tạo</a>
+      <a href="/truyen-moi" aria-current="page">Tạo truyện</a>
+      <a href="/tools">Đổi ver</a>
+    </nav>
+  </header>
+
+  <main class="page" data-testid="story-create-page">
+    <div class="page-head">
+      <div>
+        <h1>Tạo truyện</h1>
+        <p class="lead">Chọn file Word, hệ thống tự tách chương. Xem lại rồi bấm đăng.</p>
+      </div>
+    </div>
+
+    <div id="denied" class="alert alert-info" role="status" data-testid="publish-denied" hidden>
+      Chưa mở được phiên đăng truyện. Đăng nhập lại ở <a href="/admin">trang quản trị</a> rồi thử lại.
+    </div>
+
+    <form id="form" novalidate>
+      <section class="card" aria-labelledby="fileTitle">
+        <h2 id="fileTitle">1. File Word</h2>
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-testid="publish-file" />
+          <strong id="dropName">Chọn file .docx hoặc kéo thả vào đây</strong>
+          <span id="dropHint">Mỗi chương bắt đầu bằng một dòng như “Chương 1: Tên chương”. Tối đa 20MB, 2000 chương.</span>
+        </label>
+        <p id="splitStatus" class="split-status" role="status" data-testid="split-status" hidden></p>
+
+        <div id="split" hidden>
+          <ul id="notes" class="notes" data-testid="split-notes"></ul>
+          <label class="checkbox" id="preambleRow" hidden>
+            <input type="checkbox" id="includePreamble" data-testid="include-preamble" />
+            <span id="preambleText"></span>
+          </label>
+          <div class="split-bar">
+            <label class="checkbox"><input type="checkbox" id="pickAll" checked /> <span>Chọn tất cả</span></label>
+            <button type="button" class="btn btn-ghost" id="renumber" data-testid="renumber" hidden>Đánh số lại 1, 2, 3…</button>
+          </div>
+          <div id="chapters" class="split-list" data-testid="split-list" tabindex="0" role="group" aria-label="Danh sách chương đã tách"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="infoTitle">
+        <h2 id="infoTitle">2. Thông tin truyện</h2>
+        <div class="field">
+          <label for="title">Tên truyện</label>
+          <input id="title" maxlength="100" autocomplete="off" data-testid="story-title" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="genre">Thể loại</label>
+            <select id="genre" data-testid="story-genre"><option value="">Chọn thể loại</option></select>
+          </div>
+          <div class="field">
+            <label for="status">Tình trạng</label>
+            <select id="status" data-testid="story-status">
+              <option value="ongoing">Đang ra</option>
+              <option value="completed">Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="summary">Giới thiệu (không bắt buộc)</label>
+          <textarea id="summary" rows="4" maxlength="1000" data-testid="story-summary"></textarea>
+        </div>
+        <div class="cover-field">
+          <img id="coverPreview" alt="Ảnh bìa đã chọn" width="80" height="120" hidden />
+          <div>
+            <p class="label">Ảnh bìa (không bắt buộc)</p>
+            <span class="btn btn-ghost"><span id="coverLabel">Chọn ảnh bìa</span><input id="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Chọn ảnh bìa (JPEG, PNG, WebP)" data-testid="story-cover" /></span>
+            <p class="hint">Chưa có ảnh thì hệ thống tạo bìa chữ từ tên truyện. Ảnh được cắt về khung 2:3.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="publish-bar">
+        <div id="error" class="alert alert-error" role="alert" data-testid="publish-error" hidden></div>
+        <button class="btn btn-primary btn-block" type="submit" id="submit" data-testid="publish-submit">Đăng truyện</button>
+      </div>
+    </form>
+
+    <section id="done" class="card done" data-testid="publish-done" tabindex="-1" hidden>
+      <h2 id="doneTitle"></h2>
+      <p id="doneText" class="lead"></p>
+      <div class="row">
+        <a class="btn btn-primary" id="doneRead" data-testid="publish-read">Xem truyện</a>
+        <a class="btn btn-ghost" id="doneEdit" data-testid="publish-edit">Bìa và chương</a>
+        <a class="btn btn-ghost" href="/truyen-moi">Tạo truyện khác</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/account/auth.js?v=2"></script>
+  <script src="/account/owner.js?v=1"></script>
+  <script src="/account/split-list.js?v=1"></script>
+  <script src="/account/new-story.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.ds-reading-progress {
+  height: 0.1875rem;
+  width: 100%;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+.ds-reading-progress__bar {
+  height: 100%;
+  background: var(--color-brand-default);
+  transition: width var(--duration-fast) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-reading-progress__bar { transition: none; }
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- BIG FACE fox holding tiny book  maximum recognition -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+
+  <!-- ears -->
+  <path d="M10 28L14 6l16 18z" fill="#F97316"/>
+  <path d="M14 12l7 12" stroke="#FFEDD5" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M54 28L50 6L34 24z" fill="#F97316"/>
+  <path d="M50 12l-7 12" stroke="#FFEDD5" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- head -->
+  <circle cx="32" cy="34" r="18" fill="#F97316"/>
+
+  <!-- cheek fluff left/right -->
+  <ellipse cx="18" cy="38" rx="6" ry="7" fill="#F97316"/>
+  <ellipse cx="46" cy="38" rx="6" ry="7" fill="#F97316"/>
+
+  <!-- white face diamond -->
+  <path d="M32 28c6 0 12 4 12 10 0 6-5 12-12 12s-12-6-12-12c0-6 6-10 12-10z" fill="#FFEDD5"/>
+
+  <!-- eyes (cute) -->
+  <circle cx="25" cy="34" r="2.8" fill="#0B1220"/>
+  <circle cx="39" cy="34" r="2.8" fill="#0B1220"/>
+  <circle cx="26" cy="33" r="0.9" fill="#FFF"/>
+  <circle cx="40" cy="33" r="0.9" fill="#FFF"/>
+
+  <!-- nose + smile -->
+  <ellipse cx="32" cy="40" rx="2.4" ry="1.8" fill="#0B1220"/>
+  <path d="M28 43c2.5 3 5.5 3 8 0" stroke="#0B1220" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+
+  <!-- small open book at chin / paws -->
+  <path d="M24 50h7c0 3.5-1.5 6.5-5 8-2.8 1.2-4.5.4-4.5-2.8V50z" fill="#38BDF8"/>
+  <path d="M40 50h-7c0 3.5 1.5 6.5 5 8 2.8 1.2 4.5.4 4.5-2.8V50z" fill="#7DD3FC"/>
+  <path d="M31 50v8" stroke="#0B1220" stroke-width="1"/>
+  <!-- paws -->
+  <ellipse cx="24" cy="52" rx="3.5" ry="2" fill="#C2410C"/>
+  <ellipse cx="40" cy="52" rx="3.5" ry="2" fill="#C2410C"/>
+</svg>

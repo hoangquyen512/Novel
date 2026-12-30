@@ -43,14 +43,18 @@ Phù hợp app Node.js chạy liên tục, có scrape HTTP ra ngoài.
 - Sau ~15 phút không ai truy cập, server **ngủ** — lần mở đầu có thể chờ 30–60 giây
 - Tải truyện dài (50+ chương) mất vài phút — giữ tab mở, không refresh giữa chừng
 
-**Feedback log (admin):** form “Báo lỗi / Góp ý” lưu vào `data/feedback.json`. Xem tại `/admin` (cần đăng nhập).
+**Feedback log (admin):** form “Báo lỗi / Góp ý” lưu vào `data/feedback.json`. Xem tại `/admin` → Log lỗi.
+
+**Trang quản trị:** `/admin` là nơi đăng nhập duy nhất, dùng để tải truyện, đổi ver, đăng truyện và xem log. Người đọc không cần tài khoản.
 
 1. Đặt biến môi trường:
    - `ADMIN_USER` = `admin`
    - `ADMIN_PASS` = mật khẩu admin (local: file `.env`; production: Render Environment)
-   - `ADMIN_SESSION_SECRET` = chuỗi ngẫu nhiên dài
+   - `ADMIN_SESSION_SECRET` = chuỗi ngẫu nhiên dài. Để trống thì mỗi lần server khởi động lại phải đăng nhập lại
+   - `INTERNAL_ADMIN_SECRET` = chuỗi ngẫu nhiên dài, đặt giống nhau ở web và `apps/api`. Thiếu thì không đăng truyện được, tải và đổi ver vẫn dùng bình thường
 2. Local: copy `.env.example` → `.env` và điền mật khẩu
-3. Render: Environment → điền `ADMIN_PASS` + `ADMIN_SESSION_SECRET` (blueprint đánh dấu `sync: false`)
+3. Render: Environment → điền `ADMIN_PASS` + `ADMIN_SESSION_SECRET` (blueprint đánh dấu `sync: false`). Không có mật khẩu mặc định: thiếu `ADMIN_PASS` thì `/admin` khóa
+4. Đổi `ADMIN_PASS` rồi khởi động lại server là mọi phiên quản trị cũ phải đăng nhập lại
 
 **Lưu ý Render free:** filesystem tạm — log có thể mất khi redeploy/sleep.
 
@@ -102,6 +106,21 @@ pm2 startup
 ```
 
 Mở port firewall (ví dụ 3456) hoặc reverse proxy qua Nginx.
+
+---
+
+## Cách 5 — Vercel (chỉ phần web)
+
+`vercel.json` chạy `server.js` thành một function ở Singapore và gói kèm các file trang web cần.
+
+1. Vercel → **Add New Project** → chọn repo → giữ **Root Directory** là thư mục gốc
+2. **Environment Variables**: `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_SESSION_SECRET` (bắt buộc, thiếu thì bị đăng xuất liên tục), `INTERNAL_ADMIN_SECRET`, `IDENTITY_API_ORIGIN`
+3. Deploy, rồi mở `/api/health` và `/admin`
+
+**Không chạy được trên Vercel:**
+- `apps/api`: dùng SQLite và lưu ảnh bìa ra ổ đĩa, mà Vercel không giữ lại file. Phải chạy API ở nơi khác rồi đặt `IDENTITY_API_ORIGIN` thành địa chỉ `https://...` của nó. Chưa có API thì trang chủ không có truyện và không đăng truyện được; tải và đổi ver vẫn dùng được
+- Form góp ý: ghi vào `data/feedback.json` nên không lưu được
+- File gửi lên server lớn hơn 4,5 MB
 
 ---
 

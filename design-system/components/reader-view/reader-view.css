@@ -1,0 +1,25 @@
+.ds-reader-view {
+  background: var(--reader-bg);
+  color: var(--reader-text);
+  min-height: 60vh;
+  padding: var(--space-6) var(--space-4);
+}
+.ds-reader-view__title {
+  margin: 0 auto var(--space-6);
+  max-width: var(--container-reader);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: var(--line-height-snug);
+}
+.ds-reader-view__body {
+  margin: 0 auto;
+  max-width: var(--container-reader);
+  font-family: var(--reader-font, var(--font-serif));
+  font-size: var(--reader-size, var(--font-size-reader-lg));
+  line-height: var(--reader-leading, var(--line-height-reader));
+}
+.ds-reader-view__body p {
+  margin: 0 0 1em;
+}
+.ds-reader-view__body p:last-child { margin-bottom: 0; }

@@ -1,0 +1,302 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "story-platform-semantic",
+    "version": "0.1.0",
+    "description": "Tầng semantic: đặt tên theo vai trò. Theme Light/Dark/Reader-Sepia map primitive → semantic. Code sản phẩm chỉ dùng semantic hoặc component tokens."
+  },
+  "color": {
+    "text": {
+      "primary": {
+        "light": { "value": "{color.navy.950}" },
+        "dark": { "value": "{color.navy.25}" },
+        "sepia": { "value": "{color.sepia.900}" }
+      },
+      "secondary": {
+        "light": { "value": "{color.navy.500}" },
+        "dark": { "value": "{color.navy.300}" },
+        "sepia": { "value": "{color.sepia.700}" }
+      },
+      "tertiary": {
+        "light": { "value": "{color.navy.400}" },
+        "dark": { "value": "{color.navy.400}" },
+        "sepia": { "value": "{color.sepia.600}" }
+      },
+      "inverse": {
+        "light": { "value": "{color.navy.25}" },
+        "dark": { "value": "{color.navy.950}" },
+        "sepia": { "value": "{color.sepia.50}" }
+      },
+      "brand": {
+        "light": { "value": "{color.sky.700}" },
+        "dark": { "value": "{color.sky.300}" },
+        "sepia": { "value": "{color.sky.800}" }
+      },
+      "on-brand": {
+        "light": { "value": "{color.white}" },
+        "dark": { "value": "{color.navy.950}" },
+        "sepia": { "value": "{color.white}" }
+      },
+      "success": {
+        "light": { "value": "{color.green.700}" },
+        "dark": { "value": "{color.green.400}" },
+        "sepia": { "value": "{color.green.700}" }
+      },
+      "warning": {
+        "light": { "value": "{color.amber.700}" },
+        "dark": { "value": "{color.amber.400}" },
+        "sepia": { "value": "{color.amber.700}" }
+      },
+      "danger": {
+        "light": { "value": "{color.red.700}" },
+        "dark": { "value": "{color.red.400}" },
+        "sepia": { "value": "{color.red.700}" }
+      },
+      "info": {
+        "light": { "value": "{color.sky.700}" },
+        "dark": { "value": "{color.sky.300}" },
+        "sepia": { "value": "{color.sky.800}" }
+      },
+      "disabled": {
+        "light": { "value": "{color.navy.300}" },
+        "dark": { "value": "{color.navy.500}" },
+        "sepia": { "value": "{color.sepia.600}" }
+      }
+    },
+    "surface": {
+      "canvas": {
+        "light": { "value": "{color.navy.50}" },
+        "dark": { "value": "{color.navy.950}" },
+        "sepia": { "value": "{color.sepia.100}" }
+      },
+      "default": {
+        "light": { "value": "{color.white}" },
+        "dark": { "value": "{color.navy.900}" },
+        "sepia": { "value": "{color.sepia.50}" }
+      },
+      "raised": {
+        "light": { "value": "{color.white}" },
+        "dark": { "value": "{color.navy.800}" },
+        "sepia": { "value": "{color.sepia.50}" }
+      },
+      "sunken": {
+        "light": { "value": "{color.navy.100}" },
+        "dark": { "value": "#0A101B" },
+        "sepia": { "value": "{color.sepia.200}" }
+      },
+      "overlay": {
+        "light": { "value": "rgba(15, 23, 42, 0.55)" },
+        "dark": { "value": "rgba(0, 0, 0, 0.65)" },
+        "sepia": { "value": "rgba(42, 34, 26, 0.5)" }
+      },
+      "brand-subtle": {
+        "light": { "value": "{color.sky.50}" },
+        "dark": { "value": "rgba(56, 189, 248, 0.12)" },
+        "sepia": { "value": "{color.sky.50}" }
+      },
+      "success-subtle": {
+        "light": { "value": "{color.green.100}" },
+        "dark": { "value": "rgba(74, 222, 128, 0.12)" },
+        "sepia": { "value": "{color.green.100}" }
+      },
+      "warning-subtle": {
+        "light": { "value": "{color.amber.100}" },
+        "dark": { "value": "rgba(251, 191, 36, 0.12)" },
+        "sepia": { "value": "{color.amber.100}" }
+      },
+      "danger-subtle": {
+        "light": { "value": "{color.red.100}" },
+        "dark": { "value": "rgba(248, 113, 113, 0.12)" },
+        "sepia": { "value": "{color.red.100}" }
+      },
+      "info-subtle": {
+        "light": { "value": "{color.sky.100}" },
+        "dark": { "value": "rgba(125, 211, 252, 0.12)" },
+        "sepia": { "value": "{color.sky.100}" }
+      }
+    },
+    "border": {
+      "subtle": {
+        "light": { "value": "rgba(15, 23, 42, 0.08)" },
+        "dark": { "value": "rgba(148, 163, 184, 0.16)" },
+        "sepia": { "value": "rgba(62, 50, 38, 0.12)" }
+      },
+      "default": {
+        "light": { "value": "rgba(15, 23, 42, 0.14)" },
+        "dark": { "value": "rgba(148, 163, 184, 0.22)" },
+        "sepia": { "value": "rgba(62, 50, 38, 0.2)" }
+      },
+      "strong": {
+        "light": { "value": "{color.navy.300}" },
+        "dark": { "value": "{color.navy.500}" },
+        "sepia": { "value": "{color.sepia.600}" }
+      },
+      "brand": {
+        "light": { "value": "{color.sky.500}" },
+        "dark": { "value": "{color.sky.400}" },
+        "sepia": { "value": "{color.sky.700}" }
+      },
+      "focus": {
+        "light": { "value": "{color.sky.600}" },
+        "dark": { "value": "{color.sky.400}" },
+        "sepia": { "value": "{color.sky.700}" }
+      },
+      "danger": {
+        "light": { "value": "{color.red.500}" },
+        "dark": { "value": "{color.red.400}" },
+        "sepia": { "value": "{color.red.600}" }
+      }
+    },
+    "brand": {
+      "default": {
+        "light": { "value": "{color.sky.700}", "description": "Trắng trên brand AA 5.93:1" },
+        "dark": { "value": "{color.sky.400}" },
+        "sepia": { "value": "{color.sky.700}" }
+      },
+      "hover": {
+        "light": { "value": "{color.sky.800}" },
+        "dark": { "value": "{color.sky.300}" },
+        "sepia": { "value": "{color.sky.800}" }
+      },
+      "active": {
+        "light": { "value": "{color.sky.900}" },
+        "dark": { "value": "{color.sky.500}" },
+        "sepia": { "value": "{color.sky.900}" }
+      }
+    },
+    "status": {
+      "success": {
+        "light": { "value": "{color.green.600}" },
+        "dark": { "value": "{color.green.400}" },
+        "sepia": { "value": "{color.green.600}" }
+      },
+      "warning": {
+        "light": { "value": "{color.amber.500}" },
+        "dark": { "value": "{color.amber.400}" },
+        "sepia": { "value": "{color.amber.600}" }
+      },
+      "danger": {
+        "light": { "value": "{color.red.600}" },
+        "dark": { "value": "{color.red.400}" },
+        "sepia": { "value": "{color.red.600}" }
+      },
+      "info": {
+        "light": { "value": "{color.sky.600}" },
+        "dark": { "value": "{color.sky.400}" },
+        "sepia": { "value": "{color.sky.700}" }
+      }
+    },
+    "chart": {
+      "1": { "value": "{color.sky.500}", "description": "Colorblind-friendly set (Okabe–Ito inspired)" },
+      "2": { "value": "#E69F00" },
+      "3": { "value": "#009E73" },
+      "4": { "value": "#CC79A7" },
+      "5": { "value": "#56B4E9" },
+      "6": { "value": "#D55E00" },
+      "7": { "value": "#F0E442" },
+      "8": { "value": "#000000" }
+    },
+    "badge": {
+      "mature": { "value": "{color.red.600}" },
+      "vip": { "value": "{color.amber.500}" },
+      "ongoing": { "value": "{color.sky.500}" },
+      "completed": { "value": "{color.green.600}" },
+      "draft": { "value": "{color.navy.400}" },
+      "hidden": { "value": "{color.navy.500}" }
+    }
+  },
+  "typography": {
+    "font-ui": { "value": "{fontFamily.sans}" },
+    "font-display": { "value": "{fontFamily.display}" },
+    "font-reader": { "value": "{fontFamily.serif}" },
+    "font-mono": { "value": "{fontFamily.mono}" },
+    "body": {
+      "size": { "value": "{fontSize.md}" },
+      "lineHeight": { "value": "{lineHeight.relaxed}" },
+      "weight": { "value": "{fontWeight.regular}" }
+    },
+    "label": {
+      "size": { "value": "{fontSize.sm}" },
+      "lineHeight": { "value": "{lineHeight.normal}" },
+      "weight": { "value": "{fontWeight.medium}" }
+    },
+    "caption": {
+      "size": { "value": "{fontSize.xs}" },
+      "lineHeight": { "value": "{lineHeight.normal}" },
+      "weight": { "value": "{fontWeight.regular}" }
+    },
+    "title": {
+      "size": { "value": "{fontSize.xl}" },
+      "lineHeight": { "value": "{lineHeight.snug}" },
+      "weight": { "value": "{fontWeight.semibold}" },
+      "family": { "value": "{fontFamily.display}" }
+    },
+    "headline": {
+      "size": { "value": "{fontSize.3xl}" },
+      "lineHeight": { "value": "{lineHeight.tight}" },
+      "weight": { "value": "{fontWeight.bold}" },
+      "family": { "value": "{fontFamily.display}" },
+      "letterSpacing": { "value": "{letterSpacing.tight}" }
+    },
+    "reader": {
+      "size": { "value": "{fontSize.reader-lg}" },
+      "lineHeight": { "value": "{lineHeight.reader}" },
+      "measure": { "value": "{container.reader}" },
+      "weight": { "value": "{fontWeight.regular}" }
+    }
+  },
+  "density": {
+    "comfortable": {
+      "control-height": { "value": "2.75rem" },
+      "control-padding-x": { "value": "{space.4}" },
+      "row-gap": { "value": "{space.3}" },
+      "section-gap": { "value": "{space.8}" }
+    },
+    "compact": {
+      "control-height": { "value": "2rem" },
+      "control-padding-x": { "value": "{space.3}" },
+      "row-gap": { "value": "{space.1.5}" },
+      "section-gap": { "value": "{space.5}" }
+    }
+  },
+  "elevation": {
+    "none": { "value": "none" },
+    "low": {
+      "light": { "value": "{shadow.sm}" },
+      "dark": { "value": "{shadow.dark-md}" },
+      "sepia": { "value": "{shadow.sm}" }
+    },
+    "medium": {
+      "light": { "value": "{shadow.md}" },
+      "dark": { "value": "{shadow.dark-md}" },
+      "sepia": { "value": "{shadow.md}" }
+    },
+    "high": {
+      "light": { "value": "{shadow.lg}" },
+      "dark": { "value": "{shadow.dark-md}" },
+      "sepia": { "value": "{shadow.lg}" }
+    },
+    "focus": { "value": "{shadow.focus-ring}" }
+  },
+  "motion": {
+    "duration-fast": { "value": "{duration.fast}" },
+    "duration-normal": { "value": "{duration.normal}" },
+    "duration-slow": { "value": "{duration.slow}" },
+    "easing-standard": { "value": "{easing.standard}" },
+    "reduced": {
+      "description": "Khi prefers-reduced-motion: reduce → duration = 0 / opacity-only"
+    }
+  },
+  "theme": {
+    "ui": {
+      "description": "Theme giao diện toàn app: light | dark. Độc lập với theme vùng đọc.",
+      "default": "dark",
+      "values": ["light", "dark"]
+    },
+    "reader": {
+      "description": "Theme vùng đọc: light | dark | sepia. Có thể khác theme UI.",
+      "default": "dark",
+      "values": ["light", "dark", "sepia"]
+    }
+  }
+}

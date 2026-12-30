@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- CLEAR lazy fox: big ears, white cheeks, bushy tail, open book -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+
+  <!-- bushy tail (right) -->
+  <path d="M44 38c8-2 16-1 18 8 1 6-4 12-12 11-5 0-8-3-9-7l3-12z" fill="#EA580C"/>
+  <path d="M54 44c2 1 4 4 3 7" stroke="#FFEDD5" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- long body lying down -->
+  <ellipse cx="34" cy="46" rx="18" ry="9" fill="#F97316"/>
+  <!-- cream belly -->
+  <ellipse cx="32" cy="48" rx="11" ry="4.5" fill="#FFEDD5"/>
+
+  <!-- hind hip -->
+  <ellipse cx="44" cy="44" rx="7" ry="6" fill="#FB923C"/>
+
+  <!-- front paws under book -->
+  <ellipse cx="28" cy="49" rx="5" ry="2.5" fill="#C2410C"/>
+  <ellipse cx="38" cy="49" rx="5" ry="2.5" fill="#C2410C"/>
+
+  <!-- OPEN BOOK (very clear) -->
+  <path d="M26 33h7.5c0 5.5-2 10-6.5 12.5-3.5 2-6 1-6-4.5V33z" fill="#38BDF8"/>
+  <path d="M41 33h-7.5c0 5.5 2 10 6.5 12.5 3.5 2 6 1 6-4.5V33z" fill="#7DD3FC"/>
+  <path d="M33.5 33v12.5" stroke="#0B1220" stroke-width="1.25"/>
+  <path d="M28 36.5h4M28 39.5h3.5M28 42.5h4" stroke="#0B1220" stroke-width="0.9" opacity=".35"/>
+  <path d="M35 36.5h4M35 39.5h3.5M35 42.5h4" stroke="#0B1220" stroke-width="0.9" opacity=".35"/>
+
+  <!-- HEAD (large, left)  unmistakably fox -->
+  <circle cx="16" cy="38" r="11" fill="#F97316"/>
+  <!-- ears: tall triangles -->
+  <path d="M8 34L10 18l10 12z" fill="#F97316"/>
+  <path d="M10 22l4 8" stroke="#FFEDD5" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 33L26 17l8 14z" fill="#F97316"/>
+  <path d="M26 21l-3 8" stroke="#FFEDD5" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- white muzzle / cheeks -->
+  <ellipse cx="16" cy="42" rx="7" ry="5.5" fill="#FFEDD5"/>
+  <!-- sleepy eyes -->
+  <path d="M11 37.5c1.2 1.5 3 1.5 4.2 0" stroke="#0B1220" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <path d="M17 37.5c1.2 1.5 3 1.5 4.2 0" stroke="#0B1220" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <!-- nose -->
+  <ellipse cx="16" cy="42.5" rx="1.8" ry="1.3" fill="#0B1220"/>
+  <!-- tiny smile -->
+  <path d="M14 44.5c1.2 1.2 2.8 1.2 4 0" stroke="#0B1220" stroke-width="1" stroke-linecap="round" fill="none"/>
+</svg>

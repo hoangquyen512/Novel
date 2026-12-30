@@ -26,3 +26,22 @@ _*.txt
 chapter-out.json
 story-info-out.json
 Change_Version_Novel*.html
+
+# QA knowledge runtime
+qa/runs/*.xml
+qa/runs/junit.xml
+qa/index.json
+
+# QinComic apps
+apps/api/prisma/dev.db
+apps/api/prisma/dev.db-journal
+apps/api/prisma/backups/
+apps/api/uploads/
+apps/api/dist/
+apps/web/.next/
+qa/runs/playwright-report/
+qa/runs/screenshots/*.png
+test-results/
+playwright-report/
+*.tsbuildinfo
+.vercel/

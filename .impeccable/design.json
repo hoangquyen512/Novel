@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-05T07:00:00.000Z",
+  "title": "Design System: QinComic Warm Paper",
+  "extensions": {
+    "colorMeta": {
+      "fox": { "role": "primary", "displayName": "Fox Orange", "canonical": "#FF7A32" },
+      "cream": { "role": "neutral", "displayName": "Warm Cream", "canonical": "#FFF6EC" },
+      "ink": { "role": "neutral", "displayName": "Ink Brown", "canonical": "#5A3026" },
+      "book": { "role": "secondary", "displayName": "Book Blue", "canonical": "#1D4E89" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Wordmark and section titles (Sora)." },
+      "body": { "displayName": "UI Body", "purpose": "Chrome and forms (Be Vietnam Pro)." },
+      "reader": { "displayName": "Reader", "purpose": "Chapter body (Literata)." }
+    },
+    "shadows": [
+      { "name": "kit-card", "value": "0 18px 40px rgba(90, 48, 38, 0.12)", "purpose": "Login kit translucent card." },
+      { "name": "focus-fox", "value": "0 0 0 3px rgba(255, 122, 50, 0.45)", "purpose": "Focus ring on brand actions." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default state transitions; respect prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ],
+    "northStar": "Warm Paper Fox Den",
+    "tokenSource": "design-system/tokens/build/tokens.css",
+    "surfaceAuthority": "Express :3456"
+  }
+}

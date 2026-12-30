@@ -6,6 +6,8 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const http = require('http');
+const https = require('https');
 const multer = require('multer');
 const { URL } = require('url');
 const {
@@ -13,7 +15,13 @@ const {
   fetchWordpressStoryInfo,
   fetchWordpressChapter,
 } = require('./wordpress');
+const {
+  isWattpadHost,
+  fetchWattpadStoryInfo,
+  fetchWattpadChapter,
+} = require('./wattpad');
 const { extractDammyChapterContent: extractDammyChapterContentCore } = require('./dammy');
+const ChangeVersion = require('./change-version');
 const feedbackStore = require('./feedback-store');
 const {
   extractRawTextFromDocx,
@@ -21,6 +29,7 @@ const {
   safeUnlink,
 } = require('./docx-extract');
 const DocxStory = require('./docx-story');
+const { createAdminAuth } = require('./admin-auth');
 
 // Load .env (local) without extra dependency
 (function loadDotEnv() {
@@ -51,12 +60,300 @@ const DocxStory = require('./docx-story');
 const app = express();
 const PORT = process.env.PORT || 3456;
 const HOST = process.env.HOST || '0.0.0.0';
+const IDENTITY_API_ORIGIN = process.env.IDENTITY_API_ORIGIN || 'http://127.0.0.1:4000';
+
+const adminAuth = createAdminAuth({
+  user: (process.env.ADMIN_USER || 'admin').trim(),
+  pass: (process.env.ADMIN_PASS || '').trim(),
+  secret: (process.env.ADMIN_SESSION_SECRET || '').trim(),
+  secure: process.env.NODE_ENV === 'production',
+});
+if (!adminAuth.configured) console.warn('[admin] Chưa đặt ADMIN_PASS: trang quản trị đang khóa.');
 
 app.set('trust proxy', 1);
 app.use(cors({ origin: true, credentials: true }));
+
+/** Proxy Identity API (Nest :4000) so auth UI on :3456 shares same-origin cookies. */
+app.use('/api/v1', (req, res) => {
+  let target;
+  try {
+    target = new URL(IDENTITY_API_ORIGIN);
+  } catch {
+    res.status(502).json({ detail: 'IDENTITY_API_ORIGIN không hợp lệ.' });
+    return;
+  }
+  const headers = { ...req.headers, host: target.host };
+  delete headers['content-length'];
+  delete headers['x-internal-admin'];
+  // API từ chối khi file còn đang tải lên: đọc nốt phần còn lại để trình duyệt nhận được thông báo lỗi.
+  const drain = () => {
+    req.unpipe(proxyReq);
+    req.resume();
+  };
+  const proxyReq = (target.protocol === 'https:' ? https : http).request(
+    {
+      protocol: target.protocol,
+      hostname: target.hostname,
+      port: target.port || (target.protocol === 'https:' ? 443 : 80),
+      path: req.originalUrl,
+      method: req.method,
+      headers,
+      // Không dùng lại kết nối: axios để lại hẹn giờ ngắt trên kết nối chung, làm hỏng lần tách hoặc đăng file Word lâu.
+      agent: false,
+    },
+    (proxyRes) => {
+      if (!req.complete) drain();
+      res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+      proxyRes.pipe(res);
+    },
+  );
+  proxyReq.on('error', (err) => {
+    console.error('[identity-proxy]', err.message);
+    drain();
+    if (!res.headersSent) {
+      res.status(502).json({
+        detail:
+          'Identity API chưa chạy. Mở apps/api (cổng 4000) rồi thử lại.',
+        code: 'IDENTITY_UNAVAILABLE',
+      });
+    }
+  });
+  req.pipe(proxyReq);
+});
+
 app.use(express.json({ limit: '32kb' }));
 express.static.mime.define({ 'application/javascript': ['mjs'] });
-app.use(express.static(path.join(__dirname)));
+
+// Trang không còn tài khoản người đọc: link cũ đưa về trang chủ hoặc trang quản trị.
+for (const route of ['/register', '/profile', '/forgot-password', '/reset-password', '/verify-email', '/become-author']) {
+  app.get(route, (_req, res) => res.redirect(302, '/'));
+}
+app.get('/login', (req, res) => {
+  const next = typeof req.query.next === 'string' ? `?next=${encodeURIComponent(req.query.next)}` : '';
+  res.redirect(302, `/admin${next}`);
+});
+for (const route of ['/account-admin', '/admin/users']) {
+  app.get(route, (_req, res) => res.redirect(302, '/admin'));
+}
+
+const publishingPages = {
+  '/truyen-cua-toi': 'my-stories.html',
+  '/truyen-moi': 'new-story.html',
+  '/sang-tac/:slug/nhap': 'import-docx.html',
+  '/sang-tac/:slug': 'studio.html',
+};
+for (const [route, file] of Object.entries(publishingPages)) {
+  app.get(route, requireAdminPage, async (req, res) => {
+    await openOwnerSession(req, res);
+    res.sendFile(path.join(__dirname, 'account', file));
+  });
+}
+app.get('/gop-y', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'account', 'feedback.html'));
+});
+app.get('/truyen/:slug/chuong/:number', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'account', 'read.html'));
+});
+
+function portalRedirect(res, target) {
+  res.redirect(302, target);
+}
+app.get('/stories/mine', (_req, res) => portalRedirect(res, '/truyen-cua-toi'));
+app.get('/stories/new', (_req, res) => portalRedirect(res, '/truyen-moi'));
+app.get('/stories/:slug/read/:number', (req, res) => {
+  portalRedirect(res, `/truyen/${encodeURIComponent(req.params.slug)}/chuong/${encodeURIComponent(req.params.number)}`);
+});
+app.get('/stories/:slug/import/:jobId', (req, res) => {
+  portalRedirect(res, `/sang-tac/${encodeURIComponent(req.params.slug)}/nhap`);
+});
+app.get('/stories/:slug/import', (req, res) => {
+  portalRedirect(res, `/sang-tac/${encodeURIComponent(req.params.slug)}/nhap`);
+});
+app.get('/stories/:slug/edit', (req, res) => {
+  portalRedirect(res, `/sang-tac/${encodeURIComponent(req.params.slug)}`);
+});
+app.get('/stories/:slug/chapters', (req, res) => {
+  portalRedirect(res, `/sang-tac/${encodeURIComponent(req.params.slug)}`);
+});
+app.get('/stories/:slug/chapters/:id', (req, res) => {
+  portalRedirect(res, `/sang-tac/${encodeURIComponent(req.params.slug)}`);
+});
+app.get('/stories/:slug', (req, res) => {
+  portalRedirect(res, `/truyen/${encodeURIComponent(req.params.slug)}`);
+});
+app.get('/stories', (_req, res) => portalRedirect(res, '/'));
+
+const INTERNAL_ADMIN_SECRET = (process.env.INTERNAL_ADMIN_SECRET || '').trim();
+
+async function forwardInternalAdmin(method, apiPath, cookie) {
+  if (!INTERNAL_ADMIN_SECRET) {
+    return { status: 500, data: { code: 'ADMIN_GATEWAY_UNCONFIGURED', detail: 'Cổng admin chưa được cấu hình.' } };
+  }
+  try {
+    return await axios({
+      method,
+      url: new URL(apiPath, IDENTITY_API_ORIGIN).toString(),
+      headers: { 'x-internal-admin': INTERNAL_ADMIN_SECRET, accept: 'application/json', cookie: cookie || '' },
+      validateStatus: () => true,
+      timeout: 8000,
+    });
+  } catch (error) {
+    return { status: 502, data: { code: 'IDENTITY_UNAVAILABLE', detail: 'Identity API chưa chạy.' } };
+  }
+}
+
+const OWNER_SESSION_PATH = '/api/v1/internal/admin/session';
+
+/** Mở phiên đăng truyện cho trình duyệt đã qua /admin. Trả về null khi phần đăng truyện chưa chạy. */
+async function openOwnerSession(req, res) {
+  const upstream = await forwardInternalAdmin('post', OWNER_SESSION_PATH, req.headers.cookie);
+  if (upstream.status !== 200) {
+    console.error('[admin] Không mở được phiên đăng truyện:', upstream.status, upstream.data?.code || '');
+    return null;
+  }
+  for (const cookie of upstream.headers['set-cookie'] || []) res.append('Set-Cookie', cookie);
+  return upstream.data;
+}
+
+/** Trang chỉ dành cho chủ trang: chưa đăng nhập thì sang /admin rồi quay lại. */
+function requireAdminPage(req, res, next) {
+  if (adminAuth.verify(req.headers.cookie)) return next();
+  return res.redirect(302, `/admin?next=${encodeURIComponent(req.originalUrl)}`);
+}
+
+const { renderHomePage, renderListPage, renderStoryPage, loadHome, loadSection, loadSearch, loadGenre, loadStory } = require('./home-render');
+
+const isAdmin = (req) => Boolean(adminAuth.verify(req.headers.cookie));
+
+const SECTIONS = { moi: ['new', 'Truyện mới'], hot: ['trending', 'Truyện hot'], 'cap-nhat': ['recent', 'Mới cập nhật'] };
+
+app.get('/', async (req, res) => {
+  let home = null;
+  try {
+    home = await loadHome(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '');
+  } catch (err) {
+    console.error('[home]', err.message);
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(renderHomePage(home, isAdmin(req)));
+});
+
+app.get('/tim-kiem', async (req, res) => {
+  const query = String(req.query.q || '').trim();
+  const cookie = req.headers.cookie || '';
+  let items = [];
+  try {
+    items = query
+      ? await loadSearch(axios, IDENTITY_API_ORIGIN, cookie, query)
+      : await loadSection(axios, IDENTITY_API_ORIGIN, cookie, 'new');
+  } catch (err) {
+    console.error('[search]', err.message);
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(
+    renderListPage({
+      title: query ? `Kết quả “${query}”` : 'Tìm truyện',
+      lead: query ? '' : 'Gõ tên truyện hoặc tác giả vào ô tìm ở trên. Dưới đây là truyện mới đăng.',
+      items,
+      testId: 'search-grid',
+      admin: isAdmin(req),
+      current: 'search',
+      query,
+      empty: query
+        ? { title: 'Không tìm thấy truyện nào', text: 'Thử gõ ngắn hơn, ví dụ chỉ một hai chữ trong tên truyện.', href: '/kham-pha/moi', action: 'Xem truyện mới' }
+        : { title: 'Kệ còn trống', text: 'Chưa có truyện công khai nào.' },
+    }),
+  );
+});
+
+app.get('/kham-pha/:section', async (req, res) => {
+  const spec = SECTIONS[req.params.section];
+  if (!spec) {
+    res.status(200).type('html').send(renderListPage({ title: 'Không có danh sách này', items: [], admin: isAdmin(req), empty: { title: 'Không có gì ở đây', text: 'Đường dẫn này không còn dùng nữa.' } }));
+    return;
+  }
+  let items = [];
+  try {
+    items = await loadSection(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', spec[0]);
+  } catch (err) {
+    console.error('[section]', err.message);
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(renderListPage({
+    title: spec[1],
+    items,
+    testId: 'home-section-grid',
+    admin: isAdmin(req),
+    empty: { title: 'Kệ còn trống', text: 'Chưa có truyện nào trong danh sách này.' },
+  }));
+});
+
+app.get('/the-loai/:slug', async (req, res) => {
+  let genre = { name: '', genres: [], items: [] };
+  try {
+    genre = await loadGenre(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
+  } catch (err) {
+    console.error('[genre]', err.message);
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(renderListPage({
+    title: `Thể loại ${genre.name}`.trim(),
+    items: genre.items,
+    testId: 'genre-grid',
+    admin: isAdmin(req),
+    genres: genre.genres,
+    genre: req.params.slug,
+    empty: { title: `Chưa có truyện ${genre.name}`.trim(), text: 'Truyện mới sẽ hiện ở đây ngay khi được đăng.', href: '/kham-pha/moi', action: 'Xem truyện mới' },
+  }));
+});
+
+app.get('/truyen/:slug', async (req, res) => {
+  let story = null;
+  try {
+    story = await loadStory(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
+  } catch (err) {
+    console.error('[story]', err.message);
+  }
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(renderStoryPage(story, isAdmin(req)));
+});
+
+app.get('/index.html', (_req, res) => {
+  res.redirect(302, '/');
+});
+
+app.get('/tools', requireAdminPage, (_req, res) => {
+  res.sendFile(path.join(__dirname, 'tools.html'));
+});
+
+// Serve only what pages load. Never expose the repo root: it holds render.yaml,
+// data/feedback.json, apps/api (dev.db) and source files.
+// Dùng sendFile thay cho express.static: Vercel bỏ qua express.static.
+const serveDir = (...parts) => {
+  const root = path.join(__dirname, ...parts);
+  return (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    let file;
+    try {
+      file = decodeURIComponent(req.path);
+    } catch {
+      return next();
+    }
+    return res.sendFile(file, { root, dotfiles: 'ignore' }, (err) => {
+      if (err && !res.headersSent) next();
+    });
+  };
+};
+app.use('/assets', serveDir('assets'));
+// Các trang .html trong account/ chỉ mở qua đường dẫn riêng ở trên.
+app.use('/account', (req, res, next) => (/\.html?$/i.test(req.path) ? res.redirect(302, '/') : next()));
+app.use('/account', serveDir('account'));
+app.use('/design-system/tokens', serveDir('design-system', 'tokens'));
+app.use('/node_modules/pdfjs-dist/build', serveDir('node_modules', 'pdfjs-dist', 'build'));
+// Browser scripts shared with the server (UMD) and the standalone landing page.
+for (const file of ['docx-story.js', 'docx-fast.js', 'change-version.js', 'landing.html']) {
+  app.get(`/${file}`, (_req, res) => res.sendFile(path.join(__dirname, file)));
+}
 
 const DOCX_MAX_BYTES = 60 * 1024 * 1024;
 const docxUpload = multer({
@@ -86,15 +383,6 @@ const docxUpload = multer({
 
 const FEEDBACK_MAX_MESSAGE = 5000;
 const feedbackRateMap = new Map();
-const ADMIN_USER = (process.env.ADMIN_USER || 'admin').trim();
-// Default used when env unset (local/.env or Render Environment can override).
-const ADMIN_PASS = (process.env.ADMIN_PASS || 'Qin@123456789').trim();
-const ADMIN_SESSION_SECRET = (
-  process.env.ADMIN_SESSION_SECRET ||
-  '4b03cea8cc04bb53352b173e683c17eb9d6aef88b8114796'
-).trim();
-const ADMIN_COOKIE = 'dac_admin';
-const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function getClientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
@@ -119,76 +407,12 @@ function checkFeedbackRateLimit(ip) {
   return true;
 }
 
-function timingSafeEqualStr(a, b) {
-  const aa = Buffer.from(String(a));
-  const bb = Buffer.from(String(b));
-  if (aa.length !== bb.length) return false;
-  return crypto.timingSafeEqual(aa, bb);
-}
-
-function signAdminToken(payload) {
-  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', ADMIN_SESSION_SECRET).update(body).digest('base64url');
-  return `${body}.${sig}`;
-}
-
-function verifyAdminToken(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
-  const [body, sig] = token.split('.');
-  const expected = crypto.createHmac('sha256', ADMIN_SESSION_SECRET).update(body).digest('base64url');
-  if (!timingSafeEqualStr(sig, expected)) return null;
-  try {
-    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!payload || payload.exp < Date.now()) return null;
-    if (payload.u !== ADMIN_USER) return null;
-    return payload;
-  } catch (_) {
-    return null;
-  }
-}
-
-function parseCookies(req) {
-  const header = req.headers.cookie || '';
-  const out = {};
-  header.split(';').forEach((part) => {
-    const i = part.indexOf('=');
-    if (i < 0) return;
-    const k = part.slice(0, i).trim();
-    const v = part.slice(i + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
-  });
-  return out;
-}
-
-function setAdminCookie(res, token) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader(
-    'Set-Cookie',
-    `${ADMIN_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(ADMIN_SESSION_TTL_MS / 1000)}${secure}`
-  );
-}
-
-function clearAdminCookie(res) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  res.setHeader(
-    'Set-Cookie',
-    `${ADMIN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`
-  );
-}
-
 function requireAdmin(req, res, next) {
-  if (!ADMIN_PASS) {
-    return res.status(503).json({
-      ok: false,
-      error: 'Chưa cấu hình ADMIN_PASS trên server.',
-    });
+  const user = adminAuth.verify(req.headers.cookie);
+  if (!user) {
+    return res.status(401).json({ ok: false, error: 'Phiên quản trị đã hết. Mở lại trang quản trị và đăng nhập.' });
   }
-  const cookies = parseCookies(req);
-  const payload = verifyAdminToken(cookies[ADMIN_COOKIE]);
-  if (!payload) {
-    return res.status(401).json({ ok: false, error: 'Chưa đăng nhập admin.' });
-  }
-  req.admin = payload;
+  req.admin = user;
   return next();
 }
 
@@ -347,6 +571,9 @@ function detectSite(url) {
   if (isWordpressHost(host)) {
     return 'wordpress';
   }
+  if (isWattpadHost(host)) {
+    return 'wattpad';
+  }
   if (/(^|\.)truyen66\.com$/i.test(host) || host.includes('truyen66.com')) {
     return 'truyen66';
   }
@@ -460,7 +687,7 @@ const VI_LETTER = 'A-ZÀ-ỹĐa-zà-ỹđ';
 function collapseDottedLetterObfuscation(text) {
   if (!text) return text;
   const DOT_SEP = '[.·．•‧*＊\\-]';
-  let s = String(text);
+  let s = ChangeVersion.joinSplitSyllables(text);
 
   s = s.replace(
     new RegExp(`([${VI_LETTER}])\\s*${DOT_SEP}\\s*\\n+\\s*`, 'gi'),
@@ -488,6 +715,8 @@ function collapseDottedLetterObfuscation(text) {
       'gi'
     ),
     (full, pre, seq) => {
+      // "v.v. Ở nhà" là "vân vân" hết câu, không phải chữ bị chèn dấu chấm
+      if (/^v\s*\.\s*v\s*\./i.test(seq)) return full;
       const letters = seq.match(new RegExp(`[${VI_LETTER}]`, 'gi')) || [];
       if (letters.length < 2) return full;
       return pre + letters.join('');
@@ -513,7 +742,12 @@ function mergeDottedLetterLines(lines) {
     }
 
     const prev = out[out.length - 1];
-    const prevEndsWithDottedLetter = new RegExp(`[${VI_LETTER}]\\.$`).test(prev);
+    // Dòng mở đầu bằng từ một chữ cái ("Y nhíu mày") chỉ là phần nối khi dòng trước kết
+    // thúc bằng chữ cái đứng riêng ("g.i."), không phải bằng câu thường ("…ngực.").
+    const startsWithLetterWord = new RegExp(`^[${VI_LETTER}]\\s`).test(t);
+    const prevEndsWithDottedLetter = new RegExp(
+      startsWithLetterWord ? `(?:^|\\.\\s*)[${VI_LETTER}]\\.$` : `[${VI_LETTER}]\\.$`
+    ).test(prev);
     const curIsFrag = isDottedLetterFragment(t);
     const curStartsLikeContinuation =
       curIsFrag || new RegExp(`^[${VI_LETTER}](?:\\.|\\s|$)`).test(t);
@@ -529,13 +763,10 @@ function mergeDottedLetterLines(lines) {
 }
 
 function normalizeStoryText(text) {
-  return collapseDottedLetterObfuscation(text)
+  const flat = collapseDottedLetterObfuscation(text)
     .replace(/\u00a0/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(new RegExp(`([.!?…])([${VI_LETTER}])`, 'g'), '$1 $2')
-    .replace(new RegExp(`([?])([${VI_LETTER}])`, 'g'), '$1 $2')
-    .replace(new RegExp(`(")([${VI_LETTER}])`, 'g'), '$1 $2')
-    .trim();
+    .replace(/\s+/g, ' ');
+  return ChangeVersion.addSentenceSpacing(flat).trim();
 }
 
 /** Watermark / quảng cáo dammy, Team Bé Bi, Shopee — không đụng nội dung truyện. */
@@ -1183,11 +1414,16 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-app.get('/api/story-info', async (req, res) => {
+app.get('/api/story-info', requireAdmin, async (req, res) => {
   try {
     const { url } = req.query;
     if (!url) {
       return res.status(400).json({ error: 'Thiếu tham số url' });
+    }
+
+    // Wattpad: giữ nguyên link (không thêm "/" cuối — id chương nằm trong path).
+    if (detectSite(url) === 'wattpad') {
+      return res.json(await fetchWattpadStoryInfo(url));
     }
 
     const storyUrl = normalizeStoryUrl(url);
@@ -1222,7 +1458,7 @@ app.get('/api/story-info', async (req, res) => {
   }
 });
 
-app.get('/api/chapter', async (req, res) => {
+app.get('/api/chapter', requireAdmin, async (req, res) => {
   try {
     const { url } = req.query;
     if (!url) {
@@ -1238,6 +1474,16 @@ app.get('/api/chapter', async (req, res) => {
 
     if (site === 'giatoc') {
       return res.json(await fetchGiatocChapter(chapterUrl));
+    }
+
+    if (site === 'wattpad') {
+      return res.json(
+        await fetchWattpadChapter(chapterUrl, {
+          stripHiddenElements,
+          stripNonTextNoise,
+          extractParagraphsFromContent,
+        })
+      );
     }
 
     if (site === 'wordpress') {
@@ -1273,12 +1519,12 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     service: 'novel-downloader',
     env: process.env.NODE_ENV || 'development',
-    adminConfigured: Boolean(ADMIN_PASS),
+    adminConfigured: adminAuth.configured,
     commitHint: 'docx-native-inflate-v4',
   });
 });
 
-app.post('/api/parse-docx', (req, res) => {
+app.post('/api/parse-docx', requireAdmin, (req, res) => {
   docxUpload.single('file')(req, res, async (err) => {
     const tmpPath = req.file && req.file.path;
     if (err) {
@@ -1381,33 +1627,33 @@ app.post('/api/feedback', (req, res) => {
   }
 });
 
-app.post('/api/admin/login', (req, res) => {
-  if (!ADMIN_PASS) {
-    return res.status(503).json({
-      ok: false,
-      error: 'Chưa cấu hình ADMIN_PASS trên server.',
-    });
+app.post('/api/admin/login', async (req, res) => {
+  if (!adminAuth.configured) {
+    return res.status(503).json({ ok: false, error: 'Chưa cấu hình ADMIN_PASS trên server.' });
   }
   const username = String(req.body?.username || '').trim();
-  const password = String(req.body?.password || '');
-  if (!timingSafeEqualStr(username, ADMIN_USER) || !timingSafeEqualStr(password, ADMIN_PASS)) {
+  const result = adminAuth.check(username, String(req.body?.password || ''), getClientIp(req));
+  if (result === 'limited') {
+    return res.status(429).json({ ok: false, error: 'Sai quá nhiều lần. Đợi 15 phút rồi thử lại.' });
+  }
+  if (result !== 'ok') {
     return res.status(401).json({ ok: false, error: 'Sai tài khoản hoặc mật khẩu.' });
   }
-  const token = signAdminToken({
-    u: ADMIN_USER,
-    exp: Date.now() + ADMIN_SESSION_TTL_MS,
-  });
-  setAdminCookie(res, token);
-  return res.json({ ok: true, user: ADMIN_USER });
+  res.append('Set-Cookie', adminAuth.sessionCookie());
+  const owner = await openOwnerSession(req, res);
+  return res.json({ ok: true, user: adminAuth.user, owner });
 });
 
-app.post('/api/admin/logout', (_req, res) => {
-  clearAdminCookie(res);
+app.post('/api/admin/logout', async (req, res) => {
+  if (isAdmin(req)) await forwardInternalAdmin('delete', OWNER_SESSION_PATH, req.headers.cookie);
+  res.append('Set-Cookie', adminAuth.clearCookie());
+  res.append('Set-Cookie', 'qc.sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
   return res.json({ ok: true });
 });
 
-app.get('/api/admin/me', requireAdmin, (req, res) => {
-  return res.json({ ok: true, user: req.admin.u });
+app.get('/api/admin/me', requireAdmin, async (req, res) => {
+  const owner = await openOwnerSession(req, res);
+  return res.json({ ok: true, user: req.admin, owner });
 });
 
 app.get('/api/admin/feedback', requireAdmin, (req, res) => {
@@ -1444,10 +1690,7 @@ app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
 app.listen(PORT, HOST, () => {
   console.log(`Server đang chạy tại http://${HOST}:${PORT}`);
+  console.log(`Đọc truyện: / · Quản trị: /admin · API: /api/v1 → ${IDENTITY_API_ORIGIN}`);
 });

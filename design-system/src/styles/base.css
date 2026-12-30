@@ -1,0 +1,11 @@
+/* Shared component styles — chỉ dùng semantic tokens */
+.ds-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus);
+}
+
+.ds-disabled {
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+  cursor: not-allowed;
+}

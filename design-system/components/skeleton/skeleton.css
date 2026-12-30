@@ -1,0 +1,11 @@
+.ds-skeleton {
+  height: 4.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-sunken),
+    var(--color-surface-default),
+    var(--color-surface-sunken)
+  );
+  background-size: 200% 100%;
+}

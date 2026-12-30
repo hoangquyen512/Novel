@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="192" height="192">
+<title>QinComic sleepy fox mascot</title>
+<desc>Kawaii comic-style sleepy orange fox lying on a blue cushion and reading an open book.</desc>
+<rect width="1024" height="1024" rx="190" fill="#FFFDFC"/>
+<circle cx="512" cy="418" r="335" fill="#FFD98A" opacity=".72"/>
+
+<!-- blue cushion -->
+<path d="M80 739C113 673 204 641 306 659C397 675 437 717 516 714C599 711 647 670 733 657C837 642 924 686 944 757C965 830 891 894 766 905L274 905C146 899 57 833 80 739Z" fill="#78AEDD"/>
+<path d="M132 780C219 730 305 765 384 804C467 846 553 831 638 793C741 748 838 764 897 816C864 871 781 891 676 895L327 895C232 891 161 852 132 780Z" fill="#78AEDD" opacity=".42"/>
+
+<!-- curled tail behind fox -->
+<path d="M719 645C792 590 819 493 786 397C767 342 740 302 700 278C772 235 862 264 915 339C967 413 954 526 892 608C846 668 787 698 735 704Z" fill="#FF7A32"/>
+<path d="M735 351C803 354 852 389 874 436C837 424 804 406 776 382C789 453 784 530 751 593C737 620 724 642 702 658C735 557 746 449 735 351Z" fill="#E85E25" opacity=".72"/>
+<path d="M790 291C843 303 882 332 905 369C852 355 816 335 782 308Z" fill="#FFF0DD" opacity=".95"/>
+
+<!-- fox body -->
+<path d="M225 610C204 533 216 430 270 350C322 273 414 235 515 244C629 254 710 310 754 396C793 472 783 566 741 635C696 710 592 740 481 729C365 718 250 691 225 610Z" fill="#FF7A32"/>
+
+<!-- ears -->
+<path d="M276 387C231 337 198 246 226 174C236 148 261 145 285 166L389 279Z" fill="#FF7A32"/>
+<path d="M628 278L716 168C738 142 766 150 777 179C801 247 775 333 738 386Z" fill="#FF7A32"/>
+<path d="M251 280C246 244 250 211 263 188C287 207 313 238 341 279Z" fill="#FFF0DD"/>
+<path d="M680 282L746 190C755 221 750 253 738 282Z" fill="#FFF0DD"/>
+
+<!-- fluffy head silhouette -->
+<path d="M256 432L292 393L278 360L329 375L346 338L380 357L408 322L438 348L472 314L503 344L544 315L568 351L611 329L621 370L676 353L668 392L724 386L714 429C741 455 757 489 759 525C750 581 690 618 612 631C517 647 399 638 327 605C278 583 249 546 246 493C247 472 250 451 256 432Z" fill="#FF7A32"/>
+
+<!-- cream muzzle -->
+<path d="M257 489C308 421 401 392 512 396C626 399 711 430 763 495C749 564 664 608 521 615C375 621 283 581 257 489Z" fill="#FFF0DD"/>
+
+<!-- sleepy eyes -->
+<path d="M344 458Q389 492 433 456" fill="none" stroke="#5A3026" stroke-width="22" stroke-linecap="round"/>
+<path d="M591 458Q635 492 679 456" fill="none" stroke="#5A3026" stroke-width="22" stroke-linecap="round"/>
+
+<!-- cheeks -->
+<ellipse cx="348" cy="526" rx="34" ry="21" fill="#F5B7A6" opacity=".95"/>
+<ellipse cx="676" cy="526" rx="34" ry="21" fill="#F5B7A6" opacity=".95"/>
+
+<!-- muzzle / nose / smile -->
+<path d="M459 505Q512 476 565 505Q558 548 512 557Q466 548 459 505Z" fill="#FFFFFF" opacity=".5"/>
+<path d="M494 503Q512 487 530 503Q529 523 512 529Q495 523 494 503Z" fill="#5A3026"/>
+<path d="M512 528Q512 553 482 560M512 528Q512 553 542 560" fill="none" stroke="#5A3026" stroke-width="11" stroke-linecap="round"/>
+
+<!-- paws -->
+<ellipse cx="365" cy="650" rx="82" ry="59" fill="#E85E25"/>
+<ellipse cx="661" cy="650" rx="82" ry="59" fill="#E85E25"/>
+<path d="M336 641Q348 625 359 641M358 647Q370 629 381 647" fill="none" stroke="#5A3026" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<path d="M632 641Q644 625 655 641M654 647Q666 629 677 647" fill="none" stroke="#5A3026" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+
+<!-- open book -->
+<path d="M282 676Q398 639 512 696L512 867Q398 813 282 844Z" fill="#FFFDF8" stroke="#2F63A7" stroke-width="10"/>
+<path d="M742 676Q626 639 512 696L512 867Q626 813 742 844Z" fill="#FFFDF8" stroke="#2F63A7" stroke-width="10"/>
+<path d="M282 676Q398 639 512 696L512 750Q398 704 282 734Z" fill="#3974BD"/>
+<path d="M742 676Q626 639 512 696L512 750Q626 704 742 734Z" fill="#3974BD"/>
+<path d="M512 696V867" stroke="#2F63A7" stroke-width="12"/>
+<path d="M330 762Q407 744 476 776M330 800Q407 783 476 813" fill="none" stroke="#5D8FC9" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+<path d="M694 762Q617 744 548 776M694 800Q617 783 548 813" fill="none" stroke="#5D8FC9" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+</svg>

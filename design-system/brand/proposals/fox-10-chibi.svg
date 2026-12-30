@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- 10 Chibi full  toàn thân dÅ th°¡ng -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <ellipse cx="32" cy="46" rx="11" ry="9" fill="#F97316"/>
+  <path d="M40 44 Q50 38 52 46 Q48 52 40 50 Z" fill="#FB923C"/>
+  <path d="M40 48 L48 52" stroke="#FFEDD5" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="30" r="12" fill="#F97316"/>
+  <path d="M22 24 L24 12 L30 22 Z" fill="#F97316"/>
+  <path d="M42 24 L40 12 L34 22 Z" fill="#F97316"/>
+  <path d="M24 14 L27 20" stroke="#FFEDD5" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M40 14 L37 20" stroke="#FFEDD5" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="32" cy="34" rx="7" ry="5.5" fill="#FFEDD5"/>
+  <circle cx="27" cy="29" r="1.9" fill="#0B1220"/>
+  <circle cx="37" cy="29" r="1.9" fill="#0B1220"/>
+  <circle cx="27.6" cy="28.4" r="0.55" fill="#FFF"/>
+  <circle cx="37.6" cy="28.4" r="0.55" fill="#FFF"/>
+  <ellipse cx="32" cy="33" rx="1.8" ry="1.3" fill="#EA580C"/>
+  <path d="M29.5 36 Q32 38.5 34.5 36" stroke="#0B1220" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  <path d="M24 50 Q28 54 32 52" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M40 50 Q36 54 32 52" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

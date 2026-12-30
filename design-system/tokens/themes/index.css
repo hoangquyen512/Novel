@@ -1,0 +1,5 @@
+/**
+ * Theme entry: import one file or use tokens.css (đã gồm cả 3).
+ * Giữ file này để tooling/Figma sync map theo theme.
+ */
+@import "../build/tokens.css";

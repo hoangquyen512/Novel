@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truyện đã tạo — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/auth.css?v=3" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" data-testid="brand"><img src="/assets/brand/qincomic-logo.png?v=2" width="36" height="36" alt="" /><span>Qin<b>Comic</b></span></a>
+    <nav class="nav" aria-label="Quản trị">
+      <a href="/admin">Quản trị</a>
+      <a href="/truyen-cua-toi" aria-current="page">Truyện đã tạo</a>
+      <a href="/truyen-moi">Tạo truyện</a>
+      <a href="/tools">Đổi ver</a>
+    </nav>
+  </header>
+  <main class="page" data-testid="my-stories-page">
+    <div class="page-head">
+      <div>
+        <h1>Truyện đã tạo</h1>
+        <p class="lead" id="summary" role="status">Đang tải…</p>
+      </div>
+      <a class="btn btn-primary" href="/truyen-moi">Tạo truyện</a>
+    </div>
+    <div id="message" class="alert with-action" role="status" data-testid="my-stories-message" hidden>
+      <span id="messageText"></span>
+      <button type="button" class="btn-text" id="undo" data-testid="story-undo" hidden>Hoàn tác</button>
+    </div>
+    <div class="field story-find" id="findBox" hidden>
+      <label class="sr" for="find">Tìm truyện theo tên</label>
+      <input id="find" type="search" placeholder="Tìm theo tên truyện" autocomplete="off" data-testid="story-find" />
+    </div>
+    <ul class="story-list" id="live" data-testid="live-stories" hidden></ul>
+    <p class="empty" id="none" hidden>Không có truyện nào khớp.</p>
+    <div class="card empty" id="empty" data-testid="my-stories-empty" hidden>
+      <h2>Chưa có truyện nào</h2>
+      <p>Tải một file Word lên, trang tự tách chương rồi đăng.</p>
+      <a class="btn btn-primary" href="/truyen-moi">Tạo truyện đầu tiên</a>
+    </div>
+    <details class="fold" id="deletedBox" data-testid="deleted-stories" hidden>
+      <summary id="deletedTitle"></summary>
+      <p class="lead">Truyện đã xóa được giữ 30 ngày. Khôi phục xong, truyện ở chế độ riêng tư.</p>
+      <ul class="story-list" id="deleted"></ul>
+    </details>
+  </main>
+  <script src="/account/auth.js?v=2"></script>
+  <script src="/account/owner.js?v=1"></script>
+  <script src="/account/my-stories.js?v=1"></script>
+</body>
+</html>

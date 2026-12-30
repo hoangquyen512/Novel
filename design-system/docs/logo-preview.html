@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QinComic — Logo đề xuất</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../tokens/build/tokens.css" />
+  <style>
+    body { margin:0; font-family: var(--font-ui, system-ui); background: var(--color-surface-canvas); color: var(--color-text-primary); padding: 32px 16px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    h1 { font-family: Sora, sans-serif; letter-spacing: -0.03em; }
+    .muted { color: var(--color-text-secondary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle); border-radius: 16px; padding: 20px; }
+    .card.rec { border-color: var(--color-brand-default); box-shadow: 0 0 0 1px var(--color-brand-default); }
+    .preview { display:flex; align-items:center; justify-content:center; min-height: 120px; background: #070b14; border-radius: 12px; margin-bottom: 12px; color: #0B1220; }
+    .preview.light { background: #f1f5f9; }
+    img, object, svg { width: 72px; height: 72px; }
+    .lockup { width: 220px; height: auto; }
+    .tag { display:inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: var(--color-text-brand); margin-bottom: 8px; }
+    .word { font-family: Sora, sans-serif; font-weight: 700; font-size: 28px; letter-spacing: -0.04em; display:flex; align-items:center; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>QinComic — Logo đề xuất</h1>
+    <p class="muted">Hai mark + lockup. <strong>Khuyến nghị mặc định: Mark A — Panel Q</strong> (đưa vào component <code>Logo</code>).</p>
+    <div class="grid">
+      <div class="card rec">
+        <span class="tag">Khuyến nghị · Mark A</span>
+        <div class="preview"><img src="../brand/logo-mark-panel.svg" alt="Mark Panel" width="72" height="72" /></div>
+        <div class="preview light" style="color:#0B1220"><img src="../brand/logo-mark-panel.svg" alt="" width="72" height="72" /></div>
+        <strong>Panel Q</strong>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Khung panel comic + chữ Q. Khớp đọc/truyện, nhận diện rõ ở 24px.</p>
+      </div>
+      <div class="card">
+        <span class="tag" style="background:rgba(148,163,184,.15);color:var(--color-text-secondary)">Mark B · thay thế</span>
+        <div class="preview"><img src="../brand/logo-mark-bubble.svg" alt="Mark Bubble" width="72" height="72" /></div>
+        <div class="preview light"><img src="../brand/logo-mark-bubble.svg" alt="" width="72" height="72" /></div>
+        <strong>Bubble</strong>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Bong bóng thoại — thiên community. Dùng marketing nếu muốn.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Lockup</span>
+        <div class="preview" style="min-height:100px"><img class="lockup" src="../brand/logo-lockup.svg" alt="QinComic lockup" /></div>
+        <div class="word" style="margin-top:8px">
+          <img src="../brand/logo-mark-panel.svg" width="40" height="40" alt="" style="border-radius:9px" />
+          QinComic
+        </div>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">Header / splash. Wordmark Sora Bold.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

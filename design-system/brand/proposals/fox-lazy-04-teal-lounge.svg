@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Teal brand version of lounge + book -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+  <ellipse cx="30" cy="42" rx="20" ry="10" fill="#38BDF8"/>
+  <ellipse cx="28" cy="44" rx="12" ry="5" fill="#E0F2FE"/>
+  <path d="M46 40 Q58 28 60 42 Q56 52 46 48 Z" fill="#7DD3FC"/>
+  <path d="M52 40 Q56 36 58 42" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="16" cy="36" r="9" fill="#38BDF8"/>
+  <path d="M10 32 L11 22 L17 30 Z" fill="#38BDF8"/>
+  <path d="M20 31 L24 21 L26 32 Z" fill="#38BDF8"/>
+  <path d="M11 24 L14 29" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="15" cy="38" rx="4.5" ry="3.5" fill="#E0F2FE"/>
+  <path d="M12.5 35 Q14 36.5 15.5 35" stroke="#0B1220" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  <path d="M17.5 35 Q19 36.5 20.5 35" stroke="#0B1220" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="13.5" cy="38" rx="1.2" ry="0.9" fill="#0284C7"/>
+  <ellipse cx="26" cy="40" rx="4" ry="2.2" fill="#0284C7"/>
+  <ellipse cx="34" cy="40" rx="4" ry="2.2" fill="#0284C7"/>
+  <path d="M24 34 h7 c0.6 4-1.2 8-5 9.5-3.2 1.2-5.2 0-5.2-4z" fill="#F97316"/>
+  <path d="M38 34 h-7 c-0.6 4 1.2 8 5 9.5 3.2 1.2 5.2 0 5.2-4z" fill="#FB923C"/>
+  <path d="M31 34 v9.5" stroke="#0B1220" stroke-width="1.1"/>
+</svg>

@@ -1,0 +1,428 @@
+// QinComic Identity schema — SQLite for local (real DB file); switch provider to postgresql in prod.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id
+  email            String    @unique
+  emailNormalized  String    @unique
+  passwordHash     String?
+  emailVerifiedAt  DateTime?
+  status           String    @default("active") // active | locked | deleted
+  lockReason       String?
+  lockedUntil      DateTime?
+  failedLoginCount Int       @default(0)
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  profile           UserProfile?
+  roles             UserRole[]
+  socialAccounts    SocialAccount[]
+  authorAgreements  AuthorAgreement[]
+  emailTokens       EmailVerification[]
+  passwordResets    PasswordReset[]
+  sessions          Session[]
+  auditLogs         AuditLog[]         @relation("AuditActor")
+  consents          UserConsent[]
+  stories           Story[]
+  coAuthored        StoryCoAuthor[]
+  idempotencyKeys   IdempotencyRecord[]
+  readingProgress   ReadingProgress[]
+  importJobs        ImportJob[]
+  libraryEntries    LibraryEntry[]
+  readerSettings    ReaderSettings?
+}
+
+model UserProfile {
+  userId           String    @id
+  displayName      String    @unique // bút danh / pen name
+  bio              String    @default("")
+  avatarPath       String?
+  socialFacebook   String?
+  socialTwitter    String?
+  socialWebsite    String?
+  authorEnabledAt          DateTime?
+  authorTosVersion         String?
+  authorApplicationStatus  String    @default("none")
+  authorApplicationAt      DateTime?
+  authorApplicationTos     String?
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Role {
+  id          String           @id
+  code        String           @unique // reader | author | moderator | admin
+  name        String
+  permissions RolePermission[]
+  users       UserRole[]
+}
+
+model Permission {
+  id          String           @id
+  code        String           @unique // e.g. admin.users.manage
+  description String           @default("")
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  assignedBy String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model SocialAccount {
+  id             String   @id
+  userId         String
+  provider       String // google | facebook
+  providerUserId String
+  email          String?
+  linkedAt       DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+model EmailVerification {
+  id        String    @id
+  userId    String
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id
+  userId    String
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([userId])
+}
+
+model AuthorAgreement {
+  id           String   @id
+  userId       String
+  termsVersion String
+  agreedAt     DateTime @default(now())
+  ipAddress    String?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserConsent {
+  id             String   @id
+  userId         String
+  termsVersion   String
+  privacyVersion String
+  marketing      Boolean  @default(false)
+  agreedAt       DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id              String   @id
+  emailNormalized String
+  ipAddress       String?
+  success         Boolean
+  attemptedAt     DateTime @default(now())
+
+  @@index([emailNormalized, attemptedAt])
+}
+
+model Session {
+  sid       String   @id
+  userId    String?
+  data      String // JSON blob
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id
+  actorId    String?
+  action     String
+  targetType String?
+  targetId   String?
+  metaJson   String   @default("{}")
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([actorId])
+}
+
+model CsrfToken {
+  sid       String   @id
+  token     String
+  expiresAt DateTime
+}
+
+model Genre {
+  id        String   @id
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  stories   Story[]
+}
+
+model Tag {
+  id        String     @id
+  name      String     @unique
+  slug      String     @unique
+  status    String     @default("active")
+  createdAt DateTime   @default(now())
+  stories   StoryTag[]
+}
+
+model Story {
+  id              String    @id
+  ownerId         String
+  title           String
+  slug            String    @unique
+  summary         String    @default("")
+  language        String    @default("vi")
+  primaryGenreId  String
+  status          String    @default("draft")
+  visibility      String    @default("private")
+  licenseType     String    @default("all_rights_reserved")
+  downloadPolicy  String    @default("none")
+  version         Int       @default(1)
+  coverCardPath   String?
+  coverHeaderPath String?
+  coverThumbPath  String?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  owner           User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  genre           Genre             @relation(fields: [primaryGenreId], references: [id])
+  tags            StoryTag[]
+  chapters        Chapter[]
+  volumes         Volume[]
+  importJobs      ImportJob[]
+  coAuthors       StoryCoAuthor[]
+  readEvents      StoryReadEvent[]
+  readingProgress ReadingProgress[]
+  libraryEntries  LibraryEntry[]
+
+  @@index([ownerId])
+  @@index([status, visibility])
+  @@index([deletedAt])
+}
+
+model StoryTag {
+  storyId String
+  tagId   String
+  story   Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, tagId])
+}
+
+model Volume {
+  id         String   @id
+  storyId    String
+  title      String
+  orderIndex Int
+  createdAt  DateTime @default(now())
+  story      Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  chapters   Chapter[]
+
+  @@index([storyId, orderIndex])
+}
+
+model Chapter {
+  id           String    @id
+  storyId      String
+  volumeId     String?
+  number       Int
+  displayOrder Int       @default(0)
+  title        String
+  contentJson  String    @default("{\"type\":\"doc\",\"content\":[]}")
+  contentHtml  String    @default("")
+  wordCount    Int       @default(0)
+  status       String    @default("draft")
+  version      Int       @default(1)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+  story        Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  volume       Volume?   @relation(fields: [volumeId], references: [id], onDelete: SetNull)
+  blocks       ChapterBlock[]
+
+  @@unique([storyId, number])
+  @@index([storyId, displayOrder])
+  @@index([storyId, status])
+}
+
+model ImportJob {
+  id           String   @id
+  storyId      String
+  uploadedById String
+  fileName     String
+  fileSize     Int
+  filePath     String?
+  status       String   @default("processing")
+  progress     Float    @default(0)
+  detectedJson String   @default("[]")
+  warningsJson String   @default("[]")
+  preambleJson String   @default("null")
+  droppedJson  String   @default("[]")
+  fallback     String   @default("none")
+  errorCode    String?
+  errorDetail  String?
+  resultJson   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  story        Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  uploader     User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([storyId, createdAt])
+  @@index([uploadedById])
+}
+
+model StoryCoAuthor {
+  id          String   @id
+  storyId     String
+  userId      String
+  roleInStory String
+  createdAt   DateTime @default(now())
+  story       Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+}
+
+model IdempotencyRecord {
+  id           String   @id
+  userId       String
+  key          String
+  requestHash  String
+  statusCode   Int
+  responseJson String
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+}
+
+model StoryReadEvent {
+  id      String   @id
+  storyId String
+  readAt  DateTime @default(now())
+  story   Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@index([storyId, readAt])
+}
+
+model FeaturedBanner {
+  id        String    @id
+  title     String
+  imageUrl  String
+  href      String
+  alt       String
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+}
+
+model ChapterBlock {
+  id           String    @id
+  chapterId    String
+  orderIndex   Int
+  contentHash  String
+  createdAt    DateTime  @default(now())
+  supersededAt DateTime?
+  chapter      Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId, orderIndex])
+}
+
+model ReadingProgress {
+  id              String    @id
+  userId          String
+  storyId         String
+  chapterNumber   Int
+  position        Float     @default(0)
+  chapterId       String    @default("")
+  blockId         String    @default("")
+  charOffset      Int       @default(0)
+  orderIndex      Int       @default(0)
+  contentHash     String    @default("")
+  scrollFallback  Float     @default(0)
+  isChapterFinished Boolean @default(false)
+  deviceId        String    @default("")
+  clientUpdatedAt DateTime?
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story           Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([userId, updatedAt])
+}
+
+model LibraryEntry {
+  id        String   @id
+  userId    String
+  storyId   String
+  shelf     String
+  addedAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([userId, shelf])
+}
+
+model ReaderSettings {
+  userId     String   @id
+  theme      String   @default("dark")
+  fontSize   String   @default("lg")
+  fontFamily String   @default("literata")
+  lineHeight String   @default("reader")
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

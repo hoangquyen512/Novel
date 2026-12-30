@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bìa và chương — QinComic</title>
+  <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/auth.css?v=3" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" data-testid="brand"><img src="/assets/brand/qincomic-logo.png?v=2" width="36" height="36" alt="" /><span>Qin<b>Comic</b></span></a>
+    <nav class="nav" aria-label="Quản trị">
+      <a href="/admin">Quản trị</a>
+      <a href="/truyen-cua-toi" aria-current="page">Truyện đã tạo</a>
+      <a href="/truyen-moi">Tạo truyện</a>
+      <a href="/tools">Đổi ver</a>
+    </nav>
+  </header>
+  <main class="page" data-testid="story-studio-page">
+    <div id="error" class="alert alert-error" role="alert" hidden></div>
+    <div id="ok" class="alert alert-success" role="status" hidden></div>
+
+    <header class="studio-head">
+      <img class="studio-cover" id="coverNow" src="/assets/brand/qincomic-logo.png?v=2" alt="Bìa hiện tại" width="144" height="216" />
+      <div class="studio-info">
+        <h1 id="title">Đang tải…</h1>
+        <p class="story-facts" id="meta"></p>
+      </div>
+      <div class="studio-tools" data-testid="studio-meta">
+        <div class="field">
+          <label for="genre">Thể loại</label>
+          <select id="genre" disabled data-testid="studio-genre"></select>
+        </div>
+        <span class="btn btn-ghost">Đổi ảnh bìa<input id="cover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Đổi ảnh bìa (JPEG, PNG, WebP)" data-testid="studio-cover" /></span>
+        <a class="btn btn-ghost" id="readLink" hidden>Xem trang đọc</a>
+      </div>
+    </header>
+
+    <section class="card studio-publish" id="publishBox" aria-labelledby="publishTitle" data-testid="studio-publish" hidden>
+      <div>
+        <h2 id="publishTitle">Truyện chưa công khai</h2>
+        <p class="lead" id="publishHint"></p>
+      </div>
+      <button class="btn btn-primary" id="publish" type="button" data-testid="publish-story" disabled>Đưa ra công khai</button>
+    </section>
+
+    <section class="card" aria-labelledby="chaptersTitle" data-testid="studio-chapters">
+      <div class="card-head">
+        <h2 id="chaptersTitle">Chương</h2>
+        <a class="btn btn-ghost" id="importLink" href="#" data-testid="studio-import-link">Thêm chương từ Word</a>
+      </div>
+      <div id="findBox" class="field" style="margin:0" hidden>
+        <label class="sr" for="find">Tìm chương theo số hoặc tên</label>
+        <input id="find" type="search" placeholder="Tìm chương: số hoặc tên" autocomplete="off" data-testid="studio-chapter-find" />
+      </div>
+      <ol id="chapters" class="chapter-scroll" role="list" tabindex="0" aria-labelledby="chaptersTitle" data-testid="studio-chapter-list" hidden></ol>
+      <p id="chaptersNote" class="empty" role="status" hidden></p>
+
+      <details class="fold-inline write-chapter" id="write">
+        <summary>Viết một chương ngay tại đây</summary>
+        <form id="chapterForm">
+          <div class="field">
+            <label for="chapterTitle">Tên chương</label>
+            <input id="chapterTitle" required maxlength="150" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="chapterBody">Nội dung</label>
+            <textarea id="chapterBody" rows="10" required></textarea>
+            <p class="hint">Cần ít nhất 50 ký tự để đăng. Mỗi lần xuống dòng là một đoạn.</p>
+          </div>
+          <button class="btn btn-primary" type="submit" data-testid="chapter-publish">Đăng chương</button>
+        </form>
+      </details>
+    </section>
+
+    <div class="delete-line" data-testid="studio-danger">
+      <p class="lead">Truyện đã xóa có thể khôi phục trong 30 ngày.</p>
+      <button class="btn btn-quiet" id="deleteStory" type="button" data-testid="story-delete">Xóa truyện</button>
+    </div>
+  </main>
+
+  <dialog class="dialog" id="cropDialog" aria-labelledby="cropTitle" data-testid="cover-crop">
+    <h2 id="cropTitle" tabindex="-1" autofocus>Căn ảnh bìa</h2>
+    <p>Kéo ảnh và chỉnh thu phóng. Phần trong khung là bìa.</p>
+    <div id="cropStage" class="crop-stage"><img id="cropImg" alt="" draggable="false" /></div>
+    <label class="crop-zoom">Thu phóng <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1" /></label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" id="cropCancel" type="button">Hủy</button>
+      <button class="btn btn-primary" id="cropSave" type="button" data-testid="cover-crop-save">Dùng ảnh này</button>
+    </div>
+  </dialog>
+
+  <script src="/account/auth.js?v=2"></script>
+  <script src="/account/owner.js?v=1"></script>
+  <script src="/account/chapter-title.js?v=1"></script>
+  <script src="/account/studio.js?v=1"></script>
+</body>
+</html>

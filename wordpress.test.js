@@ -92,6 +92,54 @@ describe('htmlToChapterContent', () => {
     assert.match(content, /Câu chuyện bắt đầu/);
     assert.doesNotMatch(content, /share/);
   });
+
+  const helpers = {
+    stripHiddenElements() {},
+    stripNonTextNoise() {},
+    extractParagraphsFromContent: ($, contentEl) =>
+      contentEl.text().split(/\n+/).map((t) => t.trim()).filter(Boolean),
+    cleanPromoParagraph: (t) => t,
+    normalizeStoryText: (t) => t,
+    escapeHtml: (t) => t,
+  };
+
+  it('gộp chú thích <details> thành "[n] …" và giữ dấu [n] trong câu', () => {
+    const html = `
+      <p>Chuyên trong cục gạch<sup>1</sup>.</p>
+      <div><details><summary>[1]</summary>
+      <ul>Cùng chữ chuyên</ul>
+      <ul>Dòng hai</ul>
+      </details></div>
+      <p>Cảm giác déjà vu<sup>[2]</sup> nhạt.</p>
+      <div><details><summary>[2]</summary>
+      <ul>
+      <li><span>Từ mượn tiếng Pháp</span></li>
+      </ul>
+      </details></div>
+      <p>Phòng rộng 20 m<sup>3</sup>.</p>
+    `;
+    assert.deepEqual(htmlToChapterContent(html, helpers).split('\n'), [
+      'Chuyên trong cục gạch[1].',
+      '[1] Cùng chữ chuyên',
+      'Dòng hai',
+      'Cảm giác déjà vu[2] nhạt.',
+      '[2] Từ mượn tiếng Pháp',
+      'Phòng rộng 20 m3.',
+    ]);
+  });
+
+  it('bỏ đoạn chỉ gồm link sang chương khác cùng blog, giữ link trong câu văn', () => {
+    const chapterUrl = 'https://example.wordpress.com/2024/04/06/chuong-5/';
+    const html = `
+      <p>Xem <a href="https://example.wordpress.com/chuong-1/">chương 1</a> để hiểu thêm.</p>
+      <p><a href="https://other.example/x">Nguồn ảnh</a></p>
+      <p><a href="https://example.wordpress.com/chuong-4/">Chương 4</a> | <a href="/chuong-6/">Chương 6</a></p>
+    `;
+    assert.deepEqual(htmlToChapterContent(html, helpers, chapterUrl).split('\n'), [
+      'Xem chương 1 để hiểu thêm.',
+      'Nguồn ảnh',
+    ]);
+  });
 });
 
 describe('fetchWordpressPost', () => {
@@ -111,12 +159,56 @@ describe('fetchWordpressPost', () => {
     }
   });
 
+  it('does not pose as a browser (WordPress.com answers 403 to a Chrome UA)', async () => {
+    const originalGet = axios.get;
+    let headers;
+    axios.get = async (_url, config) => {
+      headers = config.headers;
+      return { status: 200, data: { title: 'ok' } };
+    };
+    try {
+      await fetchWordpressPost('example.wordpress.com', 'slug');
+      assert.ok(headers['User-Agent']);
+      assert.doesNotMatch(headers['User-Agent'], /Mozilla|Chrome/);
+    } finally {
+      axios.get = originalGet;
+    }
+  });
+
+  it('retries a dropped connection but not a 403', async () => {
+    const originalGet = axios.get;
+    let calls = 0;
+    try {
+      axios.get = async () => {
+        calls++;
+        if (calls < 3) throw Object.assign(new Error('reset'), { code: 'ECONNRESET' });
+        return { status: 200, data: { title: 'ok' } };
+      };
+      const post = await fetchWordpressPost('example.wordpress.com', 'slug', { retryDelayMs: 1 });
+      assert.equal(post.title, 'ok');
+      assert.equal(calls, 3);
+
+      calls = 0;
+      axios.get = async () => {
+        calls++;
+        return { status: 403, data: '<title>Checking your browser...</title>' };
+      };
+      await assert.rejects(
+        () => fetchWordpressPost('example.wordpress.com', 'slug', { retryDelayMs: 1 }),
+        /WordPress API HTTP 403/
+      );
+      assert.equal(calls, 1);
+    } finally {
+      axios.get = originalGet;
+    }
+  });
+
   it('throws on HTTP 500', async () => {
     const originalGet = axios.get;
     axios.get = async () => ({ status: 500, data: {} });
     try {
       await assert.rejects(
-        () => fetchWordpressPost('example.wordpress.com', 'slug'),
+        () => fetchWordpressPost('example.wordpress.com', 'slug', { retryDelayMs: 1 }),
         /WordPress API HTTP 500/
       );
     } finally {
@@ -172,6 +264,22 @@ describe('fetchWordpressStoryInfo', () => {
 });
 
 describe('fetchWordpressChapter', () => {
+  it('reports a password-protected chapter instead of returning the form', async () => {
+    const originalGet = axios.get;
+    axios.get = async () => ({
+      status: 200,
+      data: { title: 'Chương 9', content: '<form class="post-password-form"><p>Mật khẩu</p></form>' },
+    });
+    try {
+      await assert.rejects(
+        () => fetchWordpressChapter('https://example.wordpress.com/chuong-9/', {}),
+        /Chương 9.*mật khẩu/
+      );
+    } finally {
+      axios.get = originalGet;
+    }
+  });
+
   it('returns title and cleaned content', async () => {
     const chapterUrl = 'https://example.wordpress.com/chapter-1/';
     const helpers = {

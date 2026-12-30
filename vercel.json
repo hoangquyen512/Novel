@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "regions": ["sin1"],
+  "functions": {
+    "server.js": {
+      "maxDuration": 60,
+      "includeFiles": "{admin.html,tools.html,landing.html,docx-story.js,docx-fast.js,change-version.js,account/**,assets/**,design-system/tokens/**,node_modules/pdfjs-dist/build/*.mjs}"
+    }
+  }
+}

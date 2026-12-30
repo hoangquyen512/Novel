@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Side profile CLEAR: fox lying, head left, book on belly, big tail -->
+  <rect width="64" height="64" rx="14" fill="#0B1220"/>
+
+  <!-- tail -->
+  <path d="M48 40c10-6 16 2 14 12-2 8-10 10-16 6-4-2-5-6-4-10l6-8z" fill="#EA580C"/>
+  <path d="M56 46c1.5 2 2 5 0 8" stroke="#FFEDD5" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- body sausage -->
+  <path d="M14 44c2-8 14-10 28-8 8 1 14 5 14 10 0 4-4 6-12 6H18c-4 0-6-2-4-8z" fill="#F97316"/>
+  <ellipse cx="30" cy="48" rx="14" ry="3.5" fill="#FFEDD5"/>
+
+  <!-- legs tucked -->
+  <ellipse cx="22" cy="52" rx="4" ry="2" fill="#C2410C"/>
+  <ellipse cx="34" cy="52" rx="4" ry="2" fill="#C2410C"/>
+
+  <!-- book on back/belly -->
+  <rect x="28" y="30" width="16" height="12" rx="2" fill="#38BDF8" transform="rotate(-6 36 36)"/>
+  <line x1="30" y1="33" x2="42" y2="32" stroke="#E0F2FE" stroke-width="1.2" transform="rotate(-6 36 36)"/>
+  <line x1="30" y1="36" x2="40" y2="35.2" stroke="#E0F2FE" stroke-width="1.2" transform="rotate(-6 36 36)"/>
+  <line x1="30" y1="39" x2="41" y2="38" stroke="#E0F2FE" stroke-width="1.2" transform="rotate(-6 36 36)"/>
+  <!-- paw on book -->
+  <ellipse cx="38" cy="40" rx="4" ry="2.5" fill="#C2410C"/>
+
+  <!-- HEAD profile (snout pointing left-down) -->
+  <ellipse cx="14" cy="36" rx="9" ry="8.5" fill="#F97316"/>
+  <!-- ear -->
+  <path d="M12 30L14 16l8 12z" fill="#F97316"/>
+  <path d="M14 20l3 8" stroke="#FFEDD5" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- second ear tip behind -->
+  <path d="M18 28L22 18l6 10" stroke="#FB923C" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- white cheek + snout -->
+  <ellipse cx="11" cy="38" rx="5" ry="4" fill="#FFEDD5"/>
+  <ellipse cx="7.5" cy="39" rx="3" ry="2.2" fill="#FFEDD5"/>
+  <!-- eye -->
+  <circle cx="12" cy="34" r="1.8" fill="#0B1220"/>
+  <circle cx="12.6" cy="33.5" r="0.55" fill="#FFF"/>
+  <!-- nose tip -->
+  <ellipse cx="5.5" cy="39" rx="1.6" ry="1.2" fill="#0B1220"/>
+</svg>
