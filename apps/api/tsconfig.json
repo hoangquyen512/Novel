@@ -16,5 +16,5 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*", "prisma/seed.ts", "test/**/*"]
+  "include": ["src/**/*", "prisma/*.ts", "scripts/*.ts", "test/**/*"]
 }

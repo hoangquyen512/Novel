@@ -17,8 +17,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Response } from 'express';
 import { randomBytes } from 'crypto';
-import * as fs from 'fs';
-import * as path from 'path';
 import { fromBuffer } from 'file-type';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sharp = require('sharp') as typeof import('sharp');
@@ -27,6 +25,7 @@ import { AuthedRequest, CsrfGuard, CurrentUserId, SessionAuthGuard } from './aut
 import { problem } from '../common/problem';
 import { Policy } from './policy/policy';
 import { newId } from './crypto.util';
+import { FileStore } from '../storage/file-store';
 
 function issueCsrf(req: AuthedRequest) {
   const token = randomBytes(24).toString('base64url');
@@ -72,7 +71,10 @@ export class AuthController {
 
 @Controller('me')
 export class MeController {
-  constructor(private readonly identity: IdentityService) {}
+  constructor(
+    private readonly identity: IdentityService,
+    private readonly files: FileStore,
+  ) {}
 
   @Get()
   @UseGuards(SessionAuthGuard)
@@ -126,10 +128,8 @@ export class MeController {
         'Avatar chỉ chấp nhận JPEG, PNG hoặc WebP (kiểm tra nội dung file thật).',
       );
     }
-    const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
-    fs.mkdirSync(uploadDir, { recursive: true });
     const filename = `${newId()}.webp`;
-    await sharp(file.buffer).rotate().resize(512, 512, { fit: 'cover' }).webp({ quality: 85 }).toFile(path.join(uploadDir, filename));
+    await this.files.save(filename, await sharp(file.buffer).rotate().resize(512, 512, { fit: 'cover' }).webp({ quality: 85 }).toBuffer());
     return this.identity.setAvatarPath(userId!, filename);
   }
 }

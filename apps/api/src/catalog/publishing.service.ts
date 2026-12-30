@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
-import * as fs from 'fs';
-import * as path from 'path';
 import { PrismaService } from '../prisma.service';
 import { problem } from '../common/problem';
 import { newId } from '../identity/crypto.util';
@@ -22,6 +20,7 @@ import {
   readEdits,
 } from './publishing.rules';
 import { StoriesService } from './stories.service';
+import { FileStore } from '../storage/file-store';
 
 type SplitFile = DocxDraft & { wholeFile: boolean };
 
@@ -32,6 +31,7 @@ export class PublishingService {
     private readonly prisma: PrismaService,
     private readonly stories: StoriesService,
     private readonly imports: ImportsService,
+    private readonly files: FileStore,
   ) {}
 
   private invalid(field: string, message: string): never {
@@ -136,7 +136,6 @@ export class PublishingService {
   /** Đăng hỏng giữa chừng thì gỡ truyện vừa tạo trong chính lần gọi này, để đăng lại không bị trùng. */
   private async discard(storyId: string) {
     await this.prisma.story.delete({ where: { id: storyId } }).catch((error) => console.error('[publishing:discard]', storyId, error));
-    const covers = path.join(path.resolve(process.env.UPLOAD_DIR || './uploads'), 'covers', storyId);
-    await fs.promises.rm(covers, { recursive: true, force: true }).catch(() => undefined);
+    await this.files.remove(`covers/${storyId}/`).catch(() => undefined);
   }
 }

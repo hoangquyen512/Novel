@@ -38,6 +38,7 @@ apps/api/prisma/dev.db-journal
 apps/api/prisma/backups/
 apps/api/uploads/
 apps/api/dist/
+apps/api/generated/
 apps/web/.next/
 qa/runs/playwright-report/
 qa/runs/screenshots/*.png

@@ -10,8 +10,9 @@
 
 | Biến | Mô tả |
 |------|--------|
-| `DATABASE_URL` | Local: `file:./dev.db`. Prod: `postgresql://...` (đổi `provider` trong `schema.prisma`) |
+| `DATABASE_URL` | Local: `file:./dev.db`. Online: `postgresql://...`, xem [dua-api-len-mang.md](dua-api-len-mang.md) |
 | `SESSION_SECRET` | Chuỗi ≥ 32 ký tự |
+| `FILE_STORE` | `db` để lưu ảnh trong cơ sở dữ liệu (máy chủ không giữ file). Bỏ trống thì lưu ở `UPLOAD_DIR` |
 | `COOKIE_SECURE` | `true` trên HTTPS |
 | `CORS_ORIGIN` | Địa chỉ trang web được gọi API |
 | `INTERNAL_ADMIN_SECRET` | Giống hệt giá trị trong `.env` ở gốc repo. Trang web dùng nó để mở phiên đăng truyện sau khi `/admin` đăng nhập đúng |

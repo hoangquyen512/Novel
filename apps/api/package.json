@@ -6,14 +6,17 @@
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
-    "start:dev": "nest start --watch",
+    "start:dev": "prisma migrate deploy && prisma generate && nest start --watch",
     "start:prod": "node dist/main.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy && prisma db seed",
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
     "test": "node --import tsx --test test/**/*.test.ts",
-    "test:watch": "node --import tsx --test --watch test/**/*.test.ts"
+    "test:watch": "node --import tsx --test --watch test/**/*.test.ts",
+    "build:online": "prisma generate --schema prisma/postgres/schema.prisma && nest build && tsx scripts/release-online.ts",
+    "prisma:postgres": "tsx scripts/postgres-schema.ts",
+    "push:online": "tsx scripts/push-online.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

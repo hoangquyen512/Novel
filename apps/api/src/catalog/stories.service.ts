@@ -1,12 +1,11 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { createHash } from 'crypto';
-import * as fs from 'fs';
-import * as path from 'path';
 import { fromBuffer } from 'file-type';
 import { PrismaService } from '../prisma.service';
 import { problem } from '../common/problem';
 import { Principal, Policy } from '../identity/policy/policy';
 import { newId } from '../identity/crypto.util';
+import { FileStore } from '../storage/file-store';
 import {
   AUTHOR_STATUSES,
   COVER_MAX_BYTES,
@@ -76,14 +75,13 @@ type StoryRow = {
 
 @Injectable()
 export class StoriesService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly files: FileStore,
+  ) {}
 
   async onModuleInit() {
     await this.purgeExpired().catch(() => undefined);
-  }
-
-  private uploadRoot() {
-    return path.resolve(process.env.UPLOAD_DIR || './uploads');
   }
 
   private fail(detail: string, errors: FieldError[]): never {
@@ -308,7 +306,7 @@ export class StoriesService implements OnModuleInit {
     const rows = await this.prisma.tag.findMany({
       where: {
         status: 'active',
-        ...(query ? { name: { contains: query } } : {}),
+        ...(query ? { name: this.prisma.textContains(query) } : {}),
       },
       orderBy: { name: 'asc' },
       take: 20,
@@ -648,8 +646,6 @@ export class StoriesService implements OnModuleInit {
         { field: 'cover', code: 'INVALID', message: 'Không chuẩn hóa được ảnh bìa 2:3.' },
       ]);
     }
-    const dir = path.join(this.uploadRoot(), 'covers', story.id);
-    fs.mkdirSync(dir, { recursive: true });
     const variants = [
       { name: 'thumb.webp', w: 120, h: 180, field: 'coverThumbPath' },
       { name: 'card.webp', w: 240, h: 360, field: 'coverCardPath' },
@@ -657,9 +653,9 @@ export class StoriesService implements OnModuleInit {
     ] as const;
     const data: Record<string, string | number> = { version: story.version + 1 };
     for (const variant of variants) {
-      const abs = path.join(dir, variant.name);
-      await sharp(master).resize(variant.w, variant.h, { fit: 'cover' }).webp({ quality: 80 }).toFile(abs);
-      data[variant.field] = `covers/${story.id}/${variant.name}`;
+      const file = `covers/${story.id}/${variant.name}`;
+      await this.files.save(file, await sharp(master).resize(variant.w, variant.h, { fit: 'cover' }).webp({ quality: 80 }).toBuffer());
+      data[variant.field] = file;
     }
     await this.prisma.story.update({ where: { id: story.id }, data: data as never });
     const fresh = await this.prisma.story.findUnique({ where: { id: story.id }, include: STORY_INCLUDE });

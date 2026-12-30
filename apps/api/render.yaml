@@ -1,0 +1,27 @@
+# API đăng và đọc truyện, chạy trên gói miễn phí của Render.
+# Render → New → Blueprint → chọn repo Novel → Blueprint Path: apps/api/render.yaml
+services:
+  - type: web
+    name: qincomic-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: apps/api
+    buildCommand: npm ci --include=dev && npm run build:online
+    startCommand: node dist/main.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_ADMIN_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FILE_STORE
+        value: db

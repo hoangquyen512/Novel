@@ -4,9 +4,7 @@ import { AuditService } from '../common/audit.service';
 import { problem } from '../common/problem';
 import { Principal, Policy } from './policy/policy';
 import { isValidDisplayName, newId } from './crypto.util';
-
-const OWNER_EMAIL = 'chu-trang@qincomic.local';
-const OWNER_NAME = 'QinComic';
+import { OWNER_EMAIL, OWNER_NAME } from './owner';
 
 export type SessionUserDto = {
   id: string;
@@ -193,8 +191,8 @@ export class IdentityService {
     if (status) where.status = status;
     if (q) {
       where.OR = [
-        { email: { contains: q } },
-        { profile: { displayName: { contains: q } } },
+        { email: this.prisma.textContains(q) },
+        { profile: { displayName: this.prisma.textContains(q) } },
       ];
     }
     const skip = (Math.max(1, page) - 1) * Math.min(100, Math.max(1, limit));

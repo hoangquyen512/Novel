@@ -137,7 +137,7 @@ function renderHomePage(home, admin) {
     : `<section class="shelf-state shelf-state-error" data-testid="home-error" role="status" aria-labelledby="home-error-title">
         <img class="shelf-state-mark" src="/assets/brand/qincomic-logo.png?v=2" width="72" height="72" alt="" />
         <h2 id="home-error-title">Chưa tải được kệ</h2>
-        <p>Kệ truyện tạm thời không mở được. Đợi một lát rồi thử lại.</p>
+        <p>Máy chủ đang khởi động lại. Trang sẽ tự thử lại sau vài giây.</p>
         <p class="shelf-state-actions">
           <a class="pill pill-primary" href="/" data-testid="home-error-retry">Thử lại</a>
         </p>

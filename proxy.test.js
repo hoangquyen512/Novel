@@ -39,3 +39,22 @@ test('API trả lời chậm hơn 4 giây vẫn tới trình duyệt, kể cả 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true });
 });
+
+test('API đang ngủ thì trang tự tải lại, không báo là hết truyện', async (t) => {
+  const port = await freePort();
+  const web = spawn(process.execPath, ['server.js'], {
+    cwd: __dirname,
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', IDENTITY_API_ORIGIN: 'http://127.0.0.1:9' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  t.after(() => web.kill());
+  await new Promise((resolve, reject) => {
+    web.stdout.once('data', resolve);
+    web.once('exit', () => reject(new Error('server.js không khởi động')));
+  });
+  for (const page of ['/', '/tim-kiem', '/kham-pha/moi', '/the-loai/co-trang', '/truyen/mot-truyen']) {
+    const response = await fetch(`http://127.0.0.1:${port}${page}`);
+    assert.equal(response.status, 200, page);
+    assert.equal(response.headers.get('refresh'), '10', page);
+  }
+});

@@ -195,7 +195,8 @@ async function forwardInternalAdmin(method, apiPath, cookie) {
       url: new URL(apiPath, IDENTITY_API_ORIGIN).toString(),
       headers: { 'x-internal-admin': INTERNAL_ADMIN_SECRET, accept: 'application/json', cookie: cookie || '' },
       validateStatus: () => true,
-      timeout: 8000,
+      // Đủ lâu để máy chủ API miễn phí kịp thức dậy khi chủ trang đăng nhập.
+      timeout: 50000,
     });
   } catch (error) {
     return { status: 502, data: { code: 'IDENTITY_UNAVAILABLE', detail: 'Identity API chưa chạy.' } };
@@ -227,12 +228,18 @@ const isAdmin = (req) => Boolean(adminAuth.verify(req.headers.cookie));
 
 const SECTIONS = { moi: ['new', 'Truyện mới'], hot: ['trending', 'Truyện hot'], 'cap-nhat': ['recent', 'Mới cập nhật'] };
 
+/** API chưa trả lời, thường vì máy chủ miễn phí đang thức dậy (khoảng 1 phút): trang tự tải lại thay vì báo hết truyện. */
+function apiAsleep(res, tag, err) {
+  console.error(tag, err.message);
+  res.setHeader('Refresh', '10');
+}
+
 app.get('/', async (req, res) => {
   let home = null;
   try {
     home = await loadHome(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '');
   } catch (err) {
-    console.error('[home]', err.message);
+    apiAsleep(res, '[home]', err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderHomePage(home, isAdmin(req)));
@@ -247,7 +254,7 @@ app.get('/tim-kiem', async (req, res) => {
       ? await loadSearch(axios, IDENTITY_API_ORIGIN, cookie, query)
       : await loadSection(axios, IDENTITY_API_ORIGIN, cookie, 'new');
   } catch (err) {
-    console.error('[search]', err.message);
+    apiAsleep(res, '[search]', err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(
@@ -276,7 +283,7 @@ app.get('/kham-pha/:section', async (req, res) => {
   try {
     items = await loadSection(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', spec[0]);
   } catch (err) {
-    console.error('[section]', err.message);
+    apiAsleep(res, '[section]', err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderListPage({
@@ -293,7 +300,7 @@ app.get('/the-loai/:slug', async (req, res) => {
   try {
     genre = await loadGenre(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
   } catch (err) {
-    console.error('[genre]', err.message);
+    apiAsleep(res, '[genre]', err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderListPage({
@@ -312,7 +319,7 @@ app.get('/truyen/:slug', async (req, res) => {
   try {
     story = await loadStory(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
   } catch (err) {
-    console.error('[story]', err.message);
+    apiAsleep(res, '[story]', err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderStoryPage(story, isAdmin(req)));

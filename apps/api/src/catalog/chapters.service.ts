@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { PrismaService } from '../prisma.service';
+import { FileStore } from '../storage/file-store';
 import { problem } from '../common/problem';
 import { Principal, Policy } from '../identity/policy/policy';
 import { newId } from '../identity/crypto.util';
@@ -50,7 +51,10 @@ type ChapterRow = {
 
 @Injectable()
 export class ChaptersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly files: FileStore,
+  ) {}
 
   private fail(detail: string, errors: { field: string; code: string; message: string }[]): never {
     throw problem(400, 'VALIDATION_FAILED', 'Validation Failed', detail, errors);
@@ -459,13 +463,9 @@ export class ChaptersService {
       throw problem(415, 'UNSUPPORTED_MEDIA', 'Unsupported Media', 'Ảnh cần là PNG, JPEG, WEBP hoặc GIF.');
     }
     const { default: sharp } = await import('sharp');
-    const fs = await import('fs');
-    const path = await import('path');
-    const dir = path.join(process.env.UPLOAD_DIR || './uploads', 'chapters', chapter.id);
-    fs.mkdirSync(dir, { recursive: true });
-    const filename = `${newId()}.webp`;
-    await sharp(file.buffer).rotate().webp({ quality: 82 }).toFile(path.join(dir, filename));
-    return { url: `/api/v1/uploads/chapters/${chapter.id}/${filename}` };
+    const stored = `chapters/${chapter.id}/${newId()}.webp`;
+    await this.files.save(stored, await sharp(file.buffer).rotate().webp({ quality: 82 }).toBuffer());
+    return { url: `/api/v1/uploads/${stored}` };
   }
 
   hashBody(body: unknown) {

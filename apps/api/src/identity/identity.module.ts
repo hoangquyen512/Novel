@@ -10,16 +10,18 @@ import {
 } from './auth.controller';
 import { InternalAdminController } from './internal-admin.controller';
 import { SessionAuthGuard, CsrfGuard } from './auth.guards';
+import { FileStore, createFileStore } from '../storage/file-store';
 
 @Module({
   controllers: [AuthController, MeController, AdminUsersController, AuthorsController, InternalAdminController],
   providers: [
     PrismaService,
+    { provide: FileStore, useFactory: createFileStore, inject: [PrismaService] },
     AuditService,
     IdentityService,
     SessionAuthGuard,
     CsrfGuard,
   ],
-  exports: [IdentityService, PrismaService, SessionAuthGuard, CsrfGuard],
+  exports: [IdentityService, PrismaService, FileStore, SessionAuthGuard, CsrfGuard],
 })
 export class IdentityModule {}

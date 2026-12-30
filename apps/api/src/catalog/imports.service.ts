@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma.service';
 import { problem, ProblemDetailsException } from '../common/problem';
@@ -21,6 +20,7 @@ import { DocxDraft, draftFromDocx } from './chapter-docx';
 import { checkedDocx } from './docx-upload';
 import { DocxReadError, readDocx } from './docx-reader';
 import { ChaptersService } from './chapters.service';
+import { FileStore } from '../storage/file-store';
 
 type JobRow = {
   id: string;
@@ -48,7 +48,14 @@ export class ImportsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly chapters: ChaptersService,
+    private readonly files: FileStore,
   ) {}
+
+  /** Lần nhập cũ lưu cả đường dẫn trên ổ đĩa (uploads\\imports\\...); kho file chỉ cần phần từ "imports/". */
+  private async readUpload(filePath: string): Promise<Buffer | null> {
+    const slashed = filePath.replace(/\\/g, '/');
+    return this.files.read(slashed.slice(Math.max(0, slashed.lastIndexOf('imports/'))));
+  }
 
   private fail(detail: string, errors?: { field: string; code: string; message: string }[]): never {
     throw problem(400, 'VALIDATION_FAILED', 'Validation Failed', detail, errors);
@@ -100,10 +107,8 @@ export class ImportsService {
     const story = await this.writableStory(principal, slug);
     const file = await checkedDocx(upload);
     const id = newId();
-    const dir = path.join(process.env.UPLOAD_DIR || './uploads', 'imports', story.id);
-    fs.mkdirSync(dir, { recursive: true });
-    const filePath = path.join(dir, `${id}.docx`);
-    await fs.promises.writeFile(filePath, file.buffer);
+    const filePath = `imports/${story.id}/${id}.docx`;
+    await this.files.save(filePath, file.buffer);
     const created = await this.prisma.importJob.create({
       data: {
         id,
@@ -129,7 +134,8 @@ export class ImportsService {
     if (!row || row.status === 'cancelled' || !row.filePath) return;
     try {
       await this.prisma.importJob.update({ where: { id }, data: { progress: 0.15 } });
-      const buffer = await fs.promises.readFile(row.filePath);
+      const buffer = await this.readUpload(row.filePath);
+      if (!buffer) throw new DocxReadError('File Word vừa tải lên không còn. Hãy tải lại.');
       await this.prisma.importJob.update({ where: { id }, data: { progress: 0.35 } });
       const existing = await this.prisma.chapter.findMany({ where: { storyId: row.storyId }, select: { number: true } });
       const draft = await draftFromDocx(buffer, existing.map((chapter) => chapter.number));
@@ -178,7 +184,7 @@ export class ImportsService {
     }
     let chapters = JSON.parse(row.detectedJson) as PreviewChapter[];
     if (body.action === 'single') {
-      const buffer = row.filePath ? await fs.promises.readFile(row.filePath) : null;
+      const buffer = row.filePath ? await this.readUpload(row.filePath) : null;
       if (!buffer) this.fail('File import không còn.', [{ field: 'file', code: 'INVALID', message: 'File import không còn.' }]);
       const { blocks } = await readDocx(buffer);
       const number = typeof body.number === 'number' ? body.number : 1;
@@ -433,6 +439,7 @@ export class ImportsService {
       dropped: JSON.parse(row.droppedJson),
       status: 'published',
     };
+    if (row.filePath) await this.files.doneWithImport(row.filePath).catch(() => undefined);
     if (idempotencyKey) {
       await this.prisma.idempotencyRecord.create({
         data: {
@@ -457,6 +464,7 @@ export class ImportsService {
       where: { id },
       data: { status: 'cancelled' },
     });
+    if (row.filePath) await this.files.doneWithImport(row.filePath).catch(() => undefined);
     return this.toJob(saved as JobRow, story.slug);
   }
 }

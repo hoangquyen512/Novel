@@ -9,6 +9,8 @@ import { AppModule } from './app.module';
 import { ProblemDetailsFilter } from './common/problem.filter';
 import { PrismaService } from './prisma.service';
 import { PrismaSessionStore } from './identity/session.store';
+import { FileStore } from './storage/file-store';
+import { serveUploads } from './storage/uploads.middleware';
 
 function loadEnv() {
   const envPath = path.join(__dirname, '..', '.env');
@@ -33,17 +35,20 @@ function loadEnv() {
 
 async function bootstrap() {
   loadEnv();
+  if (process.env.NODE_ENV === 'production' && (process.env.SESSION_SECRET || '').length < 32) {
+    throw new Error('Thiếu SESSION_SECRET (ít nhất 32 ký tự).');
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log'],
     bodyParser: false,
   });
+  // Render và Vercel đứng trước API: thiếu dòng này thì cookie phiên "secure" không được gửi.
+  app.set('trust proxy', 1);
   app.useBodyParser('json', { limit: '5mb' });
   app.useBodyParser('urlencoded', { extended: true, limit: '5mb' });
 
   const prisma = app.get(PrismaService);
-  const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
-  fs.mkdirSync(uploadDir, { recursive: true });
-  app.useStaticAssets(uploadDir, { prefix: '/api/v1/uploads/' });
+  app.use('/api/v1/uploads', serveUploads(app.get(FileStore)));
 
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ProblemDetailsFilter());
@@ -83,7 +88,7 @@ async function bootstrap() {
     next();
   });
 
-  const port = Number(process.env.API_PORT || 4000);
+  const port = Number(process.env.API_PORT || process.env.PORT || 4000);
   await app.listen(port, '0.0.0.0');
   console.log(`QinComic API listening on http://localhost:${port}/api/v1`);
 }

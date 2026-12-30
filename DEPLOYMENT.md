@@ -118,7 +118,7 @@ Mở port firewall (ví dụ 3456) hoặc reverse proxy qua Nginx.
 3. Deploy, rồi mở `/api/health` và `/admin`
 
 **Không chạy được trên Vercel:**
-- `apps/api`: dùng SQLite và lưu ảnh bìa ra ổ đĩa, mà Vercel không giữ lại file. Phải chạy API ở nơi khác rồi đặt `IDENTITY_API_ORIGIN` thành địa chỉ `https://...` của nó. Chưa có API thì trang chủ không có truyện và không đăng truyện được; tải và đổi ver vẫn dùng được
+- `apps/api`: cần máy chủ chạy riêng, xem [docs/dua-api-len-mang.md](docs/dua-api-len-mang.md). Chưa có API thì trang chủ không có truyện và không đăng truyện được; tải và đổi ver vẫn dùng được
 - Form góp ý: ghi vào `data/feedback.json` nên không lưu được
 - File gửi lên server lớn hơn 4,5 MB
 
@@ -132,7 +132,7 @@ Mở port firewall (ví dụ 3456) hoặc reverse proxy qua Nginx.
 | `HOST` | `0.0.0.0` | Bind address |
 | `NODE_ENV` | — | Đặt `production` khi deploy |
 
-Không cần API key hay database.
+Phần tải và đổi ver không cần database. Đọc và đăng truyện cần API: [docs/dua-api-len-mang.md](docs/dua-api-len-mang.md).
 
 ---
 
