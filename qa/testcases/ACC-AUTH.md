@@ -42,11 +42,11 @@ Khách đi từ trang chủ tới chương, không thấy nút đăng ký hay đ
 Đường dẫn cũ chuyển đúng chỗ. API đăng ký, đăng nhập, quên mật khẩu trả 404.
 
 ### TC-ACC-GUEST-003 · Khách gửi báo lỗi từ menu Thêm, kèm trang vừa đứng
-- br: BR-ACC-01, BR-FEEDBACK-04
+- br: BR-ACC-01, BR-FEEDBACK-04, BR-FEEDBACK-05
 - type: e2e
 - priority: P1
 - automation: auto
 - test_file: e2e/accounts.spec.ts
 - status: active
 
-Khách gửi báo lỗi từ menu Thêm, kèm trang vừa đứng.
+Khách gửi báo lỗi từ menu Thêm, kèm trang vừa đứng. Máy chủ đang ngủ hoặc mất câu trả lời thì trang tự gửi lại, chủ trang chỉ thấy một góp ý và đánh dấu xử lý được.

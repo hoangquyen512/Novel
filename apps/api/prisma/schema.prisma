@@ -434,3 +434,20 @@ model StoredFile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/// Báo lỗi và góp ý gửi từ /gop-y. Người đọc không đăng nhập nên không gắn tài khoản.
+model Feedback {
+  id         String    @id
+  type       String
+  message    String
+  contact    String    @default("")
+  pageUrl    String    @default("")
+  userAgent  String    @default("")
+  ip         String    @default("")
+  status     String    @default("open")
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([createdAt])
+  @@index([ip, createdAt])
+}

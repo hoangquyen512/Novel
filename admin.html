@@ -253,7 +253,7 @@
               <p class="log-details">
                 ${item.contact ? `Liên hệ: ${esc(item.contact)}<br>` : ''}
                 ${item.pageUrl ? `Trang: <a href="${esc(item.pageUrl)}" target="_blank" rel="noopener">${esc(item.pageUrl)}</a><br>` : ''}
-                Phiên bản: ${esc(item.version || '—')} · IP: ${esc(item.ip || '—')}
+                IP: ${esc(item.ip || '—')}
                 ${item.status === 'done' && item.resolvedAt ? `<br>Xử lý lúc: ${esc(formatWhen(item.resolvedAt))}` : ''}
               </p>
               <button type="button" class="btn btn-ghost btn-status" data-status="${nextStatus}">${nextLabel}</button>

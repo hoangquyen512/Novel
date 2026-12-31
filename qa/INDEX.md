@@ -1,4 +1,4 @@
-# Chỉ mục QA (tự sinh lúc 2026-12-31 13:49)
+# Chỉ mục QA (tự sinh lúc 2026-12-31 14:02)
 
 | Feature | Tên | Trạng thái | BR có TC | TC | Auto | Lần chạy gần nhất | Spec vs TC | Open Q |
 |---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@
 | DAMMY-PARSE | Dammy – mở khóa & trích nội dung chương | done | 0/3 | 0 | - | - | chưa stamp | 1 |
 | DIS-HOME | Trang chủ khám phá (DIS-01) | developing | 8/8 | 11 | 100% | chưa chạy | lệch | 1 |
 | DOCX-PDF | Parse DOCX / PDF thành story | done | 0/5 | 0 | - | - | chưa stamp | 1 |
-| FEEDBACK | Gửi & lưu feedback | done | 0/4 | 0 | - | - | chưa stamp | 1 |
+| FEEDBACK | Gửi & lưu feedback | done | 5/6 | 8 | 100% | chưa chạy | chưa stamp | 0 |
 | PUB | Tạo truyện từ file Word | done | 8/9 | 11 | 100% | chưa chạy | chưa stamp | 1 |
 | RD | Đọc truyện | developing | 10/14 | 17 | 94% | chưa chạy | lệch | 0 |
 | STO | Quản lý truyện (Author) | developing | 9/11 | 14 | 100% | chưa chạy | lệch | 1 |

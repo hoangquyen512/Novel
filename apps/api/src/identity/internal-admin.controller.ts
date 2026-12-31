@@ -4,7 +4,7 @@ import { problem } from '../common/problem';
 import { AuthedRequest } from './auth.guards';
 import { IdentityService } from './identity.service';
 
-function assertInternalAdmin(header?: string) {
+export function assertInternalAdmin(header?: string) {
   const secret = process.env.INTERNAL_ADMIN_SECRET || '';
   if (!secret) {
     throw problem(500, 'ADMIN_GATEWAY_UNCONFIGURED', 'Internal Error', 'Cổng admin chưa được cấu hình.');

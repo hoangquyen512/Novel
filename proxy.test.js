@@ -103,35 +103,17 @@ test('Trên Vercel không cần cài đặt gì: tự thành bản chỉ để �
 });
 
 test('Bản chỉ để đọc (Vercel): đọc được truyện, phần của chủ trang chuyển sang trang quản trị', async (t) => {
-  const api = http.createServer((_req, res) => {
+  const posts = [];
+  const api = http.createServer((req, res) => {
+    if (req.method === 'POST') posts.push([req.url, req.headers['x-forwarded-for'], req.headers['x-internal-admin']]);
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end('{"items":[],"newStories":[{"slug":"thu","title":"Truyện thử"}]}');
   });
-  // Trang quản trị trên Render đang ngủ trong hai lần gọi đầu.
-  const received = [];
-  let calls = 0;
-  const owner = http.createServer((req, res) => {
-    calls += 1;
-    if (calls <= 2) {
-      res.writeHead(502, { 'content-type': 'text/html' });
-      return res.end('Bad Gateway');
-    }
-    let body = '';
-    req.on('data', (chunk) => (body += chunk));
-    return req.on('end', () => {
-      received.push({ url: req.url, ip: req.headers['x-forwarded-for'], body: JSON.parse(body) });
-      const ok = Boolean(JSON.parse(body).message);
-      res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json' });
-      res.end(ok ? '{"ok":true,"id":"1"}' : '{"ok":false,"error":"Vui lòng nhập nội dung."}');
-    });
-  });
   const apiPort = await listen(api);
-  const ownerOrigin = `http://127.0.0.1:${await listen(owner)}`;
+  const ownerOrigin = 'https://quan-tri.example';
   t.after(() => {
-    for (const server of [api, owner]) {
-      server.closeAllConnections();
-      server.close();
-    }
+    api.closeAllConnections();
+    api.close();
   });
   // Có ADMIN_PASS cũng không mở phần quản trị ở bản này.
   const origin = await startWeb(t, `http://127.0.0.1:${apiPort}`, { ADMIN_ORIGIN: `${ownerOrigin}/`, ADMIN_PASS: 'thu' });
@@ -147,16 +129,54 @@ test('Bản chỉ để đọc (Vercel): đọc được truyện, phần của 
   assert.equal((await fetch(`${origin}/api/story-info?url=x`)).status, 404);
   assert.equal((await fetch(`${origin}/api/admin/login`, { method: 'POST' })).status, 404);
 
-  const send = (message) =>
-    fetch(`${origin}/api/feedback`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7' },
-      body: JSON.stringify({ type: 'bug', message }),
+  // Góp ý đi thẳng vào API, kèm địa chỉ người gửi; không ai giả làm trang quản trị được.
+  await fetch(`${origin}/api/v1/feedback`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7', 'x-internal-admin': 'doan-mo' },
+    body: '{}',
+  });
+  assert.deepEqual(posts, [['/api/v1/feedback', '203.0.113.7', undefined]]);
+});
+
+test('Trang quản trị đọc góp ý từ API, chờ khi API đang ngủ, và chỉ mở cho chủ trang', async (t) => {
+  const seen = [];
+  let calls = 0;
+  const api = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      if (!req.url.startsWith('/api/v1/internal/admin/feedback')) return res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
+      calls += 1;
+      if (calls === 1) return res.writeHead(502, { 'content-type': 'text/html' }).end('Bad Gateway');
+      seen.push([req.method, req.url, req.headers['x-internal-admin'], body]);
+      if (req.url.endsWith('/khong-co')) return res.writeHead(404, { 'content-type': 'application/json' }).end('{"detail":"Không tìm thấy góp ý này."}');
+      return res.writeHead(200, { 'content-type': 'application/json' }).end('{"items":[{"id":"a"}]}');
     });
-  assert.deepEqual(await (await send('Chương 2 thiếu đoạn')).json(), { ok: true, id: '1' });
-  assert.equal(received.length, 1);
-  assert.deepEqual([received[0].url, received[0].ip, received[0].body.message], ['/api/feedback', '203.0.113.7', 'Chương 2 thiếu đoạn']);
-  const empty = await send('');
-  assert.equal(empty.status, 400);
-  assert.equal((await empty.json()).error, 'Vui lòng nhập nội dung.');
+  });
+  const apiPort = await listen(api);
+  t.after(() => {
+    api.closeAllConnections();
+    api.close();
+  });
+  const origin = await startWeb(t, `http://127.0.0.1:${apiPort}`, { VERCEL: '', ADMIN_ORIGIN: '', ADMIN_USER: 'admin', ADMIN_PASS: 'thu', INTERNAL_ADMIN_SECRET: 'bi-mat-thu' });
+  assert.equal((await fetch(`${origin}/api/admin/feedback`)).status, 401);
+  assert.equal(calls, 0);
+  const login = await fetch(`${origin}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ username: 'admin', password: 'thu' }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+  const call = (path, options = {}) =>
+    fetch(`${origin}/api/admin/feedback${path}`, { ...options, headers: { cookie, 'content-type': 'application/json' } });
+  assert.deepEqual(await (await call('?status=open&q=%C4%91%E1%BB%8Dc')).json(), { ok: true, items: [{ id: 'a' }] });
+  assert.equal((await call('/abc', { method: 'PATCH', body: '{"status":"done"}' })).status, 200);
+  const missing = await call('/khong-co', { method: 'PATCH', body: '{"status":"done"}' });
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error, 'Không tìm thấy góp ý này.');
+  assert.deepEqual(seen.slice(0, 2), [
+    ['GET', '/api/v1/internal/admin/feedback?status=open&q=%C4%91%E1%BB%8Dc', 'bi-mat-thu', ''],
+    ['PATCH', '/api/v1/internal/admin/feedback/abc', 'bi-mat-thu', '{"status":"done"}'],
+  ]);
 });

@@ -45,7 +45,7 @@ Sau bước này, trang online và máy bạn là hai kho riêng: đăng truyệ
 - Lần vào đầu tiên sau khi API ngủ, trang hiện "Đang mở kệ truyện" rồi tự mở khi API chạy lại (khoảng 1 phút). Trang đọc chương cũng vậy.
 - Đăng truyện ở trang Render, file Word tối đa 20 MB. Bản trên Vercel chỉ để đọc.
 - Các dịch vụ miễn phí của Render dùng chung 750 giờ chạy mỗi tháng; hết giờ thì tất cả dừng tới tháng sau.
-- Góp ý của người đọc lưu trong một file ở trang Render, mất khi trang ngủ hoặc cập nhật.
+- Góp ý của người đọc lưu trong cơ sở dữ liệu, xem ở `/admin` → Log lỗi. Trang gửi góp ý tự chờ khi API đang ngủ.
 - Gói miễn phí của Neon không giữ được lâu bản cũ của dữ liệu. File Word gốc nên giữ lại trên máy.
 
 ## Cho người sửa code

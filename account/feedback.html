@@ -40,6 +40,7 @@
       <button type="submit" class="btn btn-primary btn-block" data-testid="feedback-submit">Gửi</button>
     </form>
   </main>
+  <script src="/account/auth.js?v=2"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     // Trang người đọc vừa đứng, để biết lỗi ở chương nào và để quay lại đúng chỗ.
@@ -53,24 +54,37 @@
       $('result').className = 'alert alert-' + tone;
       $('result').hidden = false;
     }
+    // Gửi lại cùng nội dung thì dùng lại mã cũ, để máy chủ không lưu hai lần.
+    let pending = { content: '', id: '' };
+    const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    /** Máy chủ đang thức dậy hoặc mất mạng thì chờ rồi gửi lại, tối đa khoảng một phút rưỡi. */
+    async function send(entry) {
+      const giveUpAt = Date.now() + 90000;
+      for (;;) {
+        try {
+          return await QinAuth.api('/feedback', { method: 'POST', json: entry });
+        } catch (error) {
+          if (error.status && error.status < 500) throw error;
+          if (Date.now() > giveUpAt) throw new Error('Chưa gửi được. Nội dung vẫn còn ở trên, bạn bấm Gửi lại sau vài phút nhé.');
+          show('Máy chủ đang khởi động, cần khoảng một phút. Đừng đóng trang nhé.', 'info');
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+    }
+
     $('form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = event.target.querySelector('[type=submit]');
+      const entry = { type: $('type').value, message: $('message').value, contact: $('contact').value, pageUrl: cameFrom };
+      const content = JSON.stringify(entry);
+      if (pending.content !== content) pending = { content, id: newId() };
       button.disabled = true;
       button.textContent = 'Đang gửi…';
+      $('result').hidden = true;
       try {
-        const res = await fetch('/api/feedback', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: $('type').value,
-            message: $('message').value,
-            contact: $('contact').value,
-            pageUrl: cameFrom,
-          }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) throw new Error(data.error);
+        await send({ id: pending.id, ...entry });
+        pending = { content: '', id: '' };
         event.target.reset();
         show('Đã gửi. Cảm ơn bạn!', 'success');
       } catch (error) {

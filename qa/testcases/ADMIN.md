@@ -121,4 +121,4 @@ Sai mật khẩu báo lỗi. next trỏ ra ngoài bị bỏ qua.
 - automation: auto
 - test_file: proxy.test.js
 - status: active
-- steps: Trang chủ có truyện. Trang của chủ trang chuyển hướng giữ nguyên đường dẫn. Tải truyện và đăng nhập trả 404. Góp ý chờ trang quản trị thức dậy rồi tới nơi đúng một lần, kèm địa chỉ người gửi.
+- steps: Trang chủ có truyện. Trang của chủ trang chuyển hướng giữ nguyên đường dẫn. Tải truyện và đăng nhập trả 404. Góp ý đi thẳng vào API, kèm địa chỉ người gửi.

@@ -22,7 +22,6 @@ const {
 } = require('./wattpad');
 const { extractDammyChapterContent: extractDammyChapterContentCore } = require('./dammy');
 const ChangeVersion = require('./change-version');
-const feedbackStore = require('./feedback-store');
 const {
   extractRawTextFromDocx,
   textToParagraphs,
@@ -127,36 +126,14 @@ app.use('/api/v1', (req, res) => {
 app.use(express.json({ limit: '32kb' }));
 express.static.mime.define({ 'application/javascript': ['mjs'] });
 
-// Bản chỉ để đọc (đặt trên Vercel): đăng nhập, tải truyện, đổi ver, đăng truyện và góp ý đều do trang ở ADMIN_ORIGIN lo.
+// Bản chỉ để đọc (đặt trên Vercel): đăng nhập, tải truyện, đổi ver và đăng truyện đều do trang ở ADMIN_ORIGIN lo.
 const ADMIN_ORIGIN = (process.env.ADMIN_ORIGIN || (ON_VERCEL ? 'https://qincomic.onrender.com' : '')).trim().replace(/\/+$/, '');
 if (ADMIN_ORIGIN) {
   const ownerPages = ['/admin', '/admin/users', '/account-admin', '/login', '/tools', '/truyen-cua-toi', '/truyen-moi', '/sang-tac/*'];
   app.get(ownerPages, (req, res) => res.redirect(302, ADMIN_ORIGIN + req.originalUrl));
-  app.post('/api/feedback', forwardFeedback);
   app.use('/api', (req, res, next) =>
     req.path === '/health' ? next() : res.status(404).json({ ok: false, error: 'Chức năng này chỉ có ở trang quản trị.' }),
   );
-}
-
-/** Chuyển góp ý sang trang quản trị; trang đó đang ngủ thì chờ nó dậy (khoảng 15 giây). */
-async function forwardFeedback(req, res) {
-  const giveUpAt = Date.now() + 30000;
-  try {
-    for (;;) {
-      const upstream = await axios.post(
-        `${ADMIN_ORIGIN}/api/feedback`,
-        { ...req.body, userAgent: req.headers['user-agent'] },
-        { headers: { 'x-forwarded-for': getClientIp(req) }, validateStatus: () => true, timeout: 25000 },
-      );
-      // 502/503 là máy chủ chưa chạy, góp ý chưa tới nơi: gửi lại không bị trùng.
-      if (upstream.status !== 502 && upstream.status !== 503) return res.status(upstream.status).json(upstream.data);
-      if (Date.now() > giveUpAt) break;
-      await sleep(3000);
-    }
-  } catch (error) {
-    console.error('[feedback]', error.message);
-  }
-  return res.status(503).json({ ok: false, error: 'Chưa gửi được góp ý. Bạn thử lại sau một phút.' });
 }
 
 // Trang không còn tài khoản người đọc: link cũ đưa về trang chủ hoặc trang quản trị.
@@ -220,19 +197,26 @@ app.get('/stories', (_req, res) => portalRedirect(res, '/'));
 
 const INTERNAL_ADMIN_SECRET = (process.env.INTERNAL_ADMIN_SECRET || '').trim();
 
-async function forwardInternalAdmin(method, apiPath, cookie) {
+async function forwardInternalAdmin(method, apiPath, cookie, data) {
   if (!INTERNAL_ADMIN_SECRET) {
     return { status: 500, data: { code: 'ADMIN_GATEWAY_UNCONFIGURED', detail: 'Cổng admin chưa được cấu hình.' } };
   }
+  // Đủ lâu để máy chủ API miễn phí kịp thức dậy khi chủ trang đăng nhập.
+  const giveUpAt = Date.now() + 50000;
   try {
-    return await axios({
-      method,
-      url: new URL(apiPath, IDENTITY_API_ORIGIN).toString(),
-      headers: { 'x-internal-admin': INTERNAL_ADMIN_SECRET, accept: 'application/json', cookie: cookie || '' },
-      validateStatus: () => true,
-      // Đủ lâu để máy chủ API miễn phí kịp thức dậy khi chủ trang đăng nhập.
-      timeout: 50000,
-    });
+    for (;;) {
+      const upstream = await axios({
+        method,
+        url: new URL(apiPath, IDENTITY_API_ORIGIN).toString(),
+        headers: { 'x-internal-admin': INTERNAL_ADMIN_SECRET, accept: 'application/json', cookie: cookie || '' },
+        data,
+        validateStatus: () => true,
+        timeout: 50000,
+      });
+      // Render trả 502 ngay trong lúc API đang ngủ: hỏi lại tới khi nó dậy.
+      if ((upstream.status !== 502 && upstream.status !== 503) || Date.now() > giveUpAt) return upstream;
+      await sleep(3000);
+    }
   } catch (error) {
     return { status: 502, data: { code: 'IDENTITY_UNAVAILABLE', detail: 'Identity API chưa chạy.' } };
   }
@@ -370,7 +354,7 @@ app.get('/tools', requireAdminPage, (_req, res) => {
 });
 
 // Serve only what pages load. Never expose the repo root: it holds render.yaml,
-// data/feedback.json, apps/api (dev.db) and source files.
+// data/, apps/api (dev.db) and source files.
 // Dùng sendFile thay cho express.static: Vercel bỏ qua express.static.
 const serveDir = (...parts) => {
   const root = path.join(__dirname, ...parts);
@@ -424,30 +408,12 @@ const docxUpload = multer({
   },
 });
 
-const FEEDBACK_MAX_MESSAGE = 5000;
-const feedbackRateMap = new Map();
-
 function getClientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
   if (typeof forwarded === 'string' && forwarded.trim()) {
     return forwarded.split(',')[0].trim();
   }
   return req.ip || req.socket?.remoteAddress || 'unknown';
-}
-
-function checkFeedbackRateLimit(ip) {
-  const now = Date.now();
-  const windowMs = 60 * 60 * 1000;
-  const maxHits = 8;
-  const entry = feedbackRateMap.get(ip) || { hits: [] };
-  entry.hits = entry.hits.filter((t) => now - t < windowMs);
-  if (entry.hits.length >= maxHits) {
-    feedbackRateMap.set(ip, entry);
-    return false;
-  }
-  entry.hits.push(now);
-  feedbackRateMap.set(ip, entry);
-  return true;
 }
 
 function requireAdmin(req, res, next) {
@@ -1618,58 +1584,6 @@ app.post('/api/parse-docx', requireAdmin, (req, res) => {
   });
 });
 
-app.post('/api/feedback', (req, res) => {
-  try {
-    const ip = getClientIp(req);
-    if (!checkFeedbackRateLimit(ip)) {
-      return res.status(429).json({
-        ok: false,
-        error: 'Bạn đã gửi quá nhiều phản hồi. Thử lại sau khoảng 1 giờ.',
-      });
-    }
-
-    const typeValue = String(req.body?.type || 'bug').trim();
-    const message = String(req.body?.message || '').trim();
-    const contact = String(req.body?.contact || '').trim().slice(0, 200);
-    const version = String(req.body?.version || '').trim().slice(0, 40);
-    const pageUrl = String(req.body?.pageUrl || '').trim().slice(0, 500);
-    const userAgent = String(req.body?.userAgent || req.headers['user-agent'] || '')
-      .trim()
-      .slice(0, 200);
-
-    if (!message) {
-      return res.status(400).json({ ok: false, error: 'Vui lòng nhập nội dung.' });
-    }
-    if (message.length > FEEDBACK_MAX_MESSAGE) {
-      return res.status(400).json({
-        ok: false,
-        error: `Nội dung tối đa ${FEEDBACK_MAX_MESSAGE} ký tự.`,
-      });
-    }
-    if (typeValue !== 'bug' && typeValue !== 'idea') {
-      return res.status(400).json({ ok: false, error: 'Loại phản hồi không hợp lệ.' });
-    }
-
-    const item = feedbackStore.createFeedback({
-      type: typeValue,
-      message,
-      contact,
-      version,
-      pageUrl,
-      userAgent,
-      ip,
-    });
-
-    return res.json({ ok: true, id: item.id });
-  } catch (error) {
-    console.error('Feedback save failed:', error.message || error);
-    return res.status(500).json({
-      ok: false,
-      error: 'Không lưu được phản hồi. Thử lại sau.',
-    });
-  }
-});
-
 app.post('/api/admin/login', async (req, res) => {
   if (!adminAuth.configured) {
     return res.status(503).json({ ok: false, error: 'Chưa cấu hình ADMIN_PASS trên server.' });
@@ -1699,35 +1613,27 @@ app.get('/api/admin/me', requireAdmin, async (req, res) => {
   return res.json({ ok: true, user: req.admin, owner });
 });
 
+/** Góp ý nằm trong cơ sở dữ liệu của API; trang này chỉ chuyển tiếp cho chủ trang đã đăng nhập. */
+async function feedbackFromApi(req, res, method, apiPath, data) {
+  const upstream = await forwardInternalAdmin(method, apiPath, '', data);
+  if (upstream.status === 200) return res.json({ ok: true, ...upstream.data });
+  const asleep = upstream.status >= 500;
+  return res.status(upstream.status).json({
+    ok: false,
+    error: asleep ? 'Máy chủ truyện chưa chạy. Thử lại sau một phút.' : upstream.data?.detail || 'Không tải được góp ý.',
+  });
+}
+
 app.get('/api/admin/feedback', requireAdmin, (req, res) => {
-  try {
-    const items = feedbackStore.listFeedback({
-      status: String(req.query.status || '').trim(),
-      type: String(req.query.type || '').trim(),
-      from: String(req.query.from || '').trim(),
-      to: String(req.query.to || '').trim(),
-      q: String(req.query.q || '').trim(),
-    });
-    return res.json({ ok: true, items, total: items.length });
-  } catch (error) {
-    console.error('Admin list feedback failed:', error.message || error);
-    return res.status(500).json({ ok: false, error: 'Không đọc được log.' });
-  }
+  const { search } = new URL(req.originalUrl, 'http://localhost');
+  return feedbackFromApi(req, res, 'get', `/api/v1/internal/admin/feedback${search}`);
 });
 
-app.patch('/api/admin/feedback/:id', requireAdmin, (req, res) => {
-  try {
-    const status = String(req.body?.status || '').trim();
-    const result = feedbackStore.setStatus(req.params.id, status);
-    if (!result.ok) {
-      return res.status(404).json(result);
-    }
-    return res.json(result);
-  } catch (error) {
-    console.error('Admin update feedback failed:', error.message || error);
-    return res.status(500).json({ ok: false, error: 'Không cập nhật được trạng thái.' });
-  }
-});
+app.patch('/api/admin/feedback/:id', requireAdmin, (req, res) =>
+  feedbackFromApi(req, res, 'patch', `/api/v1/internal/admin/feedback/${encodeURIComponent(req.params.id)}`, {
+    status: req.body?.status,
+  }),
+);
 
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));

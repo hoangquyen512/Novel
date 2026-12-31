@@ -47,7 +47,7 @@ Các bước dưới đây dành cho lúc cần dựng một trang mới từ `r
 - Sau ~15 phút không ai truy cập, server **ngủ** — lần mở đầu có thể chờ 30–60 giây
 - Tải truyện dài (50+ chương) mất vài phút — giữ tab mở, không refresh giữa chừng
 
-**Feedback log (admin):** form “Báo lỗi / Góp ý” lưu vào `data/feedback.json`. Xem tại `/admin` → Log lỗi.
+**Feedback log (admin):** trang `/gop-y` lưu vào cơ sở dữ liệu của API (bảng `Feedback`), nên cần API đang chạy. Xem tại `/admin` → Log lỗi.
 
 **Trang quản trị:** `/admin` là nơi đăng nhập duy nhất, dùng để tải truyện, đổi ver, đăng truyện và xem log. Người đọc không cần tài khoản.
 
@@ -127,7 +127,7 @@ Từ đó mỗi lần đẩy code lên `main`, cả Render và Vercel tự cập
 
 **Bản trên Vercel (hoặc nơi có đặt `ADMIN_ORIGIN`) chỉ để đọc:**
 - `/admin`, `/tools` và các trang đăng truyện tự chuyển sang trang Render.
-- Góp ý được chuyển sang trang Render để lưu.
+- Góp ý gửi thẳng vào API, xem ở trang quản trị trên Render.
 - Công cụ tải truyện từ web khác bị tắt, vì điều khoản Vercel không cho chạy ở đó.
 - Không cần, và không nên, điền `ADMIN_PASS` hay `INTERNAL_ADMIN_SECRET` trên Vercel.
 - **Đừng đặt `ADMIN_ORIGIN` trên Render**: trang quản trị sẽ tự chuyển về chính nó mãi.

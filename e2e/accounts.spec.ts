@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import * as path from 'path';
 import * as fs from 'fs';
+import { fillAdminLogin } from './admin-login';
 
 const SHOT = path.join(__dirname, '..', 'qa', 'runs', 'screenshots');
 fs.mkdirSync(SHOT, { recursive: true });
@@ -40,19 +41,35 @@ test.describe('Đọc truyện không cần tài khoản', () => {
     }
   });
 
-  test('[TC-ACC-GUEST-003] a visitor can report an error without an account', async ({ page }) => {
-    let sent: Record<string, string> | null = null;
-    await page.route('**/api/feedback', async (route) => {
-      sent = route.request().postDataJSON();
-      await route.fulfill({ json: { ok: true, id: 'thu' } });
+  test('[TC-ACC-GUEST-003] a visitor reports an error while the server wakes up, and the owner handles it', async ({ page }) => {
+    const message = `Chương 2 bị thiếu đoạn cuối ${Date.now()}`;
+    const ids: string[] = [];
+    // Lần 1: máy chủ còn ngủ. Lần 2: đã lưu nhưng câu trả lời bị mất. Lần 3: gửi lại cùng mã.
+    await page.route('**/api/v1/feedback', async (route) => {
+      ids.push(route.request().postDataJSON().id);
+      if (ids.length === 1) return route.fulfill({ status: 502, contentType: 'text/html', body: 'Bad Gateway' });
+      if (ids.length === 2) {
+        await route.fetch();
+        return route.abort();
+      }
+      return route.continue();
     });
     await page.goto('/truyen/gio-mat-bien');
     await page.getByTestId('nav-feedback').click();
-    await page.getByTestId('feedback-message').fill('Chương 2 bị thiếu đoạn cuối.');
+    await page.getByTestId('feedback-message').fill(message);
     await page.getByTestId('feedback-submit').click();
-    await expect(page.getByTestId('feedback-result')).toContainText('Đã gửi');
-    expect(sent).toMatchObject({ type: 'bug', message: 'Chương 2 bị thiếu đoạn cuối.' });
-    expect(sent!.pageUrl).toContain('/truyen/gio-mat-bien');
+    await expect(page.getByTestId('feedback-result')).toContainText('Máy chủ đang khởi động');
+    await expect(page.getByTestId('feedback-result')).toContainText('Đã gửi', { timeout: 15000 });
+    await expect(page.getByTestId('feedback-message')).toHaveValue('');
+    expect(new Set(ids).size).toBe(1);
     await page.screenshot({ path: path.join(SHOT, '08-feedback.png'), fullPage: true });
+
+    await page.goto('/admin#logs');
+    await fillAdminLogin(page);
+    const log = page.locator('#feedbackList .log').filter({ hasText: message });
+    await expect(log).toHaveCount(1);
+    await expect(log).toContainText('/truyen/gio-mat-bien');
+    await log.getByRole('button', { name: 'Đánh dấu đã xử lý' }).click();
+    await expect(log).toContainText('Xử lý lúc');
   });
 });
