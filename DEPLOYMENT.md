@@ -113,18 +113,31 @@ Mở port firewall (ví dụ 3456) hoặc reverse proxy qua Nginx.
 
 ---
 
-## Cách 5 — Vercel (chỉ phần web)
+## Cách 5 — Vercel (trang đọc truyện)
 
-`vercel.json` chạy `server.js` thành một function ở Singapore và gói kèm các file trang web cần.
+Trang trên Render ngủ sau 15 phút, người vào đầu tiên gặp "Bad Gateway". Vercel không ngủ kiểu đó, nên đặt **trang đọc** ở Vercel. Chủ trang vẫn tải, đổi ver và đăng truyện ở trang Render.
 
-1. Vercel → **Add New Project** → chọn repo → giữ **Root Directory** là thư mục gốc
-2. **Environment Variables**: `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_SESSION_SECRET` (bắt buộc, thiếu thì bị đăng xuất liên tục), `INTERNAL_ADMIN_SECRET`, `IDENTITY_API_ORIGIN`
-3. Deploy, rồi mở `/api/health` và `/admin`
+1. Vào https://vercel.com/signup → **Continue with GitHub** → chọn gói **Hobby** (miễn phí).
+2. **Add New…** → **Project** → chọn repo `Novel` → **Import**.
+3. **Project Name**: đặt `qincomic` (thành địa chỉ `qincomic.vercel.app` nếu chưa ai dùng). Giữ nguyên Framework và Root Directory.
+4. Mở **Environment Variables**, dán cả hai dòng này vào ô Key:
 
-**Không chạy được trên Vercel:**
-- `apps/api`: cần máy chủ chạy riêng, xem [docs/dua-api-len-mang.md](docs/dua-api-len-mang.md). Chưa có API thì trang chủ không có truyện và không đăng truyện được; tải và đổi ver vẫn dùng được
-- Form góp ý: ghi vào `data/feedback.json` nên không lưu được
-- File gửi lên server lớn hơn 4,5 MB
+   ```
+   IDENTITY_API_ORIGIN=https://qincomic-api.onrender.com
+   ADMIN_ORIGIN=https://qincomic.onrender.com
+   ```
+5. Bấm **Deploy**, đợi 1–2 phút rồi mở địa chỉ Vercel đưa ra.
+
+Từ đó mỗi lần đẩy code lên `main`, cả Render và Vercel tự cập nhật.
+
+**Khi có `ADMIN_ORIGIN`, trang chỉ để đọc:**
+- `/admin`, `/tools` và các trang đăng truyện tự chuyển sang trang Render.
+- Góp ý được chuyển sang trang Render để lưu.
+- Công cụ tải truyện từ web khác bị tắt, vì điều khoản Vercel không cho chạy ở đó.
+- Không cần, và không nên, điền `ADMIN_PASS` hay `INTERNAL_ADMIN_SECRET` trên Vercel.
+- **Đừng đặt `ADMIN_ORIGIN` trên Render**: trang quản trị sẽ tự chuyển về chính nó mãi.
+
+Gói Hobby chỉ dành cho mục đích cá nhân, phi thương mại.
 
 ---
 

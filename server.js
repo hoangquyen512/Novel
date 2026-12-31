@@ -124,6 +124,38 @@ app.use('/api/v1', (req, res) => {
 app.use(express.json({ limit: '32kb' }));
 express.static.mime.define({ 'application/javascript': ['mjs'] });
 
+// Bản chỉ để đọc (đặt trên Vercel): đăng nhập, tải truyện, đổi ver, đăng truyện và góp ý đều do trang ở ADMIN_ORIGIN lo.
+const ADMIN_ORIGIN = (process.env.ADMIN_ORIGIN || '').trim().replace(/\/+$/, '');
+if (ADMIN_ORIGIN) {
+  const ownerPages = ['/admin', '/admin/users', '/account-admin', '/login', '/tools', '/truyen-cua-toi', '/truyen-moi', '/sang-tac/*'];
+  app.get(ownerPages, (req, res) => res.redirect(302, ADMIN_ORIGIN + req.originalUrl));
+  app.post('/api/feedback', forwardFeedback);
+  app.use('/api', (req, res, next) =>
+    req.path === '/health' ? next() : res.status(404).json({ ok: false, error: 'Chức năng này chỉ có ở trang quản trị.' }),
+  );
+}
+
+/** Chuyển góp ý sang trang quản trị; trang đó đang ngủ thì chờ nó dậy (khoảng 15 giây). */
+async function forwardFeedback(req, res) {
+  const giveUpAt = Date.now() + 30000;
+  try {
+    for (;;) {
+      const upstream = await axios.post(
+        `${ADMIN_ORIGIN}/api/feedback`,
+        { ...req.body, userAgent: req.headers['user-agent'] },
+        { headers: { 'x-forwarded-for': getClientIp(req) }, validateStatus: () => true, timeout: 25000 },
+      );
+      // 502/503 là máy chủ chưa chạy, góp ý chưa tới nơi: gửi lại không bị trùng.
+      if (upstream.status !== 502 && upstream.status !== 503) return res.status(upstream.status).json(upstream.data);
+      if (Date.now() > giveUpAt) break;
+      await sleep(3000);
+    }
+  } catch (error) {
+    console.error('[feedback]', error.message);
+  }
+  return res.status(503).json({ ok: false, error: 'Chưa gửi được góp ý. Bạn thử lại sau một phút.' });
+}
+
 // Trang không còn tài khoản người đọc: link cũ đưa về trang chủ hoặc trang quản trị.
 for (const route of ['/register', '/profile', '/forgot-password', '/reset-password', '/verify-email', '/become-author']) {
   app.get(route, (_req, res) => res.redirect(302, '/'));

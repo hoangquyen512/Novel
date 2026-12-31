@@ -113,3 +113,12 @@ Sai mật khẩu báo lỗi. next trỏ ra ngoài bị bỏ qua.
 - test_file: e2e/owner-pages.spec.ts
 - status: active
 - steps: Mở thêm tab thứ hai thì tab đầu vẫn tải file lên được, không báo lỗi mã CSRF.
+
+### TC-ADM-READER-001 · Bản chỉ để đọc trên Vercel
+- br: BR-ADMIN-11
+- type: api
+- priority: P1
+- automation: auto
+- test_file: proxy.test.js
+- status: active
+- steps: Trang chủ có truyện. Trang của chủ trang chuyển hướng giữ nguyên đường dẫn. Tải truyện và đăng nhập trả 404. Góp ý chờ trang quản trị thức dậy rồi tới nơi đúng một lần, kèm địa chỉ người gửi.
