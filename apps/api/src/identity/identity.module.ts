@@ -8,17 +8,19 @@ import {
   AuthorsController,
   MeController,
 } from './auth.controller';
-import { InternalAdminController } from './internal-admin.controller';
+import { InternalAdminController, InternalLoginAttemptsController } from './internal-admin.controller';
+import { LoginLimitService } from './login-limit.service';
 import { SessionAuthGuard, CsrfGuard } from './auth.guards';
 import { FileStore, createFileStore } from '../storage/file-store';
 
 @Module({
-  controllers: [AuthController, MeController, AdminUsersController, AuthorsController, InternalAdminController],
+  controllers: [AuthController, MeController, AdminUsersController, AuthorsController, InternalAdminController, InternalLoginAttemptsController],
   providers: [
     PrismaService,
     { provide: FileStore, useFactory: createFileStore, inject: [PrismaService] },
     AuditService,
     IdentityService,
+    LoginLimitService,
     SessionAuthGuard,
     CsrfGuard,
   ],

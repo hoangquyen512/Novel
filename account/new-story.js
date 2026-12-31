@@ -63,7 +63,8 @@
     refresh();
     const problem = SplitList.fileProblem(next);
     if (problem) {
-      setStatus(problem, 'bad');
+      setStatus(problem.message, 'bad');
+      Owner.linkElsewhere($('splitStatus'), problem);
       return;
     }
     setStatus('Đang tách chương… Truyện dài có thể mất khoảng nửa phút.');
@@ -140,9 +141,10 @@
       }),
     );
     body.set('file', file);
-    if ($('cover').files[0]) body.set('cover', $('cover').files[0]);
+    const cover = $('cover').files[0];
     setBusy(true);
     try {
+      if (cover) body.set('cover', await Owner.smallCover(cover));
       await QinAuth.ensureCsrf();
       const result = await QinAuth.api('/publishing', { method: 'POST', body, headers: { 'Idempotency-Key': publishKey } });
       busy = false;
@@ -158,6 +160,7 @@
     } catch (error) {
       setBusy(false);
       showError(detail(error));
+      Owner.linkElsewhere($('error'), error);
     }
   }
 

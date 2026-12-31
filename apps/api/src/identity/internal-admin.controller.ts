@@ -1,8 +1,9 @@
-import { Controller, Delete, Headers, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Headers, HttpCode, Post, Req } from '@nestjs/common';
 import { timingSafeEqual } from 'crypto';
 import { problem } from '../common/problem';
 import { AuthedRequest } from './auth.guards';
 import { IdentityService } from './identity.service';
+import { LoginLimitService } from './login-limit.service';
 
 export function assertInternalAdmin(header?: string) {
   const secret = process.env.INTERNAL_ADMIN_SECRET || '';
@@ -40,5 +41,24 @@ export class InternalAdminController {
   async close(@Headers('x-internal-admin') header: string | undefined, @Req() req: AuthedRequest) {
     assertInternalAdmin(header);
     await new Promise<void>((resolve, reject) => req.session.destroy((err) => (err ? reject(err) : resolve())));
+  }
+}
+
+@Controller('internal/admin/login-attempts')
+export class InternalLoginAttemptsController {
+  constructor(private readonly limit: LoginLimitService) {}
+
+  @Post()
+  @HttpCode(200)
+  attempt(@Headers('x-internal-admin') header: string | undefined, @Body() body: { ip?: unknown }) {
+    assertInternalAdmin(header);
+    return this.limit.attempt(String(body?.ip || 'unknown').slice(0, 64));
+  }
+
+  @Delete()
+  @HttpCode(204)
+  clear(@Headers('x-internal-admin') header: string | undefined, @Body() body: { ip?: unknown }) {
+    assertInternalAdmin(header);
+    return this.limit.clear(String(body?.ip || 'unknown').slice(0, 64));
   }
 }

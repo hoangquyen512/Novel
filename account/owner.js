@@ -1,5 +1,7 @@
 /** Tiện ích chung cho các trang của chủ trang. */
 (function (global) {
+  QinAuth.waitsForApi = true;
+
   const STATUS = { draft: 'Bản nháp', ongoing: 'Đang ra', completed: 'Hoàn thành', hiatus: 'Tạm dừng', taken_down: 'Đã gỡ' };
   const VISIBILITY = {
     public: ['Công khai', 'ok'],
@@ -72,5 +74,29 @@
     };
   }
 
-  global.Owner = { STATUS, esc, count, detail, plain, visibilityChip, confirm, setupCover };
+  /** Máy chủ luôn cắt bìa về 600×900: cắt sẵn ở đây để ảnh chụp vài MB không làm nặng lần đăng. */
+  async function smallCover(file) {
+    if (file.size < 500000) return file;
+    try {
+      const image = await createImageBitmap(file);
+      const scale = Math.max(600 / image.width, 900 / image.height);
+      const [width, height] = [image.width * scale, image.height * scale];
+      const canvas = Object.assign(document.createElement('canvas'), { width: 600, height: 900 });
+      canvas.getContext('2d').drawImage(image, (600 - width) / 2, (900 - height) / 2, width, height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+      return blob ? new File([blob], 'cover.jpg', { type: 'image/jpeg' }) : file;
+    } catch (_) {
+      return file; // Trình duyệt không đọc được ảnh: để máy chủ kiểm tra và báo lỗi.
+    }
+  }
+
+  /** Thêm vào cuối lời báo lỗi liên kết mở trang nhận được file lớn, nếu lỗi có kèm chỗ đó. */
+  function linkElsewhere(element, error) {
+    if (!error.openAt) return;
+    const link = Object.assign(document.createElement('a'), { href: error.openAt, textContent: 'Mở trang nhận file tới 20MB' });
+    link.dataset.testid = 'open-large-upload';
+    element.append(' ', link);
+  }
+
+  global.Owner = { STATUS, esc, count, detail, plain, visibilityChip, confirm, setupCover, smallCover, linkElsewhere };
 })(window);

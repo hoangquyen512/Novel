@@ -2,10 +2,11 @@
 (function (global) {
   const MAX_BYTES = 20 * 1024 * 1024;
 
+  /** Lỗi của file vừa chọn, hoặc null. */
   function fileProblem(file) {
-    if (!/\.docx$/i.test(file.name)) return 'Chỉ nhận file .docx. Nếu là file .doc cũ, mở bằng Word rồi lưu lại thành .docx.';
-    if (file.size > MAX_BYTES) return 'File lớn hơn 20MB. Hãy bỏ bớt ảnh trong file hoặc chia thành vài file.';
-    return '';
+    if (!/\.docx$/i.test(file.name)) return new Error('Chỉ nhận file .docx. Nếu là file .doc cũ, mở bằng Word rồi lưu lại thành .docx.');
+    if (file.size > MAX_BYTES) return new Error('File lớn hơn 20MB. Hãy bỏ bớt ảnh trong file hoặc chia thành vài file.');
+    return QinAuth.sizeProblem(file.size);
   }
 
   /** Ô chọn file: bấm hoặc kéo thả. */

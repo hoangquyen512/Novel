@@ -66,7 +66,7 @@ function pageShell({ title, main, rootTestId, admin, current = '', query = '' })
   <title>${escapeHtml(title)}</title>
   <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/shelf.css?v=15" />
+  <link rel="stylesheet" href="/assets/shelf.css?v=16" />
 </head>
 <body>
   <div class="app" data-testid="${rootTestId || 'shelf-page'}">
@@ -90,26 +90,33 @@ function pageShell({ title, main, rootTestId, admin, current = '', query = '' })
       <a href="/gop-y" data-testid="dock-feedback">Góp ý</a>
     </nav>
   </div>
-  <script src="/account/auth.js?v=2"></script>
-  <script src="/assets/shelf.js?v=14"></script>
+  <script src="/account/auth.js?v=3"></script>
+  <script src="/assets/shelf.js?v=15"></script>
 </body>
 </html>`;
 }
 
-/** Máy chủ truyện đang thức dậy: shelf.js hỏi lại chính trang này rồi tự mở khi có nội dung. */
-function renderWakingPage({ admin, current, query } = {}) {
+/** Máy chủ đang thức dậy: shelf.js hỏi lại chính trang này rồi tự mở khi có nội dung hoặc được chuyển đi. */
+function renderWakingPage({
+  admin,
+  current,
+  query,
+  heading = 'Đang mở kệ truyện',
+  text = 'Lâu rồi mới có người ghé nên kệ cần khoảng một phút để mở. Trang sẽ tự hiện truyện khi xong.',
+  href = '',
+} = {}) {
   return pageShell({
-    title: 'Đang mở kệ truyện — QinComic',
+    title: `${heading} — QinComic`,
     rootTestId: 'waking-page',
     admin,
     current,
     query,
     main: `<section class="shelf-state" data-waking data-testid="shelf-waking" aria-labelledby="waking-title">
         <img class="shelf-state-mark" src="/assets/brand/qincomic-logo.png?v=2" width="72" height="72" alt="" />
-        <h1 id="waking-title">Đang mở kệ truyện</h1>
-        <p id="wakingText" role="status">Lâu rồi mới có người ghé nên kệ cần khoảng một phút để mở. Trang sẽ tự hiện truyện khi xong.</p>
+        <h1 id="waking-title">${escapeHtml(heading)}</h1>
+        <p id="wakingText" role="status">${escapeHtml(text)}</p>
         <div class="waking-bar" aria-hidden="true"></div>
-        <p class="shelf-state-actions"><a class="pill" href="">Tải lại ngay</a></p>
+        <p class="shelf-state-actions"><a class="pill" href="${escapeHtml(href)}">${href ? 'Mở thẳng trang đó' : 'Tải lại ngay'}</a></p>
         <noscript><meta http-equiv="refresh" content="10" /></noscript>
       </section>`,
   });

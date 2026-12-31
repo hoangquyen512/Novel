@@ -143,7 +143,8 @@
     $('dropHint').textContent = 'Bấm để chọn file khác.';
     const problem = SplitList.fileProblem(file);
     if (problem) {
-      setStatus(problem, 'bad');
+      setStatus(problem.message, 'bad');
+      Owner.linkElsewhere($('splitStatus'), problem);
       return;
     }
     setStatus('Đang tải file lên…');

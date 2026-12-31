@@ -3,13 +3,17 @@ if (waking) {
   const since = Date.now();
   const check = async () => {
     // Hỏi lại đúng trang đang mở: chỉ tải lại khi nó đã có nội dung, nên không bao giờ tải lại vòng vòng.
-    const html = await fetch(location.href, { cache: 'no-store' }).then((res) => (res.ok ? res.text() : ''), () => '');
+    // Bị chuyển đi nơi khác cũng là đã sẵn sàng; không đi theo vì trang kia ở địa chỉ khác.
+    const html = await fetch(location.href, { cache: 'no-store', redirect: 'manual' }).then(
+      (res) => (res.type === 'opaqueredirect' ? 'redirect' : res.ok ? res.text() : ''),
+      () => '',
+    );
     if (html && !html.includes('data-waking')) {
       location.reload();
       return;
     }
     if (Date.now() - since > 90000) {
-      document.getElementById('wakingText').textContent = 'Kệ mở lâu hơn thường lệ. Trang vẫn đang thử, bạn cũng có thể quay lại sau vài phút.';
+      document.getElementById('wakingText').textContent = 'Máy chủ mở lâu hơn thường lệ. Trang vẫn đang thử, bạn cũng có thể quay lại sau vài phút.';
     }
     setTimeout(check, 3000);
   };

@@ -103,3 +103,21 @@ updated: 2026-12-30
 - test_file: apps/api/test/publishing.rules.test.ts
 - status: active
 - steps: Nhiều kiểu tên chương, văn án, thông báo, chương chia đôi, ngoại truyện, số bị đảo. Không mất chữ, mã độc bị bỏ.
+
+### TC-PUB-LIMIT-001 · File Word quá lớn với nơi đặt trang
+- br: BR-PUB-10
+- type: e2e
+- priority: P1
+- automation: auto
+- test_file: e2e/small-uploads.spec.ts
+- status: active
+- steps: Báo ngay khi chọn file, không tải lên, có liên kết mở trang nhận file lớn.
+
+### TC-PUB-LIMIT-002 · Ảnh bìa nặng và máy chủ đang ngủ
+- br: BR-PUB-10
+- type: e2e
+- priority: P1
+- automation: auto
+- test_file: e2e/small-uploads.spec.ts
+- status: active
+- steps: Ảnh chụp vượt giới hạn được cắt nhỏ rồi đăng kèm truyện. API đang ngủ thì trang tự gửi lại file Word.

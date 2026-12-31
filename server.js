@@ -59,16 +59,22 @@ const { createAdminAuth } = require('./admin-auth');
 const app = express();
 const PORT = process.env.PORT || 3456;
 const HOST = process.env.HOST || '0.0.0.0';
-// Vercel chỉ chạy trang đọc: mặc định lấy truyện và trỏ quản trị sang hai dịch vụ trên Render (địa chỉ công khai, không phải bí mật).
+// Trên Vercel, mặc định lấy truyện và trỏ phần tải, đổi ver sang hai dịch vụ trên Render (địa chỉ công khai, không phải bí mật).
 const ON_VERCEL = Boolean(process.env.VERCEL) || __dirname.startsWith('/var/task');
 const IDENTITY_API_ORIGIN =
   process.env.IDENTITY_API_ORIGIN || (ON_VERCEL ? 'https://qincomic-api.onrender.com' : 'http://127.0.0.1:4000');
 
+const INTERNAL_ADMIN_SECRET = (process.env.INTERNAL_ADMIN_SECRET || '').trim();
+// Vercel chạy nhiều bản cùng lúc: khóa ký phiên phải giống nhau ở mọi bản, nên không đặt riêng thì suy ra từ khóa nội bộ.
+const SESSION_KEY =
+  (process.env.ADMIN_SESSION_SECRET || '').trim() ||
+  (INTERNAL_ADMIN_SECRET && crypto.createHmac('sha256', INTERNAL_ADMIN_SECRET).update('dac_admin').digest('hex'));
+
 const adminAuth = createAdminAuth({
   user: (process.env.ADMIN_USER || 'admin').trim(),
   pass: (process.env.ADMIN_PASS || '').trim(),
-  secret: (process.env.ADMIN_SESSION_SECRET || '').trim(),
-  secure: process.env.NODE_ENV === 'production',
+  secret: SESSION_KEY,
+  secure: process.env.NODE_ENV === 'production' || ON_VERCEL,
 });
 if (!adminAuth.configured) console.warn('[admin] Chưa đặt ADMIN_PASS: trang quản trị đang khóa.');
 
@@ -126,15 +132,48 @@ app.use('/api/v1', (req, res) => {
 app.use(express.json({ limit: '32kb' }));
 express.static.mime.define({ 'application/javascript': ['mjs'] });
 
-// Bản chỉ để đọc (đặt trên Vercel): đăng nhập, tải truyện, đổi ver và đăng truyện đều do trang ở ADMIN_ORIGIN lo.
+// Trang đặt trên Vercel: tải truyện từ web, đổi ver và file lớn do trang ở ADMIN_ORIGIN (Render) lo.
 const ADMIN_ORIGIN = (process.env.ADMIN_ORIGIN || (ON_VERCEL ? 'https://qincomic.onrender.com' : '')).trim().replace(/\/+$/, '');
-if (ADMIN_ORIGIN) {
-  const ownerPages = ['/admin', '/admin/users', '/account-admin', '/login', '/tools', '/truyen-cua-toi', '/truyen-moi', '/sang-tac/*'];
-  app.get(ownerPages, (req, res) => res.redirect(302, ADMIN_ORIGIN + req.originalUrl));
-  app.use('/api', (req, res, next) =>
-    req.path === '/health' ? next() : res.status(404).json({ ok: false, error: 'Chức năng này chỉ có ở trang quản trị.' }),
+/** Vercel từ chối yêu cầu trên 4,5MB; chừa một ít cho phần không phải file. */
+const UPLOAD_LIMIT = ADMIN_ORIGIN ? 4300000 : 0;
+
+/** Sang trang ở ADMIN_ORIGIN; trang đó đang ngủ thì hiện trang chờ, tự chuyển khi nó dậy. */
+async function toOwnerSite(req, res, target) {
+  const url = ADMIN_ORIGIN + target;
+  const awake = await axios
+    .get(`${ADMIN_ORIGIN}/api/health`, { timeout: 8000, validateStatus: () => true })
+    .then((health) => health.status === 200, () => false);
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (awake) return res.redirect(302, url);
+  return res.type('html').send(
+    renderWakingPage({
+      admin: isAdmin(req),
+      heading: 'Đang mở trang quản trị',
+      text: 'Phần này nằm ở máy chủ khác, đang ngủ và cần khoảng một phút để mở. Trang sẽ tự chuyển sang khi xong.',
+      href: url,
+    }),
   );
 }
+
+if (ADMIN_ORIGIN) {
+  // Chưa đủ mật khẩu và khóa nội bộ thì mọi trang quản trị vẫn mở ở ADMIN_ORIGIN.
+  const ownerHere = adminAuth.configured && Boolean(INTERNAL_ADMIN_SECRET);
+  const ownerPages = ['/admin', '/admin/users', '/account-admin', '/login', '/truyen-cua-toi', '/truyen-moi', '/sang-tac/*'];
+  app.get(ownerHere ? ['/tools'] : ['/tools', ...ownerPages], (req, res) => toOwnerSite(req, res, req.originalUrl));
+  // Mở đúng trang đang đứng ở nơi nhận file lớn.
+  app.get('/render/*', (req, res) => toOwnerSite(req, res, req.originalUrl.slice('/render'.length)));
+  app.use('/api', (req, res, next) =>
+    req.path === '/health' || (ownerHere && req.path.startsWith('/admin/'))
+      ? next()
+      : res.status(404).json({ ok: false, error: 'Chức năng này chỉ có ở trang quản trị.' }),
+  );
+}
+
+// Giới hạn của nơi đang đặt trang, để báo file quá lớn trước khi tải lên.
+app.get('/account/site.js', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.type('js').send(`window.QIN_SITE = ${JSON.stringify({ uploadLimit: UPLOAD_LIMIT })};\n`);
+});
 
 // Trang không còn tài khoản người đọc: link cũ đưa về trang chủ hoặc trang quản trị.
 for (const route of ['/register', '/profile', '/forgot-password', '/reset-password', '/verify-email', '/become-author']) {
@@ -156,8 +195,14 @@ const publishingPages = {
 };
 for (const [route, file] of Object.entries(publishingPages)) {
   app.get(route, requireAdminPage, async (req, res) => {
-    await openOwnerSession(req, res);
-    res.sendFile(path.join(__dirname, 'account', file));
+    const { asleep } = await openOwnerSession(req, res, 0);
+    if (asleep) {
+      return sendWaking(req, res, new Error('API đang ngủ'), {
+        heading: 'Đang mở máy chủ truyện',
+        text: 'Máy chủ truyện đang ngủ, cần khoảng một phút để mở. Trang sẽ tự hiện khi xong.',
+      });
+    }
+    return res.sendFile(path.join(__dirname, 'account', file));
   });
 }
 app.get('/gop-y', (_req, res) => {
@@ -195,14 +240,12 @@ app.get('/stories/:slug', (req, res) => {
 });
 app.get('/stories', (_req, res) => portalRedirect(res, '/'));
 
-const INTERNAL_ADMIN_SECRET = (process.env.INTERNAL_ADMIN_SECRET || '').trim();
-
-async function forwardInternalAdmin(method, apiPath, cookie, data) {
+/** `patience`: chờ API thức dậy tối đa bao lâu. Mặc định đủ cho máy chủ miễn phí khi chủ trang đăng nhập. */
+async function forwardInternalAdmin(method, apiPath, cookie, data, patience = 50000) {
   if (!INTERNAL_ADMIN_SECRET) {
     return { status: 500, data: { code: 'ADMIN_GATEWAY_UNCONFIGURED', detail: 'Cổng admin chưa được cấu hình.' } };
   }
-  // Đủ lâu để máy chủ API miễn phí kịp thức dậy khi chủ trang đăng nhập.
-  const giveUpAt = Date.now() + 50000;
+  const giveUpAt = Date.now() + patience;
   try {
     for (;;) {
       const upstream = await axios({
@@ -214,7 +257,7 @@ async function forwardInternalAdmin(method, apiPath, cookie, data) {
         timeout: 50000,
       });
       // Render trả 502 ngay trong lúc API đang ngủ: hỏi lại tới khi nó dậy.
-      if ((upstream.status !== 502 && upstream.status !== 503) || Date.now() > giveUpAt) return upstream;
+      if ((upstream.status !== 502 && upstream.status !== 503) || Date.now() >= giveUpAt) return upstream;
       await sleep(3000);
     }
   } catch (error) {
@@ -223,16 +266,17 @@ async function forwardInternalAdmin(method, apiPath, cookie, data) {
 }
 
 const OWNER_SESSION_PATH = '/api/v1/internal/admin/session';
+const LOGIN_ATTEMPTS_PATH = '/api/v1/internal/admin/login-attempts';
 
-/** Mở phiên đăng truyện cho trình duyệt đã qua /admin. Trả về null khi phần đăng truyện chưa chạy. */
-async function openOwnerSession(req, res) {
-  const upstream = await forwardInternalAdmin('post', OWNER_SESSION_PATH, req.headers.cookie);
+/** Mở phiên đăng truyện cho trình duyệt đã qua /admin. `owner` là null khi phần đăng truyện chưa chạy. */
+async function openOwnerSession(req, res, patience) {
+  const upstream = await forwardInternalAdmin('post', OWNER_SESSION_PATH, req.headers.cookie, undefined, patience);
   if (upstream.status !== 200) {
     console.error('[admin] Không mở được phiên đăng truyện:', upstream.status, upstream.data?.code || '');
-    return null;
+    return { owner: null, asleep: upstream.status === 502 || upstream.status === 503 };
   }
   for (const cookie of upstream.headers['set-cookie'] || []) res.append('Set-Cookie', cookie);
-  return upstream.data;
+  return { owner: upstream.data, asleep: false };
 }
 
 /** Trang chỉ dành cho chủ trang: chưa đăng nhập thì sang /admin rồi quay lại. */
@@ -1589,15 +1633,22 @@ app.post('/api/admin/login', async (req, res) => {
     return res.status(503).json({ ok: false, error: 'Chưa cấu hình ADMIN_PASS trên server.' });
   }
   const username = String(req.body?.username || '').trim();
-  const result = adminAuth.check(username, String(req.body?.password || ''), getClientIp(req));
+  const ip = getClientIp(req);
+  // Bộ đếm lần sai trong bộ nhớ không dùng chung được giữa các bản chạy trên Vercel, nên ở đó đếm trong cơ sở dữ liệu.
+  const attempt = ADMIN_ORIGIN ? await forwardInternalAdmin('post', LOGIN_ATTEMPTS_PATH, '', { ip }) : null;
+  if (attempt && attempt.status !== 200) {
+    return res.status(503).json({ ok: false, error: 'Máy chủ truyện chưa mở xong. Thử lại sau một phút.' });
+  }
+  const result = attempt && !attempt.data.allowed ? 'limited' : adminAuth.check(username, String(req.body?.password || ''), ip);
   if (result === 'limited') {
     return res.status(429).json({ ok: false, error: 'Sai quá nhiều lần. Đợi 15 phút rồi thử lại.' });
   }
   if (result !== 'ok') {
     return res.status(401).json({ ok: false, error: 'Sai tài khoản hoặc mật khẩu.' });
   }
+  if (attempt) await forwardInternalAdmin('delete', LOGIN_ATTEMPTS_PATH, '', { ip });
   res.append('Set-Cookie', adminAuth.sessionCookie());
-  const owner = await openOwnerSession(req, res);
+  const { owner } = await openOwnerSession(req, res);
   return res.json({ ok: true, user: adminAuth.user, owner });
 });
 
@@ -1609,7 +1660,7 @@ app.post('/api/admin/logout', async (req, res) => {
 });
 
 app.get('/api/admin/me', requireAdmin, async (req, res) => {
-  const owner = await openOwnerSession(req, res);
+  const { owner } = await openOwnerSession(req, res);
   return res.json({ ok: true, user: req.admin, owner });
 });
 

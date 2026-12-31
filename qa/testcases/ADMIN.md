@@ -114,7 +114,7 @@ Sai mật khẩu báo lỗi. next trỏ ra ngoài bị bỏ qua.
 - status: active
 - steps: Mở thêm tab thứ hai thì tab đầu vẫn tải file lên được, không báo lỗi mã CSRF.
 
-### TC-ADM-READER-001 · Bản chỉ để đọc trên Vercel
+### TC-ADM-READER-001 · Vercel chưa đủ mật khẩu và khóa nội bộ
 - br: BR-ADMIN-11
 - type: api
 - priority: P1
@@ -122,3 +122,39 @@ Sai mật khẩu báo lỗi. next trỏ ra ngoài bị bỏ qua.
 - test_file: proxy.test.js
 - status: active
 - steps: Trang chủ có truyện. Trang của chủ trang chuyển hướng giữ nguyên đường dẫn. Tải truyện và đăng nhập trả 404. Góp ý đi thẳng vào API, kèm địa chỉ người gửi.
+
+### TC-ADM-VERCEL-001 · Vercel có đủ mật khẩu và khóa nội bộ
+- br: BR-ADMIN-11, BR-ADMIN-12
+- type: api
+- priority: P1
+- automation: auto
+- test_file: proxy.test.js
+- status: active
+- steps: Đăng nhập và mở Tạo truyện, Truyện đã tạo tại chỗ. Phiên dùng được ở bản chạy khác. Đổi ver và file lớn chuyển sang trang kia, công cụ tải trả 404. API đang ngủ thì hiện trang chờ.
+
+### TC-ADM-LIMIT-001 · Sai 10 lần thì chặn, hết 15 phút mở lại
+- br: BR-ADMIN-06
+- type: unit
+- priority: P1
+- automation: auto
+- test_file: apps/api/test/login-limit.test.ts
+- status: active
+- steps: Chặn đúng địa chỉ đó, địa chỉ khác vẫn vào được, dòng cũ được dọn.
+
+### TC-ADM-LIMIT-002 · Nhiều yêu cầu cùng lúc không lọt giới hạn
+- br: BR-ADMIN-06
+- type: unit
+- priority: P1
+- automation: auto
+- test_file: apps/api/test/login-limit.test.ts
+- status: active
+- steps: 50 yêu cầu gửi cùng lúc, tối đa 10 yêu cầu được thử mật khẩu.
+
+### TC-ADM-LIMIT-003 · Đăng nhập đúng thì xóa các lần sai
+- br: BR-ADMIN-06
+- type: unit
+- priority: P1
+- automation: auto
+- test_file: apps/api/test/login-limit.test.ts
+- status: active
+- steps: Chỉ xóa của địa chỉ đó, không đụng dòng đăng nhập khác trong bảng.

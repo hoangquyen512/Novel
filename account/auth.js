@@ -2,6 +2,35 @@
 (function (global) {
   let csrfToken = null;
 
+  /** Số byte một lần gửi mà nơi đặt trang nhận được; 0 là không giới hạn riêng. Do /account/site.js cho biết. */
+  const uploadLimit = (global.QIN_SITE && global.QIN_SITE.uploadLimit) || 0;
+  const megabytes = (bytes) => (bytes / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'MB';
+
+  /** File quá lớn với trang này: báo trước khi tải lên, kèm `openAt` là chính trang này ở nơi nhận file lớn. */
+  function sizeProblem(bytes) {
+    if (!uploadLimit || bytes <= uploadLimit) return null;
+    const error = new Error('Nội dung gửi lên nặng ' + megabytes(bytes) + ', trang này nhận tối đa ' + megabytes(uploadLimit) + ' mỗi lần.');
+    error.openAt = '/render' + location.pathname + location.search;
+    return error;
+  }
+
+  const RETRY_MS = 3000;
+  const WAKE_MS = 90000;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** Render tự trả 502 này khi API đang ngủ: yêu cầu chưa tới API nên gửi lại không bị trùng. */
+  const asleep = (res) => res.status === 502 && /no-deploy|hibernate/.test(res.headers.get('x-render-routing') || '');
+
+  /** Trang của chủ trang (owner.js bật `waitsForApi`) tự chờ API thức dậy; trang đọc và góp ý có lời nhắn chờ riêng. */
+  async function send(url, init) {
+    const giveUpAt = Date.now() + WAKE_MS;
+    for (;;) {
+      const res = await fetch(url, init);
+      if (!global.QinAuth.waitsForApi || !asleep(res) || Date.now() > giveUpAt) return res;
+      await wait(RETRY_MS);
+    }
+  }
+
   async function api(path, options = {}) {
     const headers = Object.assign({}, options.headers || {});
     if (options.json !== undefined) headers['Content-Type'] = 'application/json';
@@ -9,7 +38,9 @@
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken) {
       headers['X-CSRF-Token'] = csrfToken;
     }
-    const res = await fetch('/api/v1' + path, {
+    const tooLarge = options.body instanceof FormData && sizeProblem(new Blob([...options.body.values()]).size);
+    if (tooLarge) throw tooLarge;
+    const res = await send('/api/v1' + path, {
       method,
       headers,
       credentials: 'include',
@@ -76,5 +107,5 @@
     } catch (_) {}
   }
 
-  global.QinAuth = { api, ensureCsrf, fetchMe, canPublish, readingList, saveReading };
+  global.QinAuth = { api, ensureCsrf, fetchMe, canPublish, sizeProblem, readingList, saveReading };
 })(window);

@@ -20,6 +20,10 @@
     </nav>
   </header>
 
+  <main class="page page-narrow" id="waitView">
+    <p class="lead" id="waitText" role="status" data-testid="admin-wait">Đang mở trang quản trị…</p>
+  </main>
+
   <main class="page page-narrow" id="loginView" hidden>
     <div class="page-head">
       <div>
@@ -120,8 +124,8 @@
     </div>
   </main>
 
-  <script src="/account/auth.js?v=2"></script>
-  <script src="/account/owner.js?v=1"></script>
+  <script src="/account/auth.js?v=3"></script>
+  <script src="/account/owner.js?v=3"></script>
   <script>
     const { esc } = Owner;
     const $ = (id) => document.getElementById(id);
@@ -169,7 +173,15 @@
       return data;
     }
 
+    const WAKING = 'Máy chủ truyện đang khởi động, cần khoảng một phút. Đừng đóng trang nhé.';
+    const wakingTimer = setTimeout(() => { $('waitText').textContent = WAKING; }, 4000);
+    function endWait() {
+      clearTimeout(wakingTimer);
+      $('waitView').hidden = true;
+    }
+
     function showLogin() {
+      endWait();
       $('loginView').hidden = false;
       $('dashView').hidden = $('ownerNav').hidden = true;
     }
@@ -188,6 +200,7 @@
         location.replace(next);
         return;
       }
+      endWait();
       $('loginView').hidden = true;
       $('dashView').hidden = $('ownerNav').hidden = false;
       $('whoLine').textContent = `Đang đăng nhập: ${session.user}`;
@@ -196,7 +209,7 @@
         hideAlert('alertStories');
         $('penName').value = session.owner.displayName;
       } else {
-        showAlert('alertStories', 'Phần đăng truyện chưa kết nối được. Tải và đổi ver vẫn dùng bình thường.', 'error');
+        showAlert('alertStories', 'Phần đăng truyện chưa kết nối được. Tải và đổi ver vẫn dùng bình thường. Tải lại trang này sau một phút.', 'error');
       }
       await showTab(location.hash === '#logs' ? 'logs' : 'stories');
     }
@@ -304,6 +317,8 @@
       hideAlert('alertLogin');
       const btn = $('btnLogin');
       btn.disabled = true;
+      btn.textContent = 'Đang đăng nhập…';
+      const slow = setTimeout(() => showAlert('alertLogin', WAKING, 'info'), 4000);
       try {
         const data = await api('/api/admin/login', {
           method: 'POST',
@@ -313,10 +328,13 @@
           }),
         });
         $('password').value = '';
+        hideAlert('alertLogin');
         await enter(data);
       } catch (err) {
         showAlert('alertLogin', err.message || 'Đăng nhập thất bại.', 'error');
       } finally {
+        clearTimeout(slow);
+        btn.textContent = 'Đăng nhập';
         btn.disabled = false;
       }
     });

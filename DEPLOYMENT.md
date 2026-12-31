@@ -113,24 +113,37 @@ Mở port firewall (ví dụ 3456) hoặc reverse proxy qua Nginx.
 
 ---
 
-## Cách 5 — Vercel (trang đọc truyện)
+## Cách 5 — Vercel (trang đọc và quản trị)
 
-Trang trên Render ngủ sau 15 phút, người vào đầu tiên gặp "Bad Gateway". Vercel không ngủ kiểu đó, nên đặt **trang đọc** ở Vercel. Chủ trang vẫn tải, đổi ver và đăng truyện ở trang Render.
+Trang trên Render ngủ sau 15 phút, người vào đầu tiên gặp "Bad Gateway". Vercel không ngủ kiểu đó, nên đặt **trang đọc** và **trang quản trị** ở Vercel. Tải truyện từ web và đổi ver vẫn chạy ở trang Render.
 
 1. Vào https://vercel.com/signup → **Continue with GitHub** → chọn gói **Hobby** (miễn phí).
 2. **Add New…** → **Project** → chọn repo `Novel` → **Import**.
 3. **Project Name**: đặt `qincomic` (thành địa chỉ `qincomic.vercel.app` nếu chưa ai dùng). Giữ nguyên Framework và Root Directory.
-4. Bỏ qua **Environment Variables**: trên Vercel, trang tự lấy truyện từ `qincomic-api` và trỏ quản trị sang `qincomic` trên Render. Đổi địa chỉ thì đặt `IDENTITY_API_ORIGIN` và `ADMIN_ORIGIN`, rồi **Redeploy**.
+4. Trên Vercel, trang tự lấy truyện từ `qincomic-api` và trỏ phần tải, đổi ver sang `qincomic` trên Render. Đổi địa chỉ thì đặt `IDENTITY_API_ORIGIN` và `ADMIN_ORIGIN`, rồi **Redeploy**.
 5. Bấm **Deploy**, đợi 1–2 phút rồi mở địa chỉ Vercel đưa ra.
 
 Từ đó mỗi lần đẩy code lên `main`, cả Render và Vercel tự cập nhật.
 
-**Bản trên Vercel (hoặc nơi có đặt `ADMIN_ORIGIN`) chỉ để đọc:**
-- `/admin`, `/tools` và các trang đăng truyện tự chuyển sang trang Render.
-- Góp ý gửi thẳng vào API, xem ở trang quản trị trên Render.
-- Công cụ tải truyện từ web khác bị tắt, vì điều khoản Vercel không cho chạy ở đó.
-- Không cần, và không nên, điền `ADMIN_PASS` hay `INTERNAL_ADMIN_SECRET` trên Vercel.
-- **Đừng đặt `ADMIN_ORIGIN` trên Render**: trang quản trị sẽ tự chuyển về chính nó mãi.
+### Mở trang quản trị trên Vercel
+
+Chưa làm bước này thì `/admin` trên Vercel tự chuyển sang trang Render, có trang chờ khi Render đang ngủ.
+
+1. Render → service `qincomic` → **Environment** → bấm hình con mắt ở `INTERNAL_ADMIN_SECRET` rồi chép giá trị.
+2. Vercel → project `qincomic` → **Settings** → **Environment Variables**, thêm cho môi trường **Production**, bật **Sensitive**:
+   - `INTERNAL_ADMIN_SECRET`: giá trị vừa chép, phải giống hệt.
+   - `ADMIN_PASS`: mật khẩu quản trị, nên dài từ 12 ký tự và không dùng ở nơi khác.
+   - `ADMIN_USER`: chỉ cần khi tên tài khoản không phải `admin`.
+3. **Deployments** → bản mới nhất → **⋯** → **Redeploy**.
+
+| Việc | Chạy ở |
+|---|---|
+| Tạo truyện từ Word (file dưới 4,3 MB), truyện đã tạo, thêm chương, đổi bìa, Log lỗi | Vercel |
+| Tải truyện từ web, đổi ver, file Word từ 4,3 MB tới 20 MB | Render, đăng nhập riêng |
+
+- Công cụ tải truyện từ web khác bị tắt trên Vercel, vì điều khoản Vercel không cho chạy ở đó.
+- Xóa `ADMIN_PASS` hoặc `INTERNAL_ADMIN_SECRET` trên Vercel rồi Redeploy là trang quản trị quay về Render.
+- **Đừng đặt `ADMIN_ORIGIN` trên Render**: trang Đổi ver sẽ tự chuyển về chính nó mãi.
 
 Gói Hobby chỉ dành cho mục đích cá nhân, phi thương mại.
 
