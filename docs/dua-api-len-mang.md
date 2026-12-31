@@ -2,8 +2,8 @@
 
 | Phần | Đặt ở | Gói miễn phí |
 |---|---|---|
-| Trang web | Render (`novel-downloader`) hoặc Vercel | Đang chạy |
-| API (`apps/api`) | Render, service `qincomic-api` | 512 MB RAM, ngủ sau 15 phút không ai vào, thức dậy mất khoảng 1 phút |
+| Trang web | Render, service `qincomic`: https://qincomic.onrender.com | 512 MB RAM, cũng ngủ sau 15 phút |
+| API (`apps/api`) | Render, service `qincomic-api`: https://qincomic-api.onrender.com | 512 MB RAM, ngủ sau 15 phút không ai vào, thức dậy mất khoảng 1 phút |
 | Truyện, ảnh bìa | Neon (PostgreSQL) | 1 GB, không cần thẻ, không hết hạn |
 
 ## 1. Tạo cơ sở dữ liệu trên Neon
@@ -22,7 +22,7 @@
 
 ## 3. Nối trang web với API
 
-Trên service trang web (Render → `novel-downloader` → **Environment**, hoặc Vercel → **Settings** → **Environment Variables**), thêm:
+Trên service trang web (Render → `qincomic` → **Environment**, hoặc Vercel → **Settings** → **Environment Variables**), thêm:
 
 - `IDENTITY_API_ORIGIN` = `https://<tên-service>.onrender.com` (không có dấu `/` ở cuối)
 - `INTERNAL_ADMIN_SECRET` = đúng chuỗi ở bước 2

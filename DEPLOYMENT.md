@@ -31,6 +31,10 @@ git push -u origin main
 
 Phù hợp app Node.js chạy liên tục, có scrape HTTP ra ngoài.
 
+**Trang đang chạy:** https://qincomic.onrender.com, service `qincomic`, tạo tay trên Render ngày 31/12/2026. Service cũ `novel-downloader` đã tạm dừng.
+
+Các bước dưới đây dành cho lúc cần dựng một trang mới từ `render.yaml`. Đừng đổi `name` trong file đó thành `qincomic`: Blueprint cũ sẽ tự tạo thêm một service trùng tên.
+
 1. Đăng nhập https://render.com → **New** → **Blueprint**
 2. Kết nối repo GitHub vừa push
 3. Render đọc file `render.yaml` và tạo service `novel-downloader`
