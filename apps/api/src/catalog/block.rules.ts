@@ -233,12 +233,15 @@ type BlockDb = {
       where: { id: string; supersededAt: null };
       data: { supersededAt: Date; orderIndex: number; contentHash: string };
     }) => Promise<unknown>;
-    upsert: (args: {
+    findMany: (args: {
+      where: { id: { in: string[] } };
+      select: { id: true; chapterId: true; orderIndex: true; contentHash: true; supersededAt: true };
+    }) => Promise<{ id: string; chapterId: string; orderIndex: number; contentHash: string; supersededAt: Date | null }[]>;
+    update: (args: {
       where: { id: string };
-      create: { id: string; chapterId: string; orderIndex: number; contentHash: string };
-      update: { chapterId: string; orderIndex: number; contentHash: string; supersededAt: null };
+      data: { chapterId: string; orderIndex: number; contentHash: string; supersededAt: null };
     }) => Promise<unknown>;
-    createMany?: (args: {
+    createMany: (args: {
       data: { id: string; chapterId: string; orderIndex: number; contentHash: string }[];
     }) => Promise<unknown>;
   };
@@ -265,7 +268,7 @@ export async function writeBlockProjection(
   if (!live.length) return;
 
   // Import tạo chương mới: bulk insert thay vì N upsert (104 chương × ~100 block).
-  if (options?.bulkCreate && typeof db.chapterBlock.createMany === 'function') {
+  if (options?.bulkCreate) {
     await db.chapterBlock.createMany({
       data: live.map((row) => ({
         id: row.id,
@@ -277,11 +280,30 @@ export async function writeBlockProjection(
     return;
   }
 
+  // Đổi ver lại một truyện dài thì phần lớn đoạn văn giữ nguyên: chỉ ghi đoạn mới và đoạn có thay đổi.
+  const saved = await db.chapterBlock.findMany({
+    where: { id: { in: live.map((row) => row.id) } },
+    select: { id: true, chapterId: true, orderIndex: true, contentHash: true, supersededAt: true },
+  });
+  const known = new Map(saved.map((row) => [row.id, row]));
+  const added = live.filter((row) => !known.has(row.id));
+  if (added.length) {
+    await db.chapterBlock.createMany({
+      data: added.map((row) => ({ id: row.id, chapterId, orderIndex: row.orderIndex, contentHash: row.contentHash })),
+    });
+  }
   for (const row of live) {
-    await db.chapterBlock.upsert({
+    const before = known.get(row.id);
+    if (!before) continue;
+    const same =
+      before.chapterId === chapterId &&
+      before.orderIndex === row.orderIndex &&
+      before.contentHash === row.contentHash &&
+      !before.supersededAt;
+    if (same) continue;
+    await db.chapterBlock.update({
       where: { id: row.id },
-      create: { id: row.id, chapterId, orderIndex: row.orderIndex, contentHash: row.contentHash },
-      update: { chapterId, orderIndex: row.orderIndex, contentHash: row.contentHash, supersededAt: null },
+      data: { chapterId, orderIndex: row.orderIndex, contentHash: row.contentHash, supersededAt: null },
     });
   }
 }

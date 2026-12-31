@@ -1,5 +1,5 @@
-import { PUBLISH_MIN_CHARS, htmlToDoc, publishLengthOk, sanitizeHtml, wordCount } from './chapter.rules';
-import type { Preamble, PreviewChapter } from './chapter-import.rules';
+import { PUBLISH_MIN_CHARS, TITLE_MAX, htmlToDoc, publishLengthOk, sanitizeHtml, wordCount } from './chapter.rules';
+import { applySingleChapter, matchChapterHeading, type Preamble, type PreviewChapter } from './chapter-import.rules';
 
 export const PUBLISH_STATUSES = ['ongoing', 'completed'] as const;
 export type PublishStatus = (typeof PUBLISH_STATUSES)[number];
@@ -58,5 +58,91 @@ export function previewChapter(chapter: PreviewChapter) {
     wordCount: chapter.wordCount,
     excerpt: chapter.excerpt,
     tooShort: isTooShort(chapter),
+  };
+}
+
+/** Chương đã đổi ver ở trang công cụ: chữ do trình duyệt gửi lên, không có file Word. */
+export type TextChapter = { title: string; html: string };
+
+export function readTextChapters(raw: unknown): TextChapter[] | null {
+  if (!Array.isArray(raw)) return null;
+  const chapters = raw.map((item) => ({
+    title: typeof item?.title === 'string' ? item.title.normalize('NFC').replace(/\s+/g, ' ').trim() : '',
+    html: typeof item?.html === 'string' ? item.html : '',
+  }));
+  return chapters.length ? chapters : null;
+}
+
+/** Quá số này mà không có số riêng thì không gộp nữa, đánh số lại cả truyện. */
+const MAX_LOOSE = 3;
+
+/** Tên chương lấy từ web viết nhiều kiểu: "Chương 5: Gặp lại", "Chapter 5", "5. Gặp lại", "5". */
+function headingOf(title: string): { number: number; name: string } | null {
+  const match = matchChapterHeading(title.replace(/^(?:chuong|chapter|chap)\.?(?=[\s\d])\s*/i, 'Chương '), true);
+  if (match) return { number: match.number, name: match.titleName };
+  const digits = /^#?(\d{1,4})(?:\s*[.:：\-–—)]\s*(\D.*))?$/.exec(title);
+  return digits && Number(digits[1]) > 0 ? { number: Number(digits[1]), name: digits[2] || '' } : null;
+}
+
+export type NumberedChapter = { number: number; title: string; parts: number[] };
+
+/**
+ * Giữ số chương ghi trong tên. Phần không có số (văn án, thông báo) và phần chia đôi "5 (1)", "5 (2)"
+ * được gộp vào chương bên cạnh để các số sau không bị lệch. Số bị đảo thì đánh lại từ 1.
+ */
+export function numberChapters(titles: string[]): { chapters: NumberedChapter[]; renumbered: boolean } {
+  const inOrder = () => ({
+    chapters: titles.map((title, index) => ({ number: index + 1, title: title || `Chương ${index + 1}`, parts: [index] })),
+    renumbered: true,
+  });
+  const chapters: NumberedChapter[] = [];
+  let loose: number[] = [];
+  const last = () => chapters[chapters.length - 1]?.number ?? 0;
+  const giveOwnNumbers = () => {
+    for (const index of loose) chapters.push({ number: last() + 1, title: titles[index] || `Chương ${last() + 1}`, parts: [index] });
+    loose = [];
+  };
+
+  for (let index = 0; index < titles.length; index += 1) {
+    const heading = headingOf(titles[index]);
+    if (!heading) {
+      loose.push(index);
+      continue;
+    }
+    if (heading.number < last()) return inOrder();
+    if (last() + loose.length < heading.number) giveOwnNumbers();
+    else if (loose.length > MAX_LOOSE) return inOrder();
+    if (heading.number === last()) {
+      chapters[chapters.length - 1].parts.push(...loose, index);
+    } else {
+      if (chapters.length) chapters[chapters.length - 1].parts.push(...loose);
+      const before = chapters.length ? [] : loose;
+      chapters.push({ number: heading.number, title: heading.name || `Chương ${heading.number}`, parts: [...before, index] });
+    }
+    loose = [];
+  }
+  giveOwnNumbers();
+  return { chapters, renumbered: false };
+}
+
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function chaptersFromText(input: TextChapter[]): { chapters: PreviewChapter[]; joined: string[]; renumbered: boolean } {
+  const { chapters, renumbered } = numberChapters(input.map((chapter) => chapter.title));
+  const joined: string[] = [];
+  return {
+    chapters: chapters.map(({ number, title, parts }, index) => {
+      const own = parts.find((part) => headingOf(input[part].title)) ?? parts[0];
+      const html = parts
+        .map((part) => {
+          if (part === own) return input[part].html;
+          joined.push(input[part].title);
+          return `<p>${escapeHtml(input[part].title)}</p>${input[part].html}`;
+        })
+        .join('');
+      return { ...applySingleChapter([{ text: '', html }], number, title.slice(0, TITLE_MAX)), key: `c${index + 1}` };
+    }),
+    joined,
+    renumbered,
   };
 }

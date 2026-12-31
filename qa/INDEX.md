@@ -1,16 +1,16 @@
-# Chỉ mục QA (tự sinh lúc 2026-12-30 18:27)
+# Chỉ mục QA (tự sinh lúc 2026-12-31 10:31)
 
 | Feature | Tên | Trạng thái | BR có TC | TC | Auto | Lần chạy gần nhất | Spec vs TC | Open Q |
 |---|---|---|---|---|---|---|---|---|
 | ACC-AUTH |  | active | 4/9 | 4 | 100% | chưa chạy | chưa stamp | 0 |
 | ADMIN | Trang quản trị của chủ trang | done | 9/10 | 11 | 100% | chưa chạy | chưa stamp | 1 |
 | CHA | Quản lý chương và soạn thảo | developing | 20/21 | 26 | 88% | chưa chạy | lệch | 2 |
-| CHANGE-VER | Đổi tên nhân vật (Change Version) | done | 0/12 | 0 | - | - | chưa stamp | 1 |
+| CHANGE-VER | Đổi tên nhân vật (Change Version) | done | 5/17 | 4 | 100% | chưa chạy | chưa stamp | 1 |
 | DAMMY-PARSE | Dammy – mở khóa & trích nội dung chương | done | 0/3 | 0 | - | - | chưa stamp | 1 |
 | DIS-HOME | Trang chủ khám phá (DIS-01) | developing | 7/7 | 8 | 100% | chưa chạy | lệch | 1 |
 | DOCX-PDF | Parse DOCX / PDF thành story | done | 0/5 | 0 | - | - | chưa stamp | 1 |
 | FEEDBACK | Gửi & lưu feedback | done | 0/4 | 0 | - | - | chưa stamp | 1 |
-| PUB | Tạo truyện từ file Word | done | 7/7 | 10 | 100% | chưa chạy | chưa stamp | 1 |
-| RD | Đọc truyện | developing | 9/13 | 15 | 93% | chưa chạy | lệch | 0 |
+| PUB | Tạo truyện từ file Word | done | 8/9 | 11 | 100% | chưa chạy | chưa stamp | 1 |
+| RD | Đọc truyện | developing | 9/13 | 16 | 94% | chưa chạy | lệch | 0 |
 | STO | Quản lý truyện (Author) | developing | 9/11 | 14 | 100% | chưa chạy | lệch | 1 |
 | WEB-FETCH | Tải truyện từ web | done | 0/17 | 0 | - | - | chưa stamp | 2 |

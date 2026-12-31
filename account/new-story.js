@@ -2,7 +2,6 @@
 (function () {
   const { count, detail } = Owner;
   const $ = (id) => document.getElementById(id);
-  const MAX_COVER = 10 * 1024 * 1024;
 
   let file = null;
   let chapters = [];
@@ -10,7 +9,6 @@
   let wholeFile = false;
   let busy = false;
   let splitRun = 0;
-  let coverUrl = '';
   // Gửi lại cùng một mã thì máy chủ trả kết quả cũ, không tạo truyện thứ hai.
   const publishKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
@@ -180,19 +178,7 @@
     });
     refresh();
   });
-  $('cover').addEventListener('change', () => {
-    const image = $('cover').files[0];
-    if (coverUrl) URL.revokeObjectURL(coverUrl);
-    coverUrl = '';
-    showError('');
-    if (image && image.size > MAX_COVER) {
-      $('cover').value = '';
-      showError('Ảnh bìa tối đa 10MB.');
-    } else if (image) coverUrl = URL.createObjectURL(image);
-    $('coverPreview').hidden = !coverUrl;
-    $('coverLabel').textContent = coverUrl ? 'Đổi ảnh khác' : 'Chọn ảnh bìa';
-    if (coverUrl) $('coverPreview').src = coverUrl;
-  });
+  Owner.setupCover({ input: $('cover'), preview: $('coverPreview'), label: $('coverLabel'), onError: showError });
   $('form').addEventListener('submit', publish);
   window.addEventListener('beforeunload', (event) => {
     if (busy) event.preventDefault();

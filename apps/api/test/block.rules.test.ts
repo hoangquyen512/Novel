@@ -9,6 +9,7 @@ import {
   preferProgress,
   resolveReadingPoint,
   shouldRecordProgress,
+  writeBlockProjection,
 } from '../src/catalog/block.rules';
 
 function paragraph(text: string, id?: string): ChapterBlock {
@@ -148,5 +149,24 @@ describe('[TC-RD-POS-005] character ratio is not a scroll percentage', () => {
       2,
     );
     assert.equal(ratio, 6 / 8);
+  });
+});
+
+describe('[TC-RD-POS-009] replacing a chapter only writes paragraphs that changed', () => {
+  it('adds new ones, updates changed or returning ones and leaves the rest alone', async () => {
+    const row = (id: string, orderIndex: number, contentHash: string, supersededAt: Date | null = null) => ({ id, chapterId: 'c1', orderIndex, contentHash, supersededAt });
+    const saved = [row('same', 0, 'a'), row('edited', 1, 'b'), row('back', 2, 'c', new Date()), row('gone', 3, 'd')];
+    const calls: [string, unknown][] = [];
+    const db = {
+      chapterBlock: {
+        findMany: async ({ where }: { where: { id: { in: string[] } } }) => saved.filter((item) => where.id.in.includes(item.id)),
+        createMany: async ({ data }: { data: { id: string }[] }) => calls.push(['create', data.map((item) => item.id)]),
+        update: async ({ where }: { where: { id: string } }) => calls.push(['update', where.id]),
+        updateMany: async ({ where }: { where: { id: string } }) => calls.push(['supersede', where.id]),
+      },
+    };
+    const next = (id: string, orderIndex: number, contentHash: string, superseded = false) => ({ id, orderIndex, contentHash, superseded });
+    await writeBlockProjection(db, 'c1', [next('same', 0, 'a'), next('edited', 1, 'B'), next('back', 2, 'c'), next('new', 3, 'e'), next('gone', 3, 'd', true)]);
+    assert.deepEqual(calls, [['supersede', 'gone'], ['create', ['new']], ['update', 'edited'], ['update', 'back']]);
   });
 });

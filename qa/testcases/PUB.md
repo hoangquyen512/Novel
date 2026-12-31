@@ -94,3 +94,12 @@ updated: 2026-12-30
 - test_file: e2e/owner-pages.spec.ts
 - status: active
 - steps: Chưa chọn cách xử lý thì không thêm được. Bỏ qua thì giữ chương cũ, thay thì lấy bản trong file. Gõ sửa tên không mất chỗ đang gõ.
+
+### TC-PUB-005 · Số chương của truyện đổi ver
+- br: BR-PUB-08
+- type: unit
+- priority: P1
+- automation: auto
+- test_file: apps/api/test/publishing.rules.test.ts
+- status: active
+- steps: Nhiều kiểu tên chương, văn án, thông báo, chương chia đôi, ngoại truyện, số bị đảo. Không mất chữ, mã độc bị bỏ.

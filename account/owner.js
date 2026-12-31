@@ -45,5 +45,32 @@
     });
   }
 
-  global.Owner = { STATUS, esc, count, detail, plain, visibilityChip, confirm };
+  const MAX_COVER = 10 * 1024 * 1024;
+
+  /** Ô chọn ảnh bìa có ảnh xem trước. Gọi `clear()` để bỏ ảnh đang chọn. */
+  function setupCover({ input, preview, label, onError }) {
+    let url = '';
+    function show() {
+      const image = input.files[0];
+      if (url) URL.revokeObjectURL(url);
+      url = '';
+      onError('');
+      if (image && image.size > MAX_COVER) {
+        input.value = '';
+        onError('Ảnh bìa tối đa 10MB.');
+      } else if (image) url = URL.createObjectURL(image);
+      preview.hidden = !url;
+      label.textContent = url ? 'Đổi ảnh khác' : 'Chọn ảnh bìa';
+      if (url) preview.src = url;
+    }
+    input.addEventListener('change', show);
+    return {
+      clear() {
+        input.value = '';
+        show();
+      },
+    };
+  }
+
+  global.Owner = { STATUS, esc, count, detail, plain, visibilityChip, confirm, setupCover };
 })(window);

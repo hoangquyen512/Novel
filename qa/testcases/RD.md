@@ -156,3 +156,12 @@ updated: 2026-09-25
 - test_file: e2e/reader.spec.ts
 - status: active
 - steps: Báo không mở được chương và có đường về danh sách chương.
+
+### TC-RD-POS-009 · Thay nội dung chương chỉ ghi đoạn có thay đổi
+- br: BR-RD-POS-01
+- type: unit
+- priority: P1
+- automation: auto
+- test_file: apps/api/test/block.rules.test.ts
+- status: active
+- steps: Đoạn giữ nguyên không ghi lại, đoạn mới được thêm, đoạn sửa hoặc quay lại được cập nhật, đoạn mất được đánh dấu.

@@ -1,7 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { splitSourceBlocks, validateConfirm } from '../src/catalog/chapter-import.rules';
-import { applyEdits, isTooShort, nothingToPublish, prependPreamble, previewChapter, readEdits } from '../src/catalog/publishing.rules';
+import {
+  applyEdits,
+  chaptersFromText,
+  isTooShort,
+  nothingToPublish,
+  numberChapters,
+  prependPreamble,
+  previewChapter,
+  readEdits,
+  readTextChapters,
+} from '../src/catalog/publishing.rules';
 import { coverLineWidth, wrapCoverTitle } from '../src/catalog/default-cover';
 
 const LONG = 'Đoạn văn này đủ dài hơn năm mươi ký tự để chương được phép đăng công khai.';
@@ -62,5 +72,56 @@ describe('[TC-PUB-004] BR-PUB-05 text cover', () => {
       const { lines, fontSize } = wrapCoverTitle(title);
       assert.ok(lines.every((line) => coverLineWidth(line) * fontSize <= 488), title);
     }
+  });
+});
+
+describe('[TC-PUB-005] BR-PUB-08 chapter numbers of a story brought in as text', () => {
+  const numbers = (titles: string[]) => numberChapters(titles).chapters.map((chapter) => [chapter.number, chapter.title, chapter.parts]);
+
+  it('keeps the numbers written in the titles, whatever the style', () => {
+    assert.deepEqual(numbers(['Chương 5: Gặp lại', 'Chapter 6', 'chuong 7 - Chia xa', '8. Bến mới', '#9', 'Chương 12']), [
+      [5, 'Gặp lại', [0]],
+      [6, 'Chương 6', [1]],
+      [7, 'Chia xa', [2]],
+      [8, 'Bến mới', [3]],
+      [9, 'Chương 9', [4]],
+      [12, 'Chương 12', [5]],
+    ]);
+  });
+  it('joins an intro, a notice or a second half to its neighbour so later numbers do not shift', () => {
+    assert.deepEqual(numbers(['Văn án', 'Chương 1', 'Chương 2 (1)', 'Chương 2 (2)', 'Thông báo', 'Chương 3']), [
+      [1, 'Chương 1', [0, 1]],
+      [2, '(1)', [2, 3, 4]],
+      [3, 'Chương 3', [5]],
+    ]);
+  });
+  it('gives extras after the last chapter their own numbers', () => {
+    assert.deepEqual(numbers(['Chương 1', 'Ngoại truyện 1', 'Ngoại truyện 2']).map(([number, title]) => [number, title]), [
+      [1, 'Chương 1'],
+      [2, 'Ngoại truyện 1'],
+      [3, 'Ngoại truyện 2'],
+    ]);
+  });
+  it('counts from 1 when nothing is numbered or the numbers go backwards', () => {
+    assert.deepEqual(numbers(['Gặp gỡ', '']).map(([number, title]) => [number, title]), [[1, 'Gặp gỡ'], [2, 'Chương 2']]);
+    const restarted = numberChapters(['Quyển 1', 'Chương 1', 'Chương 2', 'Chương 1', 'Chương 2']);
+    assert.equal(restarted.renumbered, true);
+    assert.deepEqual(restarted.chapters.map((chapter) => chapter.number), [1, 2, 3, 4, 5]);
+  });
+  it('does not lose text when joining, and removes unsafe markup', () => {
+    const { chapters, joined } = chaptersFromText([
+      { title: 'Văn án <b>', html: '<p>Mở đầu.</p>' },
+      { title: 'Chương 1: Một', html: `<p>${LONG}</p><script>alert(1)</script>` },
+    ]);
+    assert.deepEqual(joined, ['Văn án <b>']);
+    assert.equal(chapters.length, 1);
+    assert.match(chapters[0].html, /^<p>Văn án &lt;b&gt;<\/p><p>Mở đầu\.<\/p><p>Đoạn/);
+    assert.doesNotMatch(chapters[0].html, /script/);
+    assert.equal(validateConfirm(chapters, []), null);
+  });
+  it('refuses a body that is not a list of chapters', () => {
+    assert.equal(readTextChapters(null), null);
+    assert.equal(readTextChapters([]), null);
+    assert.deepEqual(readTextChapters([{ title: ' A  b ', html: 5 }, null]), [{ title: 'A b', html: '' }, { title: '', html: '' }]);
   });
 });

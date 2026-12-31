@@ -46,6 +46,7 @@
     $('readLink').href = '/truyen/' + encodeURIComponent(slug);
     $('readLink').hidden = !published || !['public', 'unlisted'].includes(story.visibility);
     $('publishBox').hidden = isPublic;
+    $('deleteStory').disabled = false;
     $('publish').disabled = !published;
     $('publishHint').textContent = published
       ? 'Bấm nút bên cạnh để truyện hiện trên trang chủ.'
