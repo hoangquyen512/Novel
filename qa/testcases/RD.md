@@ -165,3 +165,12 @@ updated: 2026-09-25
 - test_file: apps/api/test/block.rules.test.ts
 - status: active
 - steps: Đoạn giữ nguyên không ghi lại, đoạn mới được thêm, đoạn sửa hoặc quay lại được cập nhật, đoạn mất được đánh dấu.
+
+### TC-RD-WAKE-001 · Trang đọc chờ máy chủ thức dậy
+- br: BR-RD-07
+- type: e2e
+- priority: P1
+- automation: auto
+- test_file: e2e/waking.spec.ts
+- status: active
+- steps: API trả 502 hai lần rồi chạy lại: chương tự hiện, không báo lỗi.

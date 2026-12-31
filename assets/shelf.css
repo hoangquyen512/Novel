@@ -129,6 +129,7 @@ button, input { font: inherit; color: inherit; }
   margin: 0 auto var(--space-4);
   object-fit: cover;
 }
+.shelf-state h1,
 .shelf-state h2 {
   font-family: var(--display);
   font-size: 1.2rem;
@@ -141,6 +142,25 @@ button, input { font: inherit; color: inherit; }
   line-height: 1.55;
   font-size: 0.95rem;
 }
+.waking-bar {
+  position: relative;
+  width: 160px;
+  height: 4px;
+  margin: 0 auto var(--space-5);
+  border-radius: 2px;
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+.waking-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  border-radius: inherit;
+  background: var(--color-brand);
+  animation: waking 1.6s ease-in-out infinite alternate;
+}
+@keyframes waking { to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .waking-bar::after { animation: none; } }
 .shelf-state-actions {
   display: flex;
   flex-wrap: wrap;

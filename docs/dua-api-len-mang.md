@@ -41,7 +41,7 @@ Sau bước này, trang online và máy bạn là hai kho riêng: đăng truyệ
 
 ## Giới hạn cần biết
 
-- Lần vào đầu tiên sau khi API ngủ, trang chủ báo "Máy chủ đang khởi động lại" rồi tự tải lại.
+- Lần vào đầu tiên sau khi API ngủ, trang hiện "Đang mở kệ truyện" rồi tự mở khi API chạy lại (khoảng 1 phút). Trang đọc chương cũng vậy.
 - Đăng qua Vercel thì file Word tối đa 4,5 MB. Qua trang web trên Render thì tối đa 20 MB.
 - Gói miễn phí của Neon không giữ được lâu bản cũ của dữ liệu. File Word gốc nên giữ lại trên máy.
 

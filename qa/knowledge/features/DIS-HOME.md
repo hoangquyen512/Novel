@@ -2,10 +2,10 @@
 id: DIS-HOME
 name: Trang chủ khám phá (DIS-01)
 status: developing
-version: 0.3
+version: 0.5
 depends_on: [STO, ACC-AUTH, CHA]
 source: Yêu cầu DIS-01 trong chat 2026-09-25; chốt khi triển khai cùng ngày
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 ## 1. Mục tiêu & phạm vi
@@ -32,6 +32,7 @@ Ai mở trang cũng thấy như nhau, không cần tài khoản. Chủ trang đ�
 - BR-DIS-HOME-05: Đọc tiếp nhớ tối đa 6 truyện trên chính trình duyệt (`localStorage`), không gửi lên máy chủ. Truyện đã xóa, đã ẩn hoặc chương không còn công khai thì không hiện.
 - BR-DIS-HOME-06: HTML trang `/` do máy chủ render đã chứa tên truyện công khai.
 - BR-DIS-HOME-07: `/api/v1/home` có `Cache-Control: public, s-maxage=30` và ETag.
+- BR-DIS-HOME-08: API chưa trả lời, trả 5xx hoặc 429 (thường vì đang ngủ) thì trang chủ, tìm kiếm, danh sách, thể loại và trang truyện hiện "Đang mở kệ truyện", hỏi lại mỗi 3 giây và tự mở khi có nội dung. Không báo hết truyện hay không tìm thấy. Chỉ 404 mới là không tìm thấy.
 
 ## 4. Luồng & trạng thái
 Khách mở `/` → SSR gọi `GET /api/v1/home`. Trình duyệt tự dựng khối Đọc tiếp từ `localStorage`.
@@ -54,6 +55,7 @@ Dữ liệu seed nằm trong SQLite `apps/api` (truyện, chương, lượt đ�
 - [ ] Hiến pháp chưa có file điều khoản đã ban hành. Số điều trong bản thảo và trong yêu cầu vẫn lệch nhau.
 
 ## 8. Change log
+- 2026-12-31 v0.5 — Trang chờ khi máy chủ truyện đang thức dậy, thay màn hình "Chưa tải được kệ" không tự tải lại.
 - 2026-12-30 v0.4 — Bỏ độ tuổi và cổng 18+. Thể loại còn Cổ trang, Hiện đại. Nút Thêm thay bằng Góp ý.
 - 2026-12-30 v0.3 — Bỏ tài khoản người đọc: Đọc tiếp lưu trên thiết bị, nút Thêm có xác nhận 18+ và góp ý.
 - 2026-09-25 v0.1 — Nạp yêu cầu, chưa code.

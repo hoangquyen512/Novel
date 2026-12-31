@@ -1,3 +1,21 @@
+const waking = document.querySelector('[data-waking]');
+if (waking) {
+  const since = Date.now();
+  const check = async () => {
+    // Hỏi lại đúng trang đang mở: chỉ tải lại khi nó đã có nội dung, nên không bao giờ tải lại vòng vòng.
+    const html = await fetch(location.href, { cache: 'no-store' }).then((res) => (res.ok ? res.text() : ''), () => '');
+    if (html && !html.includes('data-waking')) {
+      location.reload();
+      return;
+    }
+    if (Date.now() - since > 90000) {
+      document.getElementById('wakingText').textContent = 'Kệ mở lâu hơn thường lệ. Trang vẫn đang thử, bạn cũng có thể quay lại sau vài phút.';
+    }
+    setTimeout(check, 3000);
+  };
+  setTimeout(check, 3000);
+}
+
 const form = document.querySelector('[data-testid="home-search-form"]');
 if (form) {
   form.addEventListener('submit', (event) => {

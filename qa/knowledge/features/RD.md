@@ -2,10 +2,10 @@
 id: RD
 name: Đọc truyện
 status: developing
-version: 0.1
+version: 0.2
 depends_on: [CHA, STO, DIS-HOME, ACC-AUTH]
 source: docs/superpowers/specs/2026-09-25-reading-design.md
-updated: 2026-09-25
+updated: 2026-12-31
 ---
 
 ## 1. Mục tiêu & phạm vi
@@ -26,6 +26,7 @@ Ngoài phạm vi: lịch sử đọc, bookmark câu, tải chương offline, đ�
 - BR-RD-03: Chương trước sau và mục lục đọc chỉ gồm chương published chưa xóa, xếp theo displayOrder.
 - BR-RD-04: Chưa có dòng tủ truyện mà đã có tiến độ thì vào nhóm reading. Người dùng đổi nhóm thì giữ. Chương published cuối đọc xong và nhóm đang reading thì chuyển finished.
 - BR-RD-06: Danh sách chương ở trang truyện chia nhóm 50 chương (trên 1000 chương thì 100), mở sẵn nhóm có chương đang đọc. Tìm theo số hoặc tên, không cần dấu. Tên chương không lặp lại số chương. Truyện mà chương nào cũng chỉ có số thì hiện ô số. Tắt JavaScript vẫn thấy đủ chương.
+- BR-RD-07: API đang ngủ hoặc mất mạng thì trang đọc hiện "Đang mở chương…", hỏi lại mỗi 3 giây rồi tự hiện chương. Lỗi 4xx mới báo không mở được chương.
 - BR-RD-POS-01: Mỗi khối paragraph, sceneBreak, image có id ULID cấp khi lưu. Sửa ít thì giữ id. Đoạn từ 10 ký tự, Jaccard dưới 0,5 thì id mới. Đoạn ngắn hơn 10 ký tự, lệch một ký tự thì id mới. Id trùng trong một lần lưu thì bản sau nhận id mới.
 - BR-RD-POS-02: Khôi phục đúng khối còn sống. Khối mất thì lấy khối còn sống có order_index lớn nhất nhưng không lớn hơn order_index đã lưu. Không còn khối phía trước thì khối đầu. Không báo lỗi.
 - BR-RD-POS-03: Đã đọc xong chương chỉ khi khối cuối nằm trong khung nhìn. Mở chương không đặt cờ này.
@@ -52,4 +53,5 @@ chapter_blocks là bản chiếu của id trong contentJson. reading_progress m�
 - [x] 2026-09-25: Bỏ đọc thành tiếng.
 
 ## 8. Change log
+- 2026-12-31 v0.2 — Trang đọc chờ máy chủ thức dậy thay vì báo lỗi (BR-RD-07).
 - 2026-09-25 v0.1 — Nạp từ đặc tả đã chốt.

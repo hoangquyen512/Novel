@@ -67,10 +67,30 @@
     if (target) $(id).href = storyUrl + '/chuong/' + encodeURIComponent(target.number);
   }
 
+  /** Lấy chương; máy chủ đang thức dậy hoặc mất mạng thì chờ rồi hỏi lại, không báo lỗi. */
+  async function fetchChapter() {
+    const path = '/stories/' + encodeURIComponent(slug) + '/chapters/' + encodeURIComponent(number);
+    const since = Date.now();
+    for (;;) {
+      try {
+        return await QinAuth.api(path);
+      } catch (error) {
+        if (error.status && error.status < 500 && error.status !== 429) throw error;
+      }
+      $('chapterTitle').textContent = 'Đang mở chương…';
+      $('waking').textContent =
+        Date.now() - since > 90000
+          ? 'Chương mở lâu hơn thường lệ. Trang vẫn đang thử, bạn kiểm tra lại mạng giúp nhé.'
+          : 'Kệ truyện đang khởi động, cần khoảng một phút. Chương sẽ tự hiện khi xong.';
+      $('waking').hidden = false;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  }
+
   $('back').href = $('list').href = storyUrl;
   (async () => {
     try {
-      const chapter = await QinAuth.api('/stories/' + encodeURIComponent(slug) + '/chapters/' + encodeURIComponent(number));
+      const chapter = await fetchChapter();
       const own = ownChapterTitle(chapter);
       const heading = 'Chương ' + chapter.number + (own ? ': ' + own : '');
       QinAuth.saveReading(slug, chapter.number);
@@ -87,6 +107,7 @@
       $('error').hidden = false;
       $('report').hidden = true;
     }
+    $('waking').hidden = true;
     $('chapterNav').hidden = false;
   })();
 })();

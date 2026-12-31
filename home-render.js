@@ -56,7 +56,7 @@ function genreLinks(genres, current) {
 }
 
 /** `current`: mục đang mở ở thanh dưới ('home' hoặc 'search'); `query`: chữ vừa tìm. */
-function pageShell({ title, main, notice, rootTestId, admin, current = '', query = '' }) {
+function pageShell({ title, main, rootTestId, admin, current = '', query = '' }) {
   const here = (name) => (current === name ? ' aria-current="page"' : '');
   return `<!DOCTYPE html>
 <html lang="vi" data-theme="light">
@@ -66,7 +66,7 @@ function pageShell({ title, main, notice, rootTestId, admin, current = '', query
   <title>${escapeHtml(title)}</title>
   <link rel="icon" href="/assets/favicon.png?v=2" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/shelf.css?v=14" />
+  <link rel="stylesheet" href="/assets/shelf.css?v=15" />
 </head>
 <body>
   <div class="app" data-testid="${rootTestId || 'shelf-page'}">
@@ -82,7 +82,6 @@ function pageShell({ title, main, notice, rootTestId, admin, current = '', query
       </nav>
     </header>
     <main>
-      ${notice || ''}
       ${main}
     </main>
     <nav class="dock" data-testid="bottom-nav" aria-label="Điều hướng">
@@ -92,19 +91,32 @@ function pageShell({ title, main, notice, rootTestId, admin, current = '', query
     </nav>
   </div>
   <script src="/account/auth.js?v=2"></script>
-  <script src="/assets/shelf.js?v=13"></script>
+  <script src="/assets/shelf.js?v=14"></script>
 </body>
 </html>`;
 }
 
+/** Máy chủ truyện đang thức dậy: shelf.js hỏi lại chính trang này rồi tự mở khi có nội dung. */
+function renderWakingPage({ admin, current, query } = {}) {
+  return pageShell({
+    title: 'Đang mở kệ truyện — QinComic',
+    rootTestId: 'waking-page',
+    admin,
+    current,
+    query,
+    main: `<section class="shelf-state" data-waking data-testid="shelf-waking" aria-labelledby="waking-title">
+        <img class="shelf-state-mark" src="/assets/brand/qincomic-logo.png?v=2" width="72" height="72" alt="" />
+        <h1 id="waking-title">Đang mở kệ truyện</h1>
+        <p id="wakingText" role="status">Lâu rồi mới có người ghé nên kệ cần khoảng một phút để mở. Trang sẽ tự hiện truyện khi xong.</p>
+        <div class="waking-bar" aria-hidden="true"></div>
+        <p class="shelf-state-actions"><a class="pill" href="">Tải lại ngay</a></p>
+        <noscript><meta http-equiv="refresh" content="10" /></noscript>
+      </section>`,
+  });
+}
+
 function renderHomePage(home, admin) {
-  const data = home || {
-    newStories: [],
-    trendingStories: [],
-    recentlyUpdated: [],
-    genres: [],
-    featuredBanners: [],
-  };
+  const data = home || {};
   const banners = (data.featuredBanners || [])
     .map(
       (banner) =>
@@ -122,7 +134,7 @@ function renderHomePage(home, admin) {
       : '',
   ].join('');
   const empty =
-    home && !rails.trim()
+    !rails.trim()
       ? `<section class="shelf-state" data-testid="home-empty" aria-labelledby="home-empty-title">
         <img class="shelf-state-mark" src="/assets/brand/qincomic-logo.png?v=2" width="72" height="72" alt="" />
         <h2 id="home-empty-title">Kệ còn trống</h2>
@@ -132,20 +144,9 @@ function renderHomePage(home, admin) {
         </p>
       </section>`
       : '';
-  const notice = home
-    ? ''
-    : `<section class="shelf-state shelf-state-error" data-testid="home-error" role="status" aria-labelledby="home-error-title">
-        <img class="shelf-state-mark" src="/assets/brand/qincomic-logo.png?v=2" width="72" height="72" alt="" />
-        <h2 id="home-error-title">Chưa tải được kệ</h2>
-        <p>Máy chủ đang khởi động lại. Trang sẽ tự thử lại sau vài giây.</p>
-        <p class="shelf-state-actions">
-          <a class="pill pill-primary" href="/" data-testid="home-error-retry">Thử lại</a>
-        </p>
-      </section>`;
   return pageShell({
     title: 'QinComic',
     current: 'home',
-    notice,
     rootTestId: 'home',
     admin,
     main: `<section class="block" id="continueSlot" hidden></section>${empty}${rails}`,
@@ -285,10 +286,14 @@ async function apiJson(axios, origin, path, cookieHeader) {
     validateStatus: () => true,
     timeout: 8000,
   });
-  return res.status === 200 ? res.data : null;
+  if (res.status === 200) return res.data;
+  // Render trả 502 ngay lập tức khi API đang ngủ: đó là "chưa sẵn sàng", không phải "không có truyện".
+  if (res.status >= 500 || res.status === 429) throw new Error(`API trả ${res.status} cho ${path}`);
+  return null;
 }
 
 module.exports = {
+  renderWakingPage,
   renderHomePage,
   renderListPage,
   renderStoryPage,

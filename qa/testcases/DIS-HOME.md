@@ -94,3 +94,30 @@ When goi khoi khong ton tai
 Then 400 VALIDATION_FAILED
 When goi tiep tuc doc chua dang nhap
 Then 401
+
+### TC-DIS-WAKE-001 · Trang chủ tự mở khi máy chủ thức dậy
+- br: BR-DIS-HOME-08
+- type: e2e
+- priority: P1
+- automation: auto
+- test_file: e2e/waking.spec.ts
+- status: active
+- steps: Hai lần hỏi đầu còn ngủ: thấy trang chờ. Lần sau có nội dung thì tự hiện kệ, sau đó không tải lại nữa.
+
+### TC-DIS-WAKE-002 · Trang truyện và tìm kiếm giữ đúng địa chỉ khi chờ
+- br: BR-DIS-HOME-08
+- type: e2e
+- priority: P1
+- automation: auto
+- test_file: e2e/waking.spec.ts
+- status: active
+- steps: Mở trang truyện và kết quả tìm lúc máy chủ ngủ: chờ rồi tự hiện đúng truyện, đúng từ đang tìm.
+
+### TC-DIS-WAKE-003 · API trả 502, 503, 429 hoặc không nối được
+- br: BR-DIS-HOME-08
+- type: api
+- priority: P1
+- automation: auto
+- test_file: proxy.test.js
+- status: active
+- steps: Mọi trang đều là trang chờ, không có "Không tìm thấy" hay "Kệ còn trống". API trả 404 thì báo không tìm thấy truyện.

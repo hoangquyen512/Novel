@@ -222,24 +222,25 @@ function requireAdminPage(req, res, next) {
   return res.redirect(302, `/admin?next=${encodeURIComponent(req.originalUrl)}`);
 }
 
-const { renderHomePage, renderListPage, renderStoryPage, loadHome, loadSection, loadSearch, loadGenre, loadStory } = require('./home-render');
+const { renderWakingPage, renderHomePage, renderListPage, renderStoryPage, loadHome, loadSection, loadSearch, loadGenre, loadStory } = require('./home-render');
 
 const isAdmin = (req) => Boolean(adminAuth.verify(req.headers.cookie));
 
 const SECTIONS = { moi: ['new', 'Truyện mới'], hot: ['trending', 'Truyện hot'], 'cap-nhat': ['recent', 'Mới cập nhật'] };
 
-/** API chưa trả lời, thường vì máy chủ miễn phí đang thức dậy (khoảng 1 phút): trang tự tải lại thay vì báo hết truyện. */
-function apiAsleep(res, tag, err) {
-  console.error(tag, err.message);
-  res.setHeader('Refresh', '10');
+/** API chưa trả lời, thường vì máy chủ miễn phí đang thức dậy (khoảng 1 phút): hiện trang chờ thay vì báo hết truyện. */
+function sendWaking(req, res, err, page = {}) {
+  console.error('[api]', err.message);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('html').send(renderWakingPage({ admin: isAdmin(req), ...page }));
 }
 
 app.get('/', async (req, res) => {
-  let home = null;
+  let home;
   try {
     home = await loadHome(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '');
   } catch (err) {
-    apiAsleep(res, '[home]', err);
+    return sendWaking(req, res, err, { current: 'home' });
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderHomePage(home, isAdmin(req)));
@@ -248,13 +249,13 @@ app.get('/', async (req, res) => {
 app.get('/tim-kiem', async (req, res) => {
   const query = String(req.query.q || '').trim();
   const cookie = req.headers.cookie || '';
-  let items = [];
+  let items;
   try {
     items = query
       ? await loadSearch(axios, IDENTITY_API_ORIGIN, cookie, query)
       : await loadSection(axios, IDENTITY_API_ORIGIN, cookie, 'new');
   } catch (err) {
-    apiAsleep(res, '[search]', err);
+    return sendWaking(req, res, err, { current: 'search', query });
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(
@@ -279,11 +280,11 @@ app.get('/kham-pha/:section', async (req, res) => {
     res.status(200).type('html').send(renderListPage({ title: 'Không có danh sách này', items: [], admin: isAdmin(req), empty: { title: 'Không có gì ở đây', text: 'Đường dẫn này không còn dùng nữa.' } }));
     return;
   }
-  let items = [];
+  let items;
   try {
     items = await loadSection(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', spec[0]);
   } catch (err) {
-    apiAsleep(res, '[section]', err);
+    return sendWaking(req, res, err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderListPage({
@@ -296,11 +297,11 @@ app.get('/kham-pha/:section', async (req, res) => {
 });
 
 app.get('/the-loai/:slug', async (req, res) => {
-  let genre = { name: '', genres: [], items: [] };
+  let genre;
   try {
     genre = await loadGenre(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
   } catch (err) {
-    apiAsleep(res, '[genre]', err);
+    return sendWaking(req, res, err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderListPage({
@@ -315,11 +316,11 @@ app.get('/the-loai/:slug', async (req, res) => {
 });
 
 app.get('/truyen/:slug', async (req, res) => {
-  let story = null;
+  let story;
   try {
     story = await loadStory(axios, IDENTITY_API_ORIGIN, req.headers.cookie || '', req.params.slug);
   } catch (err) {
-    apiAsleep(res, '[story]', err);
+    return sendWaking(req, res, err);
   }
   res.setHeader('Cache-Control', 'private, no-store');
   res.type('html').send(renderStoryPage(story, isAdmin(req)));
