@@ -189,3 +189,84 @@ test('joinSplitSyllables: không ghép hai câu, viết tắt, đuôi tệp, đ�
     assert.equal(C.joinSplitSyllables(text), text);
   }
 });
+
+/* ---------- Kiểm duyệt tên còn sót ---------- */
+
+function reviewOf(paragraphs, cong, thu, extra = {}) {
+  const chapters = [{ title: 'Chương 1', content: paragraphs.map((p) => `<p>${p}</p>`).join('') }];
+  const renamed = C.renameStory(chapters, {
+    cong: { old: cong, new: 'Vương Nhất Bác' },
+    thu: { old: thu, new: 'Tiêu Chiến' },
+    ...extra,
+  });
+  const levels = (marked = renamed.marked) =>
+    Object.fromEntries(C.findLeftovers(renamed, marked).map((item) => [item.phrase, item.level]));
+  const text = (marked = renamed.marked) => C.readStory(renamed, marked)[0].content.replace(/<\/p><p>/g, ' ').replace(/<\/?p>/g, '');
+  return { renamed, levels, text, find: () => C.findLeftovers(renamed, renamed.marked) };
+}
+
+test('kiểm duyệt: truyện đã đổi hết thì không báo gì, kể cả khi tên mới trùng họ cũ', () => {
+  const r = reviewOf(['Lăng Dạ Hàn gặp Vương Thần. Vương Thần gọi Tiểu Hàn.'], 'Lăng Dạ Hàn', 'Vương Thần');
+  assert.equal(r.text(), 'Vương Nhất Bác gặp Tiêu Chiến. Tiêu Chiến gọi Tiểu Bác.');
+  assert.deepEqual(r.levels(), {});
+});
+
+test('kiểm duyệt: thấy gọi tắt, viết hoa hết, thiếu dấu, gạch nối, dính liền và gõ sai', () => {
+  const r = reviewOf(
+    ['Lăng Dạ Hàn cười. Anh gọi Hàn ca. Đây là Hàn Nhi.', 'DẠ HÀN! Lang Da Han tới, Dạ-Hàn đi, còn DạHàn ở lại.', 'Lămg Dạ Hàn ngồi xuống.'],
+    'Lăng Dạ Hàn', 'Tiêu Thần');
+  assert.deepEqual(r.levels(), {
+    Hàn: 'sure', 'DẠ HÀN': 'sure', 'Lang Da Han': 'sure', 'Dạ-Hàn': 'sure', DạHàn: 'sure',
+  });
+  const upper = r.find().find((item) => item.phrase === 'DẠ HÀN');
+  assert.equal(upper.to, 'NHẤT BÁC');
+  assert.deepEqual(upper.samples, [{ chapter: 0, before: '', match: 'DẠ HÀN', after: '! Lang Da Han tới, Dạ-Hàn đi, còn DạHàn ở lại.' }]);
+  assert.equal(reviewOf(['Vương Lămg Uyên quay lại.'], 'Vương Lăng Uyên', 'Tiêu Thần').levels()['Vương Lămg Uyên'], 'sure');
+});
+
+test('kiểm duyệt: từ thường, tên riêng khác và tên gần giống chỉ để xem lại', () => {
+  const r = reviewOf(
+    ['Lăng Dạ Hàn cười. Lăng Dạ Hân tới.', 'Trong Tử Thần Điện, Tiêu Thần cúi đầu. “Thần tuân chỉ.” Các triều thần im lặng.'],
+    'Lăng Dạ Hàn', 'Tiêu Thần');
+  assert.deepEqual(r.levels(), { 'Dạ Hân': 'maybe', 'Tử Thần Điện': 'maybe', Thần: 'maybe' });
+});
+
+test('kiểm duyệt: không báo người nhà, tiếng "Dạ" đầu câu và cụm chủ trang đã giữ', () => {
+  const r = reviewOf(
+    ['Lăng Dạ Hàn và Lăng Dạ Vũ. Dạ, em nghe. “Dạ, vâng ạ.” Cậu dạ một tiếng. Lăng Uyên cười.'],
+    'Lăng Dạ Hàn', 'Tiêu Thần', { keep: ['Lăng Uyên'] });
+  assert.deepEqual(r.levels(), {});
+});
+
+test('đổi tiếp: chỉ đổi đúng chỗ đã liệt kê, bỏ đổi thì trở lại như cũ', () => {
+  const r = reviewOf(['Lăng Dạ Hàn tới. Hàn ca cười. Hàn Quốc rất lạnh. Gặp Hàn ca ở đó.'], 'Lăng Dạ Hàn', 'Tiêu Thần');
+  const { marked, applied } = C.fixStory(r.renamed, [{ phrase: 'Hàn', to: 'Bác' }]);
+  assert.equal(r.text(marked), 'Vương Nhất Bác tới. Bác ca cười. Hàn Quốc rất lạnh. Gặp Bác ca ở đó.');
+  assert.equal(applied[0].count, 2);
+  assert.deepEqual(r.levels(marked), {});
+  assert.match(r.text(C.fixStory(r.renamed, []).marked), /Hàn ca cười/);
+});
+
+test('đổi tiếp: cụm tự nhập khớp cả chữ đã đổi, không phá tên mới và theo đúng thứ tự', () => {
+  const r = reviewOf(['Lăng Dạ Hàn tới. Lăng Uyên cười. A Ngốc ngủ. Hàn ca.'], 'Lăng Dạ Hàn', 'Tiêu Thần');
+  const { marked, applied } = C.fixStory(r.renamed, [
+    { phrase: 'Vương Uyên', to: 'Lăng Uyên', typed: true },
+    { phrase: 'A Ngốc', to: 'A Chiến', typed: true },
+    { phrase: 'Bác', to: 'Chú', typed: true },
+    { phrase: 'Hàn', to: 'Bác' },
+    { phrase: 'Bác ca', to: 'Bác ca ca', typed: true },
+  ]);
+  assert.equal(r.text(marked), 'Vương Nhất Bác tới. Lăng Uyên cười. A Chiến ngủ. Bác ca ca.');
+  assert.deepEqual(applied.map((fix) => fix.count), [1, 1, 0, 1, 1]);
+});
+
+test('renameStory đổi giống hệt applyReplacementsToText từng chương', () => {
+  const options = { cong: { old: 'Lăng Dạ Hàn', new: 'Vương Nhất Bác' }, thu: { old: 'Tiêu Thần', new: 'Tiêu Chiến' } };
+  const chapters = STORY.split('\n').map((line, i) => ({ title: `Chương ${i + 1}: ${line.slice(0, 11)}`, content: `<p>${line}</p>` }));
+  const context = C.analyzeStory(chapters.map((ch) => `${ch.title}\n${ch.content}`).join('\n'), options);
+  const renamed = C.renameStory(chapters, options);
+  assert.deepEqual(C.readStory(renamed, renamed.marked), chapters.map((ch) => ({
+    title: C.applyReplacementsToText(ch.title, { ...options, context }).text,
+    content: C.applyReplacementsToText(ch.content, { ...options, context }).text,
+  })));
+});

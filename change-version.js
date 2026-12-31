@@ -59,6 +59,7 @@
         }
         return tokens.get(value);
       },
+      tokenOf: (value) => tokens.get(value) || '',
       restore(out) {
         return out.replace(/[\ue000-\uf8ff]/g, (c) => (values.has(c) ? values.get(c) : c));
       },
@@ -91,8 +92,8 @@
   function isSentenceStart(text, pos) {
     let i = pos - 1;
     let quoted = false;
-    while (i >= 0 && /[\s“”"‘’'«(\[*_]/.test(text[i])) {
-      if (/[“"‘'«]/.test(text[i])) quoted = true;
+    while (i >= 0 && /[\s“”"‘’'«(\[*_【「『《]/.test(text[i])) {
+      if (/[“"‘'«【「『《]/.test(text[i])) quoted = true;
       i -= 1;
     }
     return i < 0 || quoted || /[.!?…:;>—–-]/.test(text[i]);
@@ -708,7 +709,7 @@
   /**
    * Thứ tự: cụm giữ nguyên → họ tên đầy đủ → tên + danh xưng → họ còn lại.
    * `options.context` (từ analyzeStory) nên tính trên cả truyện; thiếu thì khảo sát chính đoạn này.
-   * `options.keep`: danh sách cụm không được đổi.
+   * `options.keep`: danh sách cụm không được đổi. `options.vault`: dùng chung ký hiệu cho cả truyện.
    */
   function applyReplacementsToText(input, options) {
     const stats = [];
@@ -725,7 +726,7 @@
 
     const roles = getRoles(options);
     const context = options.context || analyzeStory(text, options);
-    const vault = createVault(text);
+    const vault = options.vault || createVault(text);
 
     function run(oldS, newS, type, accept) {
       if (!oldS || !newS || oldS === newS) return;
@@ -787,7 +788,359 @@
       if (cnt > 0) remaining.push({ s: r.oldS, cnt, label: r.type === 'cong' ? 'Công' : 'Thụ' });
     }
 
-    return { text: vault.restore(text), stats, totalByType, remaining, skipped };
+    return { text: vault.restore(text), marked: text, stats, totalByType, remaining, skipped };
+  }
+
+  /* ---------- Kiểm duyệt: tìm tên gốc còn sót sau khi đổi ---------- */
+
+  const foldCache = new Map();
+  /** Bỏ dấu, bỏ hoa thường; cả truyện chỉ có vài nghìn từ khác nhau nên nhớ lại kết quả. */
+  function foldWord(word) {
+    if (!foldCache.has(word)) foldCache.set(word, stripAccents(word));
+    return foldCache.get(word);
+  }
+
+  const lower = (word) => word.toLowerCase();
+  // "Uyên Nhi", "Hàn Ca": chữ viết hoa phía sau là tiếng gọi, không phải tên người khác.
+  const CALL_WORDS = new Set(['Nhi', 'Ca', 'Huynh', 'Đệ', 'Tỷ', 'Tỉ', 'Muội', 'Lang', 'Khanh', 'Tổng', 'Thiếu']);
+
+  const isUpper = (text) => text.length > 1 && text === text.toUpperCase() && text !== text.toLowerCase();
+  const sameCase = (phrase, name) => (isUpper(phrase) ? name.toUpperCase() : name);
+
+  function getReviewRoles(options) {
+    return getRoles(options)
+      .filter((role) => role.old !== role.new)
+      .map((role) => {
+        const syllables = role.old.split(' ');
+        const newGiven = getGivenName(role.new) || role.new;
+        return {
+          type: role.type,
+          syllables,
+          folds: syllables.map(foldWord),
+          newName: role.new,
+          newGiven,
+          newSurname: getSurname(role.new),
+          // Gọi tắt bằng một chữ: "Hàn ca" → "Bác ca"
+          newCall: newGiven.split(' ').pop(),
+        };
+      });
+  }
+
+  /**
+   * Đổi tên cả truyện. Chỗ đã đổi được giữ dưới dạng ký hiệu trong `marked` để bước kiểm duyệt
+   * phân biệt được tên mới với tên gốc còn sót, kể cả khi hai bên trùng họ.
+   */
+  function renameStory(chapters, options) {
+    const fullText = chapters.map((ch) => `${ch.title}\n${ch.content}`).join('\n').normalize('NFC');
+    const context = analyzeStory(fullText, options);
+    const vault = createVault(fullText);
+    const results = [];
+    const marked = chapters.map((ch) => {
+      const part = {};
+      for (const field of ['title', 'content']) {
+        const result = applyReplacementsToText(ch[field], { ...options, context, vault });
+        part[field] = result.marked;
+        results.push(result);
+      }
+      return part;
+    });
+    return { marked, vault, context, results, roles: getReviewRoles(options), profiles: null };
+  }
+
+  /** Trả các chương về chữ bình thường để đăng hoặc xuất file. */
+  function readStory(renamed, marked) {
+    return marked.map((part) => ({
+      title: renamed.vault.restore(part.title),
+      content: renamed.vault.restore(part.content),
+    }));
+  }
+
+  function getProfile(renamed, syllable) {
+    if (!renamed.profiles) {
+      renamed.profiles = new Map();
+      renamed.markedText = renamed.marked.map((part) => `${part.title}\n${part.content}`).join('\n');
+    }
+    if (!renamed.profiles.has(syllable)) {
+      const text = renamed.markedText;
+      let alone = 0;
+      let inOthers = 0;
+      for (const m of text.matchAll(phraseRegex(syllable))) {
+        const pos = m.index + m[1].length;
+        const next = wordAfter(text, pos + syllable.length);
+        const before = wordBefore(text, pos);
+        const isOther = (isCapitalized(next) && next !== syllable && !CALL_WORDS.has(next))
+          || (before && isCapitalized(before.word) && before.word !== syllable && !TITLE_WORDS.has(before.word)
+            && !isSentenceStart(text, before.pos));
+        if (isOther) inOthers += 1;
+        else if (!isSentenceStart(text, pos)) alone += 1;
+      }
+      renamed.profiles.set(syllable, { ...profileSyllable(text, syllable), sharedWithOthers: inOthers > alone * 0.25 });
+    }
+    return renamed.profiles.get(syllable);
+  }
+
+  const NAME_GAP = /^[ \u00a0_.·•-]$/;
+
+  /** Hai chữ trở lên của tên gốc: viết hoa/thường khác, thiếu dấu, có gạch nối hoặc sai dấu. */
+  function matchSpelling(text, words, i, role) {
+    const total = role.syllables.length;
+    for (let length = Math.min(total, words.length - i); length >= 2; length--) {
+      for (let from = 0; from + length <= total; from++) {
+        let same = true;
+        for (let k = 0; same && k < length; k++) {
+          same = foldWord(words[i + k].word) === role.folds[from + k]
+            && (k === 0 || NAME_GAP.test(text.slice(words[i + k - 1].end, words[i + k].start)));
+        }
+        if (!same) continue;
+        // "Lăng Dạ Vũ" là người khác, không phải "Lăng Dạ Hàn" viết thiếu.
+        const next = wordAfter(text, words[i + length - 1].end);
+        if (from + length < total && isCapitalized(next) && !CALL_WORDS.has(next)) continue;
+        const run = words.slice(i, i + length).map((w) => w.word);
+        const caps = run.every(isCapitalized);
+        const whole = length === total && total >= 3;
+        const accents = run.every((w, k) => lower(w) === lower(role.syllables[from + k]));
+        const bare = run.every((w) => foldWord(w) === w.toLowerCase());
+        let level = '';
+        let reason = 'spelling';
+        if (accents || bare) level = caps || whole ? 'sure' : accents ? 'maybe' : '';
+        else if (caps || whole) [level, reason] = ['maybe', 'typo'];
+        if (!level) continue;
+        if (level === 'maybe' && reason === 'spelling') reason = 'common';
+        return { last: i + length - 1, to: from === 0 ? role.newName : role.newGiven, level, reason };
+      }
+    }
+    return null;
+  }
+
+  /** Viết dính liền: "DạHàn". */
+  function matchJoined(word, role) {
+    const total = role.syllables.length;
+    if (!isCapitalized(word) || word.length < 4) return null;
+    for (let length = total; length >= 2; length--) {
+      for (let from = 0; from + length <= total; from++) {
+        if (foldWord(word) !== role.folds.slice(from, from + length).join('')) continue;
+        const accents = lower(word) === lower(role.syllables.slice(from, from + length).join(''));
+        if (!accents && !/\p{Ll}\p{Lu}/u.test(word)) continue;
+        return { to: from === 0 ? role.newName : role.newGiven, level: 'sure', reason: 'spelling' };
+      }
+    }
+    return null;
+  }
+
+  /** Lệch đúng một chữ cái so với tên gốc: có thể gõ sai, cũng có thể là người khác. */
+  function matchTypo(text, words, i, role) {
+    const total = role.syllables.length;
+    for (const from of [0, 1]) {
+      const length = total - from;
+      if (length < 2 || i + length > words.length) continue;
+      if (total === 2 && role.folds[1].length < 4) continue;
+      let ok = true;
+      let exact = false;
+      for (let k = 0; ok && k < length; k++) {
+        const w = words[i + k];
+        ok = isCapitalized(w.word) && (k === 0 || text.slice(words[i + k - 1].end, w.start) === ' ');
+        exact = exact || w.word === role.syllables[from + k];
+      }
+      if (!ok || !exact) continue;
+      const run = words.slice(i, i + length).map((w) => foldWord(w.word)).join(' ');
+      if (editDistance(run, role.folds.slice(from).join(' ')) !== 1) continue;
+      // "Lămg" không phải chữ tiếng Việt: chắc chắn gõ sai, không phải tên người khác.
+      const broken = words.slice(i, i + length).some((w) => !isVietnameseSyllable(w.word));
+      return { last: i + length - 1, to: from === 0 ? role.newName : role.newGiven, level: broken ? 'sure' : 'maybe', reason: broken ? 'broken' : 'typo' };
+    }
+    return null;
+  }
+
+  /** Một chữ đứng riêng: gọi tắt ("Hàn ca"), họ còn sót, hoặc chữ đã cố ý giữ ("Tử Thần Điện"). */
+  function matchSyllable(text, words, i, role, renamed, minStart) {
+    const { word, start } = words[i];
+    if (!isCapitalized(word)) return null;
+    const total = role.syllables.length;
+    const at = role.syllables.findIndex((s, k) =>
+      lower(s) === lower(word) && !(k === 0 && total > 1 && s === role.newSurname));
+    if (at < 0) return null;
+
+    const spaced = (k) => words[k + 1] && text.slice(words[k].end, words[k + 1].start) === ' ';
+    const before = i > 0 && spaced(i - 1) ? words[i - 1] : null;
+    const inside = before && isCapitalized(before.word) && !TITLE_WORDS.has(before.word)
+      && !isSentenceStart(text, before.start);
+    let last = i;
+    while (last < i + 2 && spaced(last) && isCapitalized(words[last + 1].word)) last += 1;
+    if (at > 0 && last > i && CALL_WORDS.has(words[i + 1].word)) last = i;
+
+    if (at > 0 && total > 2) {
+      if (last === i + 1 && words[last].word === word) {
+        return { last, to: `${role.newCall} ${role.newCall}`, level: 'sure', reason: 'short' };
+      }
+      // "Hàn Phong", "Thanh Hàn" là người khác, không phải tên gốc còn sót.
+      if (inside || last > i) return null;
+      const profile = getProfile(renamed, role.syllables[at]);
+      const next = wordAfter(text, words[i].end);
+      if (isSentenceStart(text, start) && !sentenceStartIsName(profile, next)) return null;
+      return { last, to: role.newCall, level: profile.sharedWithOthers ? 'maybe' : 'sure', reason: 'short' };
+    }
+
+    const to = total === 1 ? role.newName : at === 0 ? role.newSurname : role.newGiven;
+    const first = inside && before.start >= minStart ? before.start : start;
+    return {
+      last,
+      first,
+      to: text.slice(first, start) + sameCase(word, to) + text.slice(words[i].end, words[last].end),
+      level: 'maybe',
+      reason: first < start || last > i ? 'inside' : 'common',
+      cased: true,
+    };
+  }
+
+  /** Gọi `visit` cho từng chỗ còn sót, theo thứ tự trong đoạn chữ đã đổi. */
+  function scanLeftovers(text, renamed, visit) {
+    const { roles, vault } = renamed;
+    if (!roles.length) return;
+    const words = [];
+    for (const m of text.matchAll(/<\/?[a-z][^>]{0,300}>|\p{L}[\p{L}\p{M}]*/giu)) {
+      if (m[0][0] !== '<') words.push({ word: m[0], start: m.index, end: m.index + m[0].length });
+    }
+    const known = new Set(roles.flatMap((role) => role.folds));
+    let minStart = 0;
+    for (let i = 0; i < words.length; i++) {
+      const { word, start } = words[i];
+      const starts = known.has(foldWord(word));
+      let hit = null;
+      for (const role of roles) {
+        const found = (starts && matchSpelling(text, words, i, role)) || matchJoined(word, role);
+        if (found && (!hit || (found.last ?? i) > (hit.last ?? i))) hit = found;
+      }
+      // "Hàn Trọng" viết thành "Hàn trọng" hay "Hàn Trong": họ đã đổi, phần tên còn lại.
+      const renamedSurname = starts && text[start - 1] === ' ' ? vault.restore(text[start - 2] || '') : '';
+      for (const role of roles) {
+        if (renamedSurname !== role.newSurname) continue;
+        if (hit && hit.reason === 'common') hit = { ...hit, level: 'sure', reason: 'spelling' };
+        if (hit || role.syllables.length !== 2 || foldWord(word) !== role.folds[1] || word === role.syllables[1]) continue;
+        const accents = lower(word) === lower(role.syllables[1]);
+        if (accents || isCapitalized(word)) hit = { to: role.newGiven, level: 'maybe', reason: accents ? 'spelling' : 'typo' };
+      }
+      if (!hit && isCapitalized(word)) {
+        for (const role of roles) {
+          hit = hit || matchTypo(text, words, i, role);
+        }
+        for (const role of roles) {
+          if (!hit && starts) hit = matchSyllable(text, words, i, role, renamed, minStart);
+        }
+      }
+      if (!hit) continue;
+      const last = hit.last ?? i;
+      const from = hit.first ?? start;
+      const end = words[last].end;
+      const phrase = text.slice(from, end);
+      visit({ start: from, end, phrase, to: hit.cased ? hit.to : sameCase(phrase, hit.to), level: hit.level, reason: hit.reason });
+      minStart = end;
+      i = last;
+    }
+  }
+
+  /** Cụm tự nhập có thể gồm cả chữ đã đổi: "Vương Uyên" khớp với ký hiệu của "Vương" + "Uyên". */
+  function typedPhraseRegex(phrase, vault) {
+    const words = phrase.split(' ');
+    const forms = [];
+    const build = (at, done) => {
+      if (at === words.length) return forms.push(done.join(' '));
+      for (let end = words.length; end > at; end--) {
+        const token = vault.tokenOf(words.slice(at, end).join(' '));
+        if (token) build(end, [...done, token]);
+      }
+      return build(at + 1, [...done, esc(words[at])]);
+    };
+    build(0, []);
+    return new RegExp(`(^|[^${VI}])(?:${forms.join('|')})(?=[^${VI}]|$)`, 'g');
+  }
+
+  function fixTyped(text, fix, regex, vault) {
+    return text.replace(regex, (m, pre) => {
+      fix.count += 1;
+      return pre + vault.put(fix.to);
+    });
+  }
+
+  function fixListed(input, listed, renamed) {
+    let text = input;
+    // Đổi một chỗ có thể làm lộ ra chỗ bên cạnh nên soát lại vài lượt.
+    for (let changed = true, pass = 0; changed && pass < 4; pass++) {
+      changed = false;
+      let out = '';
+      let from = 0;
+      scanLeftovers(text, renamed, (spot) => {
+        const fix = listed.get(spot.phrase);
+        if (!fix) return;
+        fix.count += 1;
+        changed = true;
+        out += text.slice(from, spot.start) + renamed.vault.put(fix.to);
+        from = spot.end;
+      });
+      if (changed) text = out + text.slice(from);
+    }
+    return text;
+  }
+
+  /**
+   * Đổi tiếp những cụm chủ trang đã chọn, theo đúng thứ tự: [{ phrase, to, typed? }].
+   * `typed`: cụm tự nhập, đổi mọi chỗ; còn lại chỉ đổi đúng những chỗ mà bước kiểm duyệt đã liệt kê.
+   */
+  function fixStory(renamed, fixes, start = renamed.marked) {
+    const applied = fixes.map((fix) => ({ ...fix, phrase: normalizeName(fix.phrase), to: normalizeName(fix.to), count: 0 }));
+    let marked = start;
+    const everyPart = (change) => {
+      marked = marked.map((part) => ({ title: change(part.title), content: change(part.content) }));
+    };
+    for (let i = 0; i < applied.length; i++) {
+      if (applied[i].typed) {
+        const regex = typedPhraseRegex(applied[i].phrase, renamed.vault);
+        everyPart((text) => fixTyped(text, applied[i], regex, renamed.vault));
+        continue;
+      }
+      const listed = new Map();
+      for (; i < applied.length && !applied[i].typed; i++) listed.set(applied[i].phrase, applied[i]);
+      i -= 1;
+      everyPart((text) => fixListed(text, listed, renamed));
+    }
+    return { marked, applied };
+  }
+
+  const ENTITIES = { '&quot;': '"', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&amp;': '&' };
+  const plainSample = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&(?:quot|lt|gt|nbsp|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, ' ');
+
+  /** Câu chứa chỗ còn sót, cắt gọn ở ranh giới từ và không lấn sang đoạn khác. */
+  function sampleAround(text, spot, restore) {
+    const REACH = 70;
+    const left = text.slice(Math.max(0, spot.start - REACH), spot.start).split(/<\/?p[^>]*>|\n/i).pop();
+    const right = text.slice(spot.end, spot.end + REACH).split(/<\/?p[^>]*>|\n/i)[0];
+    const before = left.length === REACH ? `…${left.replace(/^\S*\s/, '')}` : left;
+    const after = right.length === REACH ? `${right.replace(/\s\S*$/, '')}…` : right;
+    return { before: plainSample(restore(before)).trimStart(), match: spot.phrase, after: plainSample(restore(after)).trimEnd() };
+  }
+
+  /**
+   * Danh sách tên gốc còn sót, gom theo cách viết.
+   * level 'sure': gần như chắc là tên gốc; 'maybe': có thể là từ thường hoặc tên người khác.
+   */
+  function findLeftovers(renamed, marked, maxSamples = 3) {
+    const found = new Map();
+    marked.forEach((part, chapter) => {
+      for (const field of ['title', 'content']) {
+        scanLeftovers(part[field], renamed, (spot) => {
+          let item = found.get(spot.phrase);
+          if (!item) {
+            item = { phrase: spot.phrase, to: spot.to, level: spot.level, reason: spot.reason, count: 0, samples: [] };
+            found.set(spot.phrase, item);
+          }
+          item.count += 1;
+          if (spot.level === 'sure' && item.level !== 'sure') Object.assign(item, { level: 'sure', reason: spot.reason, to: spot.to });
+          if (item.samples.length < maxSamples) {
+            item.samples.push({ chapter, ...sampleAround(part[field], spot, renamed.vault.restore) });
+          }
+        });
+      }
+    });
+    return [...found.values()].sort((a, b) => (a.level === b.level ? b.count - a.count : a.level === 'sure' ? -1 : 1));
   }
 
   global.ChangeVersion = {
@@ -797,6 +1150,10 @@
     createDefaultCenList,
     applyReplacementsToText,
     analyzeStory,
+    renameStory,
+    fixStory,
+    findLeftovers,
+    readStory,
     resolveName,
     normalizeName,
     restoreObfuscatedWords,

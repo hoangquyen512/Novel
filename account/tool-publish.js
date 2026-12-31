@@ -1,17 +1,35 @@
-/** Phần "Đăng lên trang" ở trang Đổi ver: đổi tên xong thì gửi thẳng các chương lên, không cần tạo file. */
+/** Bước 3 ở trang Đổi ver: gửi thẳng các chương đã đổi tên lên trang, không cần tạo file. */
 (function (global) {
-  const { count, detail } = Owner;
+  const { esc, count, detail } = Owner;
   const $ = (id) => document.getElementById(id);
   let ready = false;
   let loading = null;
-  let cover = null;
+  let filled = '';
+  let titleHint = '';
+  /** Truyện đang chờ đăng: { story, version, getChapters, lock }. Rỗng khi chưa đổi ver hoặc tên vừa sửa. */
+  let draft = null;
+  /** Lần đăng chưa có câu trả lời: gửi lại cùng mã thì truyện không bị đăng hai lần. */
+  let pending = null;
 
   function showNote(message) {
     $('publishNote').textContent = message;
     $('publishNote').hidden = !message;
   }
 
-  /** Nối với phần đăng truyện. Chưa nối được thì trang vẫn đổi ver và tải HTML như cũ. */
+  function showError(message, field) {
+    $('alertPublish').textContent = message;
+    $('alertPublish').className = message ? 'alert error' : 'alert';
+    if (field) field.focus();
+  }
+
+  function updateButton() {
+    $('publishFields').hidden = !ready;
+    $('btnPublish').hidden = !ready;
+    $('btnPublish').disabled = !draft;
+    $('btnPublish').textContent = pending ? 'Đăng lại' : draft && draft.story.publishedSlug ? 'Cập nhật truyện' : 'Đăng truyện';
+  }
+
+  /** Nối với phần đăng truyện. Chưa nối được thì vẫn đổi ver và tải HTML như thường. */
   function connect() {
     if (ready) return Promise.resolve();
     loading ||= (async () => {
@@ -22,25 +40,44 @@
         ready = true;
         showNote('');
       } catch (error) {
-        showNote('Chưa nối được với phần đăng truyện: ' + detail(error) + ' Bạn vẫn đổi ver và tải HTML được.');
+        showNote('Chưa nối được với phần đăng truyện: ' + detail(error) + ' Bạn vẫn tải file HTML được. Mở lại bước này để thử lại.');
       }
-      $('publishAfter').disabled = !ready;
-      $('publishAfter').checked = ready;
-      $('publishFields').hidden = !ready;
+      updateButton();
       loading = null;
     })();
     return loading;
   }
 
-  const wanted = () => ready && $('publishAfter').checked;
-
-  /** Điền sẵn theo truyện vừa tải. */
-  function fill(title) {
-    $('publishTitle').value = String(title || '').slice(0, 100);
-    $('publishGenre').value = '';
+  /** Bắt đầu với truyện khác: xóa thông tin của truyện trước. */
+  function reset() {
+    draft = null;
+    pending = null;
+    filled = '';
+    for (const id of ['publishTitle', 'publishGenre', 'publishSummary']) $(id).value = '';
     $('publishStatus').value = 'ongoing';
-    $('publishSummary').value = '';
-    if (cover) cover.clear();
+    cover.clear();
+    $('publishResult').replaceChildren();
+    showError('');
+    updateButton();
+  }
+
+  /** Tên truyện còn chứa tên gốc thì gợi ý tên đã đổi, không tự sửa. */
+  function updateTitleHint() {
+    const show = Boolean(draft && titleHint && $('publishTitle').value.trim() === draft.story.title.trim());
+    $('publishTitleHint').hidden = !show;
+    if (show) $('btnUseTitle').textContent = 'Dùng “' + titleHint + '”';
+  }
+
+  /** Đặt nội dung chờ đăng. Tên truyện chỉ được điền sẵn khi chủ trang chưa tự sửa. */
+  function setDraft(next, renamedTitle) {
+    draft = next;
+    if (draft && $('publishTitle').value === filled) {
+      filled = draft.story.title.slice(0, 100);
+      $('publishTitle').value = filled;
+    }
+    titleHint = draft && renamedTitle !== draft.story.title ? renamedTitle.slice(0, 100) : '';
+    updateTitleHint();
+    updateButton();
   }
 
   /** Trả về [lời nhắc, ô cần sửa] khi còn thiếu thông tin. */
@@ -56,23 +93,26 @@
     return new Response(json.stream().pipeThrough(new CompressionStream('gzip'))).blob();
   }
 
-  /** `slug`: truyện đã đăng từ lần đổi trước, để thay nội dung thay vì tạo truyện thứ hai. */
-  async function send({ chapters, slug, key }) {
+  const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+  /** `slug`: truyện đã đăng từ lần trước, để thay nội dung thay vì tạo truyện thứ hai. */
+  async function send() {
+    const image = $('publishCover').files[0];
+    const meta = JSON.stringify({
+      title: $('publishTitle').value.trim(),
+      summary: $('publishSummary').value.trim(),
+      primaryGenreId: $('publishGenre').value,
+      status: $('publishStatus').value,
+      slug: draft.story.publishedSlug || undefined,
+    });
+    const content = [draft.version, meta, image && [image.name, image.size, image.lastModified]].join('|');
+    if (!pending || pending.content !== content) pending = { content, key: newKey() };
     const body = new FormData();
-    body.set(
-      'meta',
-      JSON.stringify({
-        title: $('publishTitle').value.trim(),
-        summary: $('publishSummary').value.trim(),
-        primaryGenreId: $('publishGenre').value,
-        status: $('publishStatus').value,
-        slug: slug || undefined,
-      }),
-    );
-    body.set('content', await pack(chapters), 'chuong.json');
-    if ($('publishCover').files[0]) body.set('cover', $('publishCover').files[0]);
+    body.set('meta', meta);
+    body.set('content', await pack(draft.getChapters()), 'chuong.json');
+    if (image) body.set('cover', image);
     await QinAuth.ensureCsrf();
-    return QinAuth.api('/publishing/text', { method: 'POST', body, headers: { 'Idempotency-Key': key } });
+    return QinAuth.api('/publishing/text', { method: 'POST', body, headers: { 'Idempotency-Key': pending.key } });
   }
 
   /** Những điều cần biết sau khi đăng, mỗi dòng một ý. */
@@ -87,10 +127,57 @@
     return lines;
   }
 
-  $('publishAfter').addEventListener('change', () => {
-    $('publishFields').hidden = !$('publishAfter').checked;
-  });
-  cover = Owner.setupCover({ input: $('publishCover'), preview: $('publishCoverPreview'), label: $('publishCoverLabel'), onError: showNote });
+  function draw(type, title, lines, links = '') {
+    $('publishResult').innerHTML = `<div class="alert ${type}"><strong>${esc(title)}</strong>${lines.map((line) => `<div>${esc(line)}</div>`).join('')}</div>${links}`;
+    $('publishResult').focus();
+    $('publishResult').scrollIntoView({ block: 'nearest' });
+  }
 
-  global.ToolPublish = { connect, wanted, fill, problem, send, notes };
+  async function publish() {
+    const missing = problem();
+    if (missing) return showError(...missing);
+    showError('');
+    const { story, lock } = draft;
+    const updating = Boolean(story.publishedSlug);
+    lock(true);
+    $('btnPublish').textContent = 'Đang đăng… Đừng đóng trang';
+    $('publishResult').innerHTML = '<div class="status" role="status">Đang gửi các chương lên trang. Truyện dài có thể mất khoảng một phút.</div>';
+    try {
+      const result = await send();
+      pending = null;
+      story.publishedSlug = result.slug;
+      const slug = encodeURIComponent(result.slug);
+      draw('success', `${updating ? 'Đã cập nhật' : 'Đã đăng'} “${result.title}”`, notes(result), `<div class="row publish-actions">
+        <a class="btn btn-primary" href="/truyen/${slug}" data-testid="tool-publish-read">Xem truyện</a>
+        <a class="btn btn-ghost" href="/sang-tac/${slug}" data-testid="tool-publish-edit">Bìa và chương</a>
+      </div>`);
+    } catch (error) {
+      // Truyện đăng lần trước đã bị xóa: lần bấm sau đăng thành truyện mới.
+      const gone = updating && error.status === 404;
+      if (gone) delete story.publishedSlug;
+      // Máy chủ từ chối thì chưa có gì được đăng; mất kết nối thì có thể đã đăng xong.
+      const unsure = !error.status || error.status >= 500;
+      if (!unsure) pending = null;
+      draw('error', 'Chưa đăng được', [
+        gone ? 'Truyện đăng lần trước không còn nữa. Bấm Đăng truyện để đăng thành truyện mới.' : detail(error),
+        ...(unsure ? ['Bấm Đăng lại để thử tiếp, truyện không bị đăng hai lần.'] : []),
+      ]);
+    } finally {
+      lock(false);
+      updateButton();
+    }
+    return undefined;
+  }
+
+  const cover = Owner.setupCover({ input: $('publishCover'), preview: $('publishCoverPreview'), label: $('publishCoverLabel'), onError: showError });
+  $('btnPublish').addEventListener('click', publish);
+  $('publishTitle').addEventListener('input', updateTitleHint);
+  $('btnUseTitle').addEventListener('click', () => {
+    $('publishTitle').value = titleHint;
+    updateTitleHint();
+    $('publishTitle').focus();
+  });
+  updateButton();
+
+  global.ToolPublish = { connect, reset, setDraft };
 })(window);

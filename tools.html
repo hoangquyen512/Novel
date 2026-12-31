@@ -37,11 +37,36 @@
 
     .container { max-width: 48rem; }
 
-    .publish-box { margin: 18px 0; padding-top: 18px; border-top: 1px solid var(--line); }
-    .publish-box .checkbox { margin-bottom: 10px; }
-    .publish-box > .hint { margin-bottom: 10px; }
-    .publish-actions { margin: 12px 0 16px; }
+    .hint .btn-link, .file-ready .btn-link { min-height: 44px; margin: 0; color: inherit; font-weight: 600; }
+    .publish-actions { margin: 12px 0 4px; }
+    #publishResult:focus { outline: none; }
     #publishResult .alert strong { display: block; }
+    #panelPublish .btn-p { margin-top: 14px; }
+    .version-next { margin-top: 16px; }
+
+    .review-box h2 { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+    .review-box h2:focus { outline: none; }
+    .review-box h2 { scroll-margin-top: 12px; }
+    .review-box h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+    .review-list, .review-samples, .review-applied { padding: 0; list-style: none; }
+    .review-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 0 16px; align-items: center; padding: 10px 0 14px; border-top: 1px solid var(--line); }
+    .review-list > .review-row:first-child { border-top: 0; }
+    .review-row > * { margin: 0; }
+    .review-row > .hint, .review-samples { grid-column: 1 / -1; }
+    .review-row .checkbox { color: var(--ink); font-weight: 400; overflow-wrap: anywhere; }
+    .review-row .field { display: flex; gap: 10px; align-items: center; }
+    .review-row .field label { flex: none; margin: 0; }
+    .review-samples { display: grid; gap: 4px; margin-top: 6px; font-size: 0.88rem; line-height: 1.6; overflow-wrap: anywhere; }
+    .review-samples span { color: var(--muted); }
+    .review-samples span::after { content: ":"; }
+    .review-samples mark { padding: 0 2px; border-radius: 4px; background: rgba(255, 122, 50, 0.28); color: inherit; font-weight: 600; }
+    /* Danh sách dài: nút đổi tiếp luôn trong tầm nhìn */
+    .review-box .btn-p:enabled { position: sticky; bottom: 12px; z-index: 1; box-shadow: var(--shadow); }
+    .review-typed { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-end; }
+    .review-typed .field { flex: 1 1 12rem; }
+    .review-typed .btn { margin-bottom: 1rem; }
+    .review-applied li { font-size: 0.92rem; }
+    .review-applied .btn-link { min-height: 44px; margin: 0; padding: 0 8px; }
 
     .steps {
       display: flex;
@@ -79,6 +104,11 @@
       background: transparent;
       border-bottom-color: var(--accent);
       box-shadow: none;
+    }
+    @media (max-width: 480px) {
+      .step-tab { flex-direction: column; gap: 5px; padding: 10px 4px; font-size: 13px; }
+      .step-tab .num { margin-right: 0; }
+      .review-row { grid-template-columns: minmax(0, 1fr); }
     }
     .step-tab.disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
     .step-tab .num {
@@ -502,6 +532,9 @@
       <button type="button" class="step-tab disabled" id="tabVersion" data-panel="panelVersion">
         <span class="num">2</span> Đổi ver
       </button>
+      <button type="button" class="step-tab disabled" id="tabPublish" data-panel="panelPublish">
+        <span class="num">3</span> Đăng truyện
+      </button>
     </div>
 
     <!-- BƯỚC 1: TẢI TRUYỆN -->
@@ -589,51 +622,66 @@
           <input class="inp" id="keepNames" placeholder="VD: Lăng Uyên, Lăng Vân Sơn — cách nhau bằng dấu phẩy">
         </div>
 
-        <section class="publish-box" aria-labelledby="publishHeading" data-testid="tool-publish">
-          <h2 id="publishHeading">Đăng lên trang</h2>
-          <p class="hint" id="publishNote" role="status" data-testid="tool-publish-note" hidden></p>
-          <label class="checkbox"><input type="checkbox" id="publishAfter" data-testid="tool-publish-after" disabled> <span>Đổi ver xong thì đăng truyện luôn</span></label>
-          <div id="publishFields" hidden>
-            <div class="field">
-              <label for="publishTitle">Tên truyện</label>
-              <input id="publishTitle" maxlength="100" autocomplete="off" data-testid="tool-publish-title">
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="publishGenre">Thể loại</label>
-                <select id="publishGenre" data-testid="tool-publish-genre"><option value="">Chọn thể loại</option></select>
-              </div>
-              <div class="field">
-                <label for="publishStatus">Tình trạng</label>
-                <select id="publishStatus" data-testid="tool-publish-status">
-                  <option value="ongoing">Đang ra</option>
-                  <option value="completed">Hoàn thành</option>
-                </select>
-              </div>
-            </div>
-            <details class="fold-inline">
-              <summary>Thêm giới thiệu và ảnh bìa (không bắt buộc)</summary>
-              <div class="field">
-                <label for="publishSummary">Giới thiệu</label>
-                <textarea id="publishSummary" rows="4" maxlength="1000"></textarea>
-              </div>
-              <div class="cover-field">
-                <img id="publishCoverPreview" alt="Ảnh bìa đã chọn" width="80" height="120" hidden>
-                <div>
-                  <span class="btn btn-ghost"><span id="publishCoverLabel">Chọn ảnh bìa</span><input id="publishCover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Chọn ảnh bìa (JPEG, PNG, WebP)" data-testid="tool-publish-cover"></span>
-                  <p class="hint">Chưa có ảnh thì hệ thống tạo bìa chữ từ tên truyện.</p>
-                </div>
-              </div>
-            </details>
-          </div>
-        </section>
-
-        <button class="btn-p" id="btnApplyVersion" disabled>Đổi ver và tải HTML</button>
+        <button class="btn-p" id="btnApplyVersion" disabled>Đổi ver</button>
         <div style="text-align:center;margin-top:12px">
           <button class="btn-s btn-reset" id="btnResetVersion" type="button">Đặt lại</button>
         </div>
         <div id="alertVersion" class="alert"></div>
-        <div id="versionResult"></div>
+        <div id="versionResult" class="result-panel" data-testid="version-result" hidden>
+          <div id="versionSummary"></div>
+          <section id="reviewBox" class="review-box" aria-label="Kiểm duyệt" data-testid="review-box"></section>
+          <div class="warn" id="versionStale" role="status" hidden>Bạn vừa sửa tên. Bấm Đổi ver lại để áp dụng rồi mới đăng.</div>
+          <div class="row version-next">
+            <button type="button" class="btn btn-primary" id="btnReview" data-testid="tool-review">Kiểm duyệt tên còn sót</button>
+            <button type="button" class="btn btn-ghost" id="btnGoPublish" data-testid="tool-go-publish">Sang bước Đăng truyện</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BƯỚC 3: ĐĂNG TRUYỆN -->
+    <div class="panel card" id="panelPublish" data-testid="tool-publish">
+      <div class="file-ready" id="publishReady"></div>
+      <p class="hint" id="publishNote" role="status" data-testid="tool-publish-note" hidden></p>
+      <div id="publishFields" hidden>
+        <div class="field">
+          <label for="publishTitle">Tên truyện</label>
+          <input id="publishTitle" maxlength="100" autocomplete="off" data-testid="tool-publish-title">
+          <p class="hint" id="publishTitleHint" hidden>Tên truyện còn tên gốc. <button type="button" class="btn-link" id="btnUseTitle" data-testid="tool-use-title"></button></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="publishGenre">Thể loại</label>
+            <select id="publishGenre" data-testid="tool-publish-genre"><option value="">Chọn thể loại</option></select>
+          </div>
+          <div class="field">
+            <label for="publishStatus">Tình trạng</label>
+            <select id="publishStatus" data-testid="tool-publish-status">
+              <option value="ongoing">Đang ra</option>
+              <option value="completed">Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <details class="fold-inline">
+          <summary>Thêm giới thiệu và ảnh bìa (không bắt buộc)</summary>
+          <div class="field">
+            <label for="publishSummary">Giới thiệu</label>
+            <textarea id="publishSummary" rows="4" maxlength="1000"></textarea>
+          </div>
+          <div class="cover-field">
+            <img id="publishCoverPreview" alt="Ảnh bìa đã chọn" width="80" height="120" hidden>
+            <div>
+              <span class="btn btn-ghost"><span id="publishCoverLabel">Chọn ảnh bìa</span><input id="publishCover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Chọn ảnh bìa (JPEG, PNG, WebP)" data-testid="tool-publish-cover"></span>
+              <p class="hint">Chưa có ảnh thì hệ thống tạo bìa chữ từ tên truyện.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+      <button type="button" class="btn-p" id="btnPublish" data-testid="tool-publish-submit" hidden>Đăng truyện</button>
+      <div class="alert" id="alertPublish" role="alert"></div>
+      <div id="publishResult" tabindex="-1" data-testid="tool-publish-result"></div>
+      <div class="publish-actions">
+        <button type="button" class="btn btn-ghost" id="btnDownloadChanged" data-testid="tool-download-html">Tải file HTML</button>
       </div>
     </div>
 
@@ -684,10 +732,11 @@
 
   <script src="/account/auth.js?v=2"></script>
   <script src="/account/owner.js?v=2"></script>
-  <script src="/account/tool-publish.js?v=1"></script>
+  <script src="/account/tool-publish.js?v=2"></script>
+  <script src="/account/tool-review.js?v=1"></script>
   <script src="docx-story.js"></script>
   <script src="docx-fast.js"></script>
-  <script src="change-version.js"></script>
+  <script src="change-version.js?v=2"></script>
   <script>
     const API_BASE = (() => {
       // Mở trực tiếp file .html (file://) → gọi server local
@@ -705,6 +754,8 @@
 
     const appState = {
       downloaded: null,
+      // Kết quả đổi ver gần nhất, xem applyChangeVersion
+      renamed: null,
       useCen: true,
       cenList: ChangeVersion.createDefaultCenList(),
       processing: false,
@@ -782,6 +833,10 @@
       document.querySelectorAll('.panel').forEach((p) => {
         p.classList.toggle('active', p.id === panelId);
       });
+      if (panelId === 'panelPublish') {
+        ToolPublish.connect();
+        showPublishReady();
+      }
     }
 
     function enableVersionTab() {
@@ -813,7 +868,7 @@
       $('tabVersion').classList.add('disabled');
       $('versionNoFile').style.display = 'block';
       $('versionForm').style.display = 'none';
-      $('versionResult').innerHTML = '';
+      clearRenamed();
 
       $('storyUrl').value = '';
       $('congOld').value = '';
@@ -874,10 +929,9 @@
         `${getPlainTextLength().toLocaleString()} ký tự`;
       $('versionNoFile').style.display = 'none';
       $('versionForm').style.display = 'block';
-      $('versionResult').innerHTML = '';
+      clearRenamed();
       hideAlert('alertVersion');
-      ToolPublish.fill(d.title);
-      ToolPublish.connect().then(updateVersionButton);
+      ToolPublish.connect();
       updateVersionButton();
       updateDraftReadyUI();
     }
@@ -1308,6 +1362,14 @@
     }
 
 
+    const review = ToolReview.create({
+      box: $('reviewBox'),
+      onFix: (fixes) => runLocked('Đang đổi tiếp…', () => applyFixes(fixes)),
+      onUndo: (phrase) => runLocked('Đang bỏ đổi…', () => undoFix(phrase)),
+    });
+
+    const namesNow = () => JSON.stringify([getVersionOptions().cong.old, getVersionOptions().thu.old, getVersionOptions().keep]);
+
     function updateVersionButton() {
       const opts = getVersionOptions();
       const ok = appState.downloaded &&
@@ -1316,11 +1378,54 @@
         !appState.processing;
       $('btnApplyVersion').disabled = !ok;
       if (appState.processing) return;
-      $('btnApplyVersion').textContent = !ToolPublish.wanted()
-        ? 'Đổi ver và tải HTML'
-        : appState.downloaded?.publishedSlug
-          ? 'Đổi ver lại và cập nhật truyện'
-          : 'Đổi ver và đăng truyện';
+      const { renamed } = appState;
+      $('btnApplyVersion').textContent = renamed ? 'Đổi ver lại' : 'Đổi ver';
+      // Sửa tên mà chưa đổi lại thì khóa bước đăng, tránh đăng bản cũ
+      const stale = Boolean(renamed) && renamed.names !== namesNow();
+      $('versionStale').hidden = !stale;
+      $('reviewBox').inert = stale;
+      $('btnReview').disabled = stale;
+      $('btnGoPublish').disabled = stale;
+      $('tabPublish').classList.toggle('disabled', !renamed || stale);
+      if (renamed && renamed.stale !== stale) {
+        renamed.stale = stale;
+        ToolPublish.setDraft(stale ? null : renamed.draft, renamed.title);
+      }
+    }
+
+    function clearRenamed() {
+      appState.renamed = null;
+      review.reset();
+      $('versionSummary').innerHTML = '';
+      $('versionResult').hidden = true;
+      ToolPublish.reset();
+    }
+
+    /** Khóa cả trang trong lúc đổi, soát và đăng, để việc khác không chen vào giữa chừng. */
+    function setProcessing(value) {
+      appState.processing = value;
+      document.querySelectorAll('main .panel, main .steps').forEach((el) => { el.inert = value; });
+      updateVersionButton();
+    }
+
+    /** Chạy một việc nặng sau khi trang đã kịp hiện thông báo. */
+    function runLocked(label, work) {
+      const button = $('btnApplyVersion');
+      setProcessing(true);
+      hideAlert('alertVersion');
+      button.textContent = label;
+      setTimeout(() => {
+        try {
+          work();
+        } catch (err) {
+          console.error(err);
+          showAlert('alertVersion', err.message || 'Có lỗi xảy ra.', 'error');
+        } finally {
+          setProcessing(false);
+          if (appState.afterUnlock) appState.afterUnlock();
+          appState.afterUnlock = null;
+        }
+      }, 50);
     }
 
     function applyChangeVersion() {
@@ -1330,199 +1435,154 @@
         showAlert('alertVersion', 'Nhập tên gốc cho A và B.', 'error');
         return;
       }
-
-      const fullText = appState.downloaded.chapters
-        .map((ch) => `${ch.title}\n${ch.content}`)
-        .join('\n');
-      $('versionResult').innerHTML = '';
+      const story = appState.downloaded;
+      const fullText = story.chapters.map((ch) => `${ch.title}\n${ch.content}`).join('\n');
       if (!checkOldNames(opts, fullText)) return;
-      const publishing = ToolPublish.wanted();
-      const missing = publishing && ToolPublish.problem();
-      if (missing) {
-        showAlert('alertVersion', missing[0], 'error');
-        missing[1].focus();
+
+      runLocked('Đang đổi ver…', () => {
+        const pass = ChangeVersion.renameStory(story.chapters, opts);
+        const before = appState.renamed;
+        const renamed = {
+          pass,
+          names: namesNow(),
+          title: ChangeVersion.applyReplacementsToText(story.title, { ...opts, context: pass.context }).text,
+          // Những cụm đã đổi tiếp ở lần kiểm duyệt trước vẫn được áp dụng
+          ...replayFixes(pass, before ? before.fixes : []),
+          leftovers: null,
+        };
+        appState.renamed = renamed;
+        updateDraft();
+        review.reset();
+        $('versionSummary').innerHTML = renderSummary(pass, opts);
+        $('versionResult').hidden = false;
+        showReviewState();
+        appState.afterUnlock = () => $('versionResult').scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function renderSummary(pass, opts) {
+      const LABELS = { cen: 'Lọc', st: 'Tiêu đề', cong: 'Tên A', thu: 'Tên B', ss: 'Họ' };
+      const totals = {};
+      pass.results.forEach((r) => r.stats.forEach((s) => { totals[s.type] = (totals[s.type] || 0) + s.n; }));
+      const total = Object.values(totals).reduce((sum, n) => sum + n, 0);
+
+      // Tên khác cùng họ cũng bị đổi họ theo (người nhà thì đúng, tên kiếm/địa danh thì sai)
+      const sameSurname = [];
+      ['cong', 'thu'].forEach((role) => {
+        const oldS = ChangeVersion.getSurname(opts[role].old);
+        const newS = ChangeVersion.getSurname(opts[role].new);
+        if (oldS === newS) return;
+        pass.context.surname[role].followers.forEach((n, next) => {
+          const name = `${oldS} ${next}`;
+          const kept = opts.keep.some((k) => ChangeVersion.normalizeName(k).startsWith(name));
+          if (!kept) sameSurname.push({ text: `${name} → ${newS} ${next === oldS ? newS : next} × ${n}`, n });
+        });
+      });
+      sameSurname.sort((a, b) => b.n - a.n);
+
+      const box = (n, label) => `<div class="stat-box"><div class="stat-num">${n.toLocaleString('vi-VN')}</div><div class="stat-lbl">${label}</div></div>`;
+      return `<div class="alert success" role="status">✓ Đã đổi ver ${pass.marked.length.toLocaleString('vi-VN')} chương</div>
+        <div class="stat-grid">${box(total, 'Tổng')}${Object.keys(LABELS).filter((type) => totals[type]).map((type) => box(totals[type], LABELS[type])).join('')}</div>
+        ${sameSurname.length ? `<div class="hint">Tên khác cùng họ đã đổi họ theo: ${escapeHtml(sameSurname.slice(0, 12).map((x) => x.text).join(' · '))}. Tên nào không nên đổi thì thêm vào ô "Giữ nguyên" rồi bấm Đổi ver lại.</div>` : ''}`;
+    }
+
+    let draftVersion = 0;
+    /** Nội dung đổi tiếp thì bước Đăng truyện nhận ngay bản mới. */
+    function updateDraft() {
+      const { renamed, downloaded } = appState;
+      draftVersion += 1;
+      renamed.stale = false;
+      renamed.draft = {
+        story: downloaded,
+        version: draftVersion,
+        lock: setProcessing,
+        getChapters: () => readRenamed().map((ch) => ({ title: ch.title, html: polishChapterContent(ch.content) })),
+      };
+      ToolPublish.setDraft(renamed.draft, renamed.title);
+    }
+
+    const readRenamed = () => ChangeVersion.readStory(appState.renamed.pass, appState.renamed.marked);
+
+    function downloadChanged() {
+      if (!appState.renamed) return;
+      const { title } = appState.downloaded;
+      downloadHtmlFile(buildHtmlDocument(title, readRenamed()), `${title}_BJYX`);
+    }
+
+    function replayFixes(pass, fixes) {
+      const { marked, applied } = ChangeVersion.fixStory(pass, fixes);
+      return { marked, fixes: applied.filter((fix) => fix.count) };
+    }
+
+    /** Soát lại cả truyện và vẽ danh sách tên gốc còn sót. */
+    function showReview(message) {
+      const { renamed } = appState;
+      renamed.leftovers = ChangeVersion.findLeftovers(renamed.pass, renamed.marked);
+      review.show({
+        leftovers: renamed.leftovers,
+        applied: renamed.fixes,
+        chapters: renamed.marked.map((part, i) => renamed.pass.vault.restore(part.title).slice(0, 60) || `Chương ${i + 1}`),
+        message,
+      });
+      showReviewState();
+      appState.afterUnlock = review.focus;
+    }
+
+    function openReview() {
+      runLocked('Đang soát tên…', () => showReview());
+    }
+
+    function applyFixes(fixes) {
+      const { renamed } = appState;
+      const { marked, applied } = ChangeVersion.fixStory(renamed.pass, fixes, renamed.marked);
+      const done = applied.filter((fix) => fix.count);
+      if (!done.length) {
+        review.showError(`Không thấy "${fixes[0].phrase}" trong truyện đã đổi. Kiểm tra lại dấu và chữ hoa.`);
         return;
       }
-
-      setProcessing(true);
-      hideAlert('alertVersion');
-      $('versionResult').innerHTML = '<div class="result-panel"><div class="status">Đang áp dụng đổi tên…</div></div>';
-
-      setTimeout(async () => {
-        try {
-          const allStats = [];
-          const totalByType = { cen: 0, st: 0, cong: 0, thu: 0, ss: 0 };
-          const remaining = [];
-          const skipped = [];
-          const addCount = (list, item, n) => {
-            const same = list.find((x) => x.s === item.s);
-            if (same) same.cnt += n;
-            else list.push({ s: item.s, cnt: n });
-          };
-          // Khảo sát trên cả truyện để mọi chương được xử lý giống nhau
-          opts.context = ChangeVersion.analyzeStory(fullText, opts);
-
-          const changedChapters = appState.downloaded.chapters.map((ch) => {
-            const titleResult = ChangeVersion.applyReplacementsToText(ch.title, opts);
-            const contentResult = ChangeVersion.applyReplacementsToText(ch.content, opts);
-            titleResult.stats.forEach((s) => {
-              allStats.push(s);
-              totalByType[s.type] = (totalByType[s.type] || 0) + s.n;
-            });
-            contentResult.stats.forEach((s) => {
-              allStats.push(s);
-              totalByType[s.type] = (totalByType[s.type] || 0) + s.n;
-            });
-            [titleResult, contentResult].forEach((r) => {
-              r.remaining.forEach((x) => addCount(remaining, x, x.cnt));
-              r.skipped.forEach((x) => addCount(skipped, x, x.n));
-            });
-            return { title: titleResult.text, content: contentResult.text };
-          });
-
-          // Tên khác cùng họ cũng bị đổi họ theo (người nhà thì đúng, tên kiếm/địa danh thì sai)
-          const sameSurname = [];
-          ['cong', 'thu'].forEach((role) => {
-            const oldS = ChangeVersion.getSurname(opts[role].old);
-            const newS = ChangeVersion.getSurname(opts[role].new);
-            if (oldS === newS) return;
-            opts.context.surname[role].followers.forEach((n, next) => {
-              const name = `${oldS} ${next}`;
-              const kept = opts.keep.some((k) => ChangeVersion.normalizeName(k).startsWith(name));
-              const newName = `${newS} ${next === oldS ? newS : next}`;
-              if (!kept) sameSurname.push({ text: `${name} → ${newName} × ${n}`, n });
-            });
-          });
-          sameSurname.sort((a, b) => b.n - a.n);
-
-          const story = appState.downloaded;
-          const outTitle = `${story.title}_BJYX`;
-          const downloadChanged = () => downloadHtmlFile(buildHtmlDocument(story.title, changedChapters), outTitle);
-          if (!publishing) downloadChanged();
-
-          let tot = 0;
-          Object.values(totalByType).forEach((v) => { tot += v; });
-
-          let resultHtml = `<div class="result-panel">${publishing ? '<div id="publishResult" tabindex="-1" data-testid="tool-publish-result"></div>' : `<div class="alert success">✓ Đã đổi ver và tải <strong>${escapeHtml(outTitle)}.html</strong></div>`}`;
-          resultHtml += `<div class="stat-grid">
-            <div class="stat-box"><div class="stat-num">${tot}</div><div class="stat-lbl">Tổng</div></div>`;
-          if (totalByType.cen) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.cen}</div><div class="stat-lbl">Lọc</div></div>`;
-          if (totalByType.st) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.st}</div><div class="stat-lbl">Tiêu đề</div></div>`;
-          if (totalByType.cong) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.cong}</div><div class="stat-lbl">Tên A</div></div>`;
-          if (totalByType.thu) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.thu}</div><div class="stat-lbl">Tên B</div></div>`;
-          if (totalByType.ss) resultHtml += `<div class="stat-box"><div class="stat-num">${totalByType.ss}</div><div class="stat-lbl">Họ</div></div>`;
-          resultHtml += '</div>';
-
-          if (remaining.length) {
-            resultHtml += '<div class="warn">Vẫn còn họ cũ: ';
-            remaining.forEach((r, i) => {
-              resultHtml += `${escapeHtml(r.s)} × ${r.cnt}`;
-              if (i < remaining.length - 1) resultHtml += ' · ';
-            });
-            resultHtml += ' — kiểm tra thủ công.</div>';
-          }
-          if (sameSurname.length) {
-            resultHtml += '<div class="hint" style="margin-top:12px">Tên khác cùng họ đã đổi họ theo: '
-              + escapeHtml(sameSurname.slice(0, 12).map((x) => x.text).join(' · '))
-              + '. Tên nào không nên đổi thì thêm vào ô "Giữ nguyên" rồi áp dụng lại.</div>';
-          }
-          if (skipped.length) {
-            resultHtml += '<div class="hint" style="margin-top:12px">Đã giữ nguyên vì nằm trong tên riêng khác hoặc là từ thường ở đầu câu: '
-              + escapeHtml(skipped.map((x) => `${x.s} × ${x.cnt}`).join(' · ')) + '.</div>';
-          }
-          resultHtml += '</div>';
-
-          $('versionResult').innerHTML = resultHtml;
-          if (publishing) await publishChanged(story, changedChapters, downloadChanged);
-        } catch (err) {
-          showAlert('alertVersion', err.message || 'Đổi ver thất bại.', 'error');
-          $('versionResult').innerHTML = '';
-        } finally {
-          setProcessing(false);
-        }
-      }, 50);
+      renamed.marked = marked;
+      renamed.fixes.push(...done);
+      updateDraft();
+      showReview(`Đã đổi thêm ${done.reduce((sum, fix) => sum + fix.count, 0).toLocaleString('vi-VN')} chỗ.`);
     }
 
-    /** Khóa cả trang trong lúc đổi và đăng, để truyện khác không chen vào giữa chừng. */
-    function setProcessing(value) {
-      appState.processing = value;
-      document.querySelectorAll('main .panel, main .steps').forEach((el) => { el.inert = value; });
-      if (value) $('btnApplyVersion').textContent = 'Đang đổi ver…';
-      updateVersionButton();
+    function undoFix(phrase) {
+      const { renamed } = appState;
+      Object.assign(renamed, replayFixes(renamed.pass, renamed.fixes.filter((fix) => fix.phrase !== phrase)));
+      updateDraft();
+      showReview(`Đã bỏ đổi "${phrase}".`);
     }
 
-    /** Đăng các chương vừa đổi tên. Hỏng giữa chừng thì cho đăng lại, không phải đổi ver lại. */
-    async function publishChanged(story, changedChapters, downloadChanged) {
-      const box = $('publishResult');
-      const chapters = changedChapters.map((ch) => ({ title: ch.title, html: polishChapterContent(ch.content) }));
-      const updating = Boolean(story.publishedSlug);
-      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const button = (label, className, onClick) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = className;
-        el.textContent = label;
-        el.addEventListener('click', onClick);
-        return el;
-      };
-      const link = (label, className, href, testId) => {
-        const el = document.createElement('a');
-        el.className = className;
-        el.textContent = label;
-        el.href = href;
-        el.dataset.testid = testId;
-        return el;
-      };
-      const draw = (type, title, lines, actions) => {
-        const alert = document.createElement('div');
-        alert.className = `alert ${type}`;
-        const heading = document.createElement('strong');
-        heading.textContent = title;
-        alert.append(heading, ...lines.map((text) => {
-          const line = document.createElement('div');
-          line.textContent = text;
-          return line;
-        }));
-        const row = document.createElement('div');
-        row.className = 'row publish-actions';
-        row.append(...actions);
-        box.replaceChildren(alert, row);
-        box.focus();
-        box.scrollIntoView({ block: 'nearest' });
-      };
+    const sureLeft = () => (appState.renamed.leftovers || []).filter((item) => item.level === 'sure').length;
 
-      async function send() {
-        setProcessing(true);
-        const label = `Đang đăng ${chapters.length.toLocaleString('vi-VN')} chương… Đừng đóng trang.`;
-        $('btnApplyVersion').textContent = label;
-        box.innerHTML = `<div class="status" role="status">${label}</div>`;
-        try {
-          const result = await ToolPublish.send({ chapters, slug: story.publishedSlug, key });
-          story.publishedSlug = result.slug;
-          const slug = encodeURIComponent(result.slug);
-          draw('success', `${updating ? 'Đã cập nhật' : 'Đã đăng'} “${result.title}”`, ToolPublish.notes(result), [
-            link('Xem truyện', 'btn btn-primary', `/truyen/${slug}`, 'tool-publish-read'),
-            link('Bìa và chương', 'btn btn-ghost', `/sang-tac/${slug}`, 'tool-publish-edit'),
-            button('Tải file HTML', 'btn btn-ghost', downloadChanged),
-          ]);
-        } catch (error) {
-          // Truyện đăng lần trước đã bị xóa: lần bấm sau đăng thành truyện mới.
-          const gone = updating && error.status === 404;
-          if (gone) delete story.publishedSlug;
-          const lines = [gone ? 'Truyện đăng lần trước không còn nữa. Bấm Đăng lại để đăng thành truyện mới.' : Owner.detail(error)];
-          // Mất kết nối giữa chừng: có thể máy chủ đã đăng xong. Đăng lại dùng cùng mã nên không bị trùng.
-          if (!error.status || error.status >= 500) lines.push('Bấm Đăng lại để thử tiếp, truyện không bị đăng hai lần.');
-          draw(
-            'error',
-            'Đã đổi ver nhưng chưa đăng được',
-            lines,
-            [button('Đăng lại', 'btn btn-primary', send), button('Tải file HTML', 'btn btn-ghost', downloadChanged)],
-          );
-        } finally {
-          setProcessing(false);
-        }
-      }
-      await send();
+    function showReviewState() {
+      const reviewed = Boolean(appState.renamed.leftovers);
+      $('btnReview').hidden = reviewed;
+      const next = reviewed && !sureLeft();
+      $('btnGoPublish').classList.toggle('btn-primary', next);
+      $('btnGoPublish').classList.toggle('btn-ghost', !next);
+    }
+
+    /** Dòng đầu của bước 3: truyện nào sắp đăng và đã kiểm duyệt chưa. */
+    function showPublishReady() {
+      const { renamed } = appState;
+      if (!renamed) return;
+      const left = sureLeft();
+      const state = !renamed.leftovers
+        ? 'Chưa kiểm duyệt tên còn sót.'
+        : left
+          ? `Còn ${left} cách viết tên gốc chưa đổi.`
+          : 'Đã kiểm duyệt tên còn sót.';
+      const needsReview = !renamed.leftovers || left > 0;
+      $('publishReady').innerHTML = `<strong>${renamed.marked.length.toLocaleString('vi-VN')} chương đã đổi ver</strong><br>
+        <span class="${needsReview ? 'warn' : ''}" data-testid="publish-review-state">${state}</span>
+        ${needsReview ? `<button type="button" class="btn-link" id="btnBackToReview">${left ? 'Xem lại' : 'Kiểm duyệt ngay'}</button>` : ''}`;
+      if (!needsReview) return;
+      $('btnBackToReview').addEventListener('click', () => {
+        switchTab('panelVersion');
+        if (renamed.leftovers) review.focus();
+        else openReview();
+      });
     }
 
     window.addEventListener('beforeunload', (event) => {
@@ -1550,7 +1610,9 @@
       downloadHtmlFile(draft.html, draft.filename);
       showAlert('alertVersion', `Đã tải file bản nháp: ${sanitizeFilename(draft.filename)}.html`, 'success');
     });
-    $('publishAfter').addEventListener('change', updateVersionButton);
+    $('btnReview').addEventListener('click', openReview);
+    $('btnGoPublish').addEventListener('click', () => switchTab('panelPublish'));
+    $('btnDownloadChanged').addEventListener('click', downloadChanged);
     $('btnGoVersion').addEventListener('click', () => {
       if (!appState.downloaded) return;
       switchTab('panelVersion');
@@ -1560,7 +1622,7 @@
       $(id).addEventListener('click', () => setSourceMode($(id).dataset.source));
     });
 
-    ['congOld', 'thuOld'].forEach((id) => {
+    ['congOld', 'thuOld', 'keepNames'].forEach((id) => {
       $(id).addEventListener('input', updateVersionButton);
     });
 

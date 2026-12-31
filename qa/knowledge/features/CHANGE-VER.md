@@ -2,9 +2,9 @@
 id: CHANGE-VER
 name: Đổi tên nhân vật (Change Version)
 status: done
-version: 0.3
+version: 0.4
 depends_on: [WEB-FETCH, DOCX-PDF, PUB]
-source: change-version.js, tools.html, account/tool-publish.js, change-version.test.js
+source: change-version.js, tools.html, account/tool-review.js, account/tool-publish.js, change-version.test.js
 updated: 2026-12-31
 ---
 
@@ -29,14 +29,18 @@ Thay họ/tên nhân vật trong nội dung truyện theo mapping user nhập, t
 - BR-CHANGE-VER-10: Họ được đổi ở mọi tên cùng họ; kết quả phải liệt kê các tên khác đã đổi họ theo và số chỗ đã giữ nguyên.
 - BR-CHANGE-VER-11: Tên nhập và nội dung được chuẩn hoá Unicode NFC, bỏ khoảng trắng thừa trước khi so.
 - BR-CHANGE-VER-12: Tên gọi tắt cũng được đổi: "Dạ Hàn" → "Nhất Bác", "Tiểu Hàn" → "Tiểu Bác", "Văn Văn" → "Bác Bác"; họ tên ba chữ bị viết thiếu chữ cuối ("Lăng Dạ") → họ tên mới đầy đủ.
-- BR-CHANGE-VER-13: Ô "Đổi ver xong thì đăng truyện luôn" bật sẵn: đổi tên thành công thì các chương đã đổi được đăng công khai ngay, không tạo file trung gian. File HTML vẫn tải được bằng nút ở phần kết quả. Bỏ chọn thì chỉ tải HTML như trước.
-- BR-CHANGE-VER-14: Phải có tên truyện (3–100 ký tự, điền sẵn theo truyện vừa tải) và thể loại trước khi đổi và đăng.
-- BR-CHANGE-VER-15: Đổi ver lại cùng một truyện vừa đăng thì cập nhật truyện đó, không tạo truyện thứ hai.
-- BR-CHANGE-VER-16: Đăng lỗi thì giữ kết quả đổi tên và có nút Đăng lại; gửi lại không làm trùng truyện.
+- BR-CHANGE-VER-13: Trang có 3 bước: Tải truyện → Đổi ver → Đăng truyện. Đổi ver không tự đăng và không tự tải file. Bước 3 đăng thẳng các chương đã đổi, hoặc tải file HTML.
+- BR-CHANGE-VER-14: Đăng cần tên truyện (3–100 ký tự, điền sẵn theo truyện vừa tải) và thể loại. Tên truyện còn chứa tên gốc thì gợi ý tên đã đổi, không tự sửa.
+- BR-CHANGE-VER-15: Đăng lại cùng một truyện trong lúc chưa rời trang thì cập nhật truyện đó, không tạo truyện thứ hai.
+- BR-CHANGE-VER-16: Đăng lỗi thì giữ kết quả đổi tên và nút thành Đăng lại; gửi lại không làm trùng truyện.
 - BR-CHANGE-VER-17: Chưa nối được với phần đăng truyện thì có thông báo; đổi ver và tải HTML vẫn dùng được.
+- BR-CHANGE-VER-18: Nút Kiểm duyệt soát truyện đã đổi và liệt kê tên gốc còn sót theo cách viết, kèm số chỗ, câu trích và tên đề nghị. Gồm: gọi tắt ("Hàn ca"), viết hoa hết, thiếu dấu, gạch nối, dính liền, gõ sai. Chỗ đã đổi không bị báo, kể cả khi tên mới trùng họ cũ.
+- BR-CHANGE-VER-19: Cụm gần như chắc là tên gốc được chọn sẵn. Cụm có thể là từ thường, tên riêng khác hoặc người khác nằm ở "Cần bạn xem lại" và không chọn sẵn. Người nhà cùng họ không bị báo.
+- BR-CHANGE-VER-20: "Đổi tiếp" chỉ đổi đúng những chỗ đã liệt kê rồi soát lại. Chủ trang sửa được tên đích, tự nhập thêm tên khác, và bỏ đổi từng cụm. Đổi ver lại thì các cụm đã đổi tiếp vẫn được áp dụng.
+- BR-CHANGE-VER-21: Sửa tên hoặc ô Giữ nguyên mà chưa bấm Đổi ver lại thì khóa bước Đăng truyện. Chưa kiểm duyệt hoặc còn sót thì bước 3 nhắc, không chặn.
 
 ## 4. Luồng & trạng thái
-Có draft → tab Đổi ver → nhập tên gốc A/B (và cụm giữ nguyên) → chọn thể loại → kiểm tra tên → đổi → đăng lên trang (hoặc tải HTML) → xem danh sách tên cùng họ/chỗ giữ nguyên → Xem truyện / Bìa và chương / Tải file HTML.
+Có draft → tab Đổi ver → nhập tên gốc A/B (và cụm giữ nguyên) → kiểm tra tên → đổi → Kiểm duyệt → đổi tiếp tới khi hết tên gốc → sang bước 3, chọn thể loại → đăng (hoặc tải HTML) → Xem truyện / Bìa và chương.
 
 ## 5. Dữ liệu & validate
 | Trường | Kiểu | Bắt buộc | Ràng buộc |
@@ -50,9 +54,10 @@ Phụ thuộc nội dung từ WEB-FETCH hoặc DOCX-PDF. Ảnh hưởng HTML-EXP
 
 ## 7. Open questions
 - [x] Mapping chồng lấn (A→B rồi B→C): không đổi tiếp, xem BR-08.
-- [ ] Tên truyện trong file xuất vẫn là tên gốc, có cần đổi theo không?
+- [ ] Tên truyện trong file HTML vẫn là tên gốc, có cần đổi theo không? (Khi đăng thì đã có gợi ý, xem BR-14.)
 
 ## 8. Change log
+- 2026-12-31 v0.4 — thêm Kiểm duyệt tên còn sót, tách Đăng truyện thành bước 3 (BR-13…21).
 - 2026-12-31 v0.3 — đổi ver xong thì đăng truyện luôn (BR-13…17).
 - 2026-09-24 v0.1 — draft-from-code từ change-version.js (chưa có file test riêng).
 - 2026-12-25 v0.2 — sửa lỗi ra "Vương Dạ Hàn" và "Tử Chiến Điện"; thêm kiểm tra tên gốc, ô giữ nguyên, `change-version.test.js` (BR-06…12).
