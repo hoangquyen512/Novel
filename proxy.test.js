@@ -93,6 +93,15 @@ test('API đang ngủ trả 502 ngay thì vẫn là trang chờ; thức dậy th
   assert.match(await read('/truyen/mot-truyen'), /Không tìm thấy truyện này/);
 });
 
+test('Trên Vercel không cần cài đặt gì: tự thành bản chỉ để đọc; chỗ khác thì không', async (t) => {
+  const admin = (origin) => fetch(`${origin}/admin`, { redirect: 'manual' });
+  const onVercel = await admin(await startWeb(t, 'http://127.0.0.1:9', { VERCEL: '1', ADMIN_ORIGIN: '' }));
+  assert.equal(onVercel.status, 302);
+  assert.equal(onVercel.headers.get('location'), 'https://qincomic.onrender.com/admin');
+  const elsewhere = await admin(await startWeb(t, 'http://127.0.0.1:9', { VERCEL: '', ADMIN_ORIGIN: '' }));
+  assert.equal(elsewhere.status, 200);
+});
+
 test('Bản chỉ để đọc (Vercel): đọc được truyện, phần của chủ trang chuyển sang trang quản trị', async (t) => {
   const api = http.createServer((_req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });

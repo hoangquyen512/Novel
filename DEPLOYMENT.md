@@ -120,17 +120,12 @@ Trang trên Render ngủ sau 15 phút, người vào đầu tiên gặp "Bad Gat
 1. Vào https://vercel.com/signup → **Continue with GitHub** → chọn gói **Hobby** (miễn phí).
 2. **Add New…** → **Project** → chọn repo `Novel` → **Import**.
 3. **Project Name**: đặt `qincomic` (thành địa chỉ `qincomic.vercel.app` nếu chưa ai dùng). Giữ nguyên Framework và Root Directory.
-4. Mở **Environment Variables**, dán cả hai dòng này vào ô Key:
-
-   ```
-   IDENTITY_API_ORIGIN=https://qincomic-api.onrender.com
-   ADMIN_ORIGIN=https://qincomic.onrender.com
-   ```
+4. Bỏ qua **Environment Variables**: trên Vercel, trang tự lấy truyện từ `qincomic-api` và trỏ quản trị sang `qincomic` trên Render. Đổi địa chỉ thì đặt `IDENTITY_API_ORIGIN` và `ADMIN_ORIGIN`, rồi **Redeploy**.
 5. Bấm **Deploy**, đợi 1–2 phút rồi mở địa chỉ Vercel đưa ra.
 
 Từ đó mỗi lần đẩy code lên `main`, cả Render và Vercel tự cập nhật.
 
-**Khi có `ADMIN_ORIGIN`, trang chỉ để đọc:**
+**Bản trên Vercel (hoặc nơi có đặt `ADMIN_ORIGIN`) chỉ để đọc:**
 - `/admin`, `/tools` và các trang đăng truyện tự chuyển sang trang Render.
 - Góp ý được chuyển sang trang Render để lưu.
 - Công cụ tải truyện từ web khác bị tắt, vì điều khoản Vercel không cho chạy ở đó.

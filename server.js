@@ -60,7 +60,10 @@ const { createAdminAuth } = require('./admin-auth');
 const app = express();
 const PORT = process.env.PORT || 3456;
 const HOST = process.env.HOST || '0.0.0.0';
-const IDENTITY_API_ORIGIN = process.env.IDENTITY_API_ORIGIN || 'http://127.0.0.1:4000';
+// Vercel chỉ chạy trang đọc: mặc định lấy truyện và trỏ quản trị sang hai dịch vụ trên Render (địa chỉ công khai, không phải bí mật).
+const ON_VERCEL = Boolean(process.env.VERCEL) || __dirname.startsWith('/var/task');
+const IDENTITY_API_ORIGIN =
+  process.env.IDENTITY_API_ORIGIN || (ON_VERCEL ? 'https://qincomic-api.onrender.com' : 'http://127.0.0.1:4000');
 
 const adminAuth = createAdminAuth({
   user: (process.env.ADMIN_USER || 'admin').trim(),
@@ -125,7 +128,7 @@ app.use(express.json({ limit: '32kb' }));
 express.static.mime.define({ 'application/javascript': ['mjs'] });
 
 // Bản chỉ để đọc (đặt trên Vercel): đăng nhập, tải truyện, đổi ver, đăng truyện và góp ý đều do trang ở ADMIN_ORIGIN lo.
-const ADMIN_ORIGIN = (process.env.ADMIN_ORIGIN || '').trim().replace(/\/+$/, '');
+const ADMIN_ORIGIN = (process.env.ADMIN_ORIGIN || (ON_VERCEL ? 'https://qincomic.onrender.com' : '')).trim().replace(/\/+$/, '');
 if (ADMIN_ORIGIN) {
   const ownerPages = ['/admin', '/admin/users', '/account-admin', '/login', '/tools', '/truyen-cua-toi', '/truyen-moi', '/sang-tac/*'];
   app.get(ownerPages, (req, res) => res.redirect(302, ADMIN_ORIGIN + req.originalUrl));

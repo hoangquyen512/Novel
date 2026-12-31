@@ -31,7 +31,7 @@ Nơi đăng nhập duy nhất của trang. Từ đây chủ trang tạo truyện
 - BR-ADMIN-08: Đăng nhập xong thì về đúng trang đang mở dở (`next`), chỉ nhận đường dẫn trong chính trang này.
 - BR-ADMIN-09: API đăng truyện chưa chạy thì vẫn đăng nhập, tải và đổi ver được; trang báo phần đăng truyện chưa kết nối.
 - BR-ADMIN-10: Mở nhiều tab quản trị cùng lúc vẫn dùng được cả hai; mã CSRF cũ được lấy lại rồi gửi lại đúng một lần.
-- BR-ADMIN-11: Đặt `ADMIN_ORIGIN` thì trang chỉ để đọc: trang của chủ trang chuyển sang địa chỉ đó, góp ý được gửi hộ sang đó (chờ nếu đang ngủ), công cụ tải truyện và đăng nhập bị tắt kể cả khi có `ADMIN_PASS`.
+- BR-ADMIN-11: Chạy trên Vercel, hoặc đặt `ADMIN_ORIGIN`, thì trang chỉ để đọc: trang của chủ trang chuyển sang địa chỉ đó, góp ý được gửi hộ sang đó (chờ nếu đang ngủ), công cụ tải truyện và đăng nhập bị tắt kể cả khi có `ADMIN_PASS`.
 
 ## 4. Luồng & trạng thái
 /admin → login → Truyện (Tạo truyện, Truyện đã tạo, Tải và đổi ver) hoặc Log lỗi → logout.

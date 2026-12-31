@@ -1,4 +1,4 @@
-# Chỉ mục QA (tự sinh lúc 2026-12-31 13:30)
+# Chỉ mục QA (tự sinh lúc 2026-12-31 13:49)
 
 | Feature | Tên | Trạng thái | BR có TC | TC | Auto | Lần chạy gần nhất | Spec vs TC | Open Q |
 |---|---|---|---|---|---|---|---|---|
